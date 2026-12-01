@@ -1,0 +1,21 @@
+LIBRARY e_sqlite3
+EXPORTS
+    sqlite3_open_v2
+    sqlite3_close_v2
+    sqlite3_exec
+    sqlite3_prepare_v2
+    sqlite3_bind_int
+    sqlite3_bind_int64
+    sqlite3_bind_text
+    sqlite3_bind_null
+    sqlite3_step
+    sqlite3_reset
+    sqlite3_clear_bindings
+    sqlite3_finalize
+    sqlite3_column_int64
+    sqlite3_column_text
+    sqlite3_column_bytes
+    sqlite3_errmsg
+    sqlite3_libversion
+    sqlite3_memory_used
+    sqlite3_memory_highwater

@@ -63,6 +63,10 @@ public static class Program
             {
                 mode = "alloc-profile";
             }
+            else if (args[i] == "--sqlite-variants")
+            {
+                mode = "sqlite-variants";
+            }
         }
 
         if (mode == "profile-reopen")
@@ -83,6 +87,11 @@ public static class Program
         if (mode == "alloc-profile")
         {
             return RunAllocationProfile();
+        }
+
+        if (mode == "sqlite-variants")
+        {
+            return RunSqliteVariantsBenchmark(iterations);
         }
 
         Console.WriteLine("============================================================================");
@@ -1446,6 +1455,327 @@ public static class Program
                 "| {0:N0} | {1:F1} ms ({2:N0}/s) | {3:F2} ms ({4:F1} us) | {5:F2} ms | {6:F2} ms | {7:F2} ms | {8:F2} ms | {9} | {10} |",
                 n, insertMs, rowsPerSec, pointMs, pointMs, idxEqMs, rangeTailMs, rangeBoundMs, updateMs, FormatBytes(fileSize), FormatBytes(peakWs)));
         }
+    }
+
+    private static int RunSqliteVariantsBenchmark(int iterations)
+    {
+        string tempDir = Path.Combine(Path.GetTempPath(), "broiler_sqlite_variants_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tempDir);
+        try
+        {
+            using (var verConn = new SqliteConnection("Data Source=:memory:"))
+            {
+                verConn.Open();
+                using var vc = verConn.CreateCommand();
+                vc.CommandText = "SELECT sqlite_version();";
+                string ver = (string)vc.ExecuteScalar()!;
+                vc.CommandText = "SELECT count(*) FROM pragma_compile_options;";
+                long optCount = (long)vc.ExecuteScalar()!;
+                Console.WriteLine($"Microsoft.Data.Sqlite — SQLite Version: {ver} | Compile Options Count: {optCount}");
+            }
+
+            RunSqliteVariant("Variant A (New Command Per Query)", tempDir, reusePrepared: false, iterations);
+            RunSqliteVariant("Variant B (Reused Prepared Commands)", tempDir, reusePrepared: true, iterations);
+            return 0;
+        }
+        finally
+        {
+            if (Directory.Exists(tempDir)) try { Directory.Delete(tempDir, true); } catch { }
+        }
+    }
+
+    private static void RunSqliteVariant(string label, string tempDir, bool reusePrepared, int iterations)
+    {
+        _ = RunSqliteVariantIteration(Path.Combine(tempDir, $"warm_{reusePrepared}.db"), reusePrepared);
+
+        var runs = new List<BenchmarkResult>(iterations);
+        for (int i = 0; i < iterations; i++)
+        {
+            runs.Add(RunSqliteVariantIteration(Path.Combine(tempDir, $"run_{reusePrepared}_{i}.db"), reusePrepared));
+        }
+
+        BenchmarkResult m = ComputeMedian("Microsoft.Data.Sqlite", runs);
+        Console.WriteLine();
+        Console.WriteLine($"=== Microsoft.Data.Sqlite (.NET 10 Release) — {label} (median of {iterations} runs) ===");
+        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "Create (DDL + Index):   {0,8:F3} ms | {1}", m.CreateMs, FormatBytes(m.CreateAllocBytes)));
+        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "Batch Insert (1000):    {0,8:F3} ms | {1}", m.InsertMs, FormatBytes(m.InsertAllocBytes)));
+        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "Point Lookups (1000):   {0,8:F3} ms | {1}", m.PointLookupMs, FormatBytes(m.PointLookupAllocBytes)));
+        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "Indexed Lookups (1000): {0,8:F3} ms | {1}", m.IndexedLookupMs, FormatBytes(m.IndexedLookupAllocBytes)));
+        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "Updates (1000, 1 tx):   {0,8:F3} ms | {1}", m.UpdateMs, FormatBytes(m.UpdateAllocBytes)));
+        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "Deletes (250, 1 tx):    {0,8:F3} ms | {1}", m.DeleteMs, FormatBytes(m.DeleteAllocBytes)));
+        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "Reopen & Query:         {0,8:F3} ms | {1}", m.ReopenMs, FormatBytes(m.ReopenAllocBytes)));
+        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "File Size on Disk:      {0} bytes ({1:F1} KB)", m.FileSizeBytes, m.FileSizeBytes / 1024.0));
+        Console.WriteLine($"Peak Working Set:       {FormatBytes(m.PeakWorkingSetBytes)}");
+    }
+
+    private static BenchmarkResult RunSqliteVariantIteration(string dbPath, bool reusePrepared)
+    {
+        if (System.IO.File.Exists(dbPath)) System.IO.File.Delete(dbPath);
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        GC.Collect();
+
+        string cs = new SqliteConnectionStringBuilder { DataSource = dbPath, Pooling = false }.ToString();
+
+        // 1. Creation
+        long a0 = GC.GetTotalAllocatedBytes(true);
+        long t0 = Stopwatch.GetTimestamp();
+        using var conn = new SqliteConnection(cs);
+        conn.Open();
+        using (var cmd = conn.CreateCommand())
+        {
+            cmd.CommandText = "PRAGMA synchronous = FULL; PRAGMA journal_mode = DELETE;";
+            cmd.ExecuteNonQuery();
+            cmd.CommandText = """
+                CREATE TABLE Messages (
+                    Id INTEGER NOT NULL PRIMARY KEY,
+                    FolderId INTEGER NOT NULL,
+                    Sender TEXT NOT NULL,
+                    Subject TEXT NOT NULL,
+                    Body TEXT,
+                    IsRead BOOLEAN NOT NULL,
+                    ReceivedTimestamp INTEGER NOT NULL
+                );
+                CREATE INDEX idx_msg_sender ON Messages (Sender);
+                """;
+            cmd.ExecuteNonQuery();
+        }
+        double createMs = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
+        long createAlloc = GC.GetTotalAllocatedBytes(true) - a0;
+
+        // 2. Batch Insert
+        const string sqlInsert = "INSERT INTO Messages (Id, FolderId, Sender, Subject, Body, IsRead, ReceivedTimestamp) VALUES (@id, @f, @s, @sub, @b, @r, @ts);";
+        a0 = GC.GetTotalAllocatedBytes(true);
+        t0 = Stopwatch.GetTimestamp();
+        using (var tx = conn.BeginTransaction())
+        {
+            if (reusePrepared)
+            {
+                using var cmd = conn.CreateCommand();
+                cmd.Transaction = tx;
+                cmd.CommandText = sqlInsert;
+                var pId = cmd.Parameters.Add(new SqliteParameter("@id", 0L));
+                var pF = cmd.Parameters.Add(new SqliteParameter("@f", 0L));
+                var pS = cmd.Parameters.Add(new SqliteParameter("@s", ""));
+                var pSub = cmd.Parameters.Add(new SqliteParameter("@sub", ""));
+                var pB = cmd.Parameters.Add(new SqliteParameter("@b", ""));
+                var pR = cmd.Parameters.Add(new SqliteParameter("@r", false));
+                var pTs = cmd.Parameters.Add(new SqliteParameter("@ts", 0L));
+                cmd.Prepare();
+                for (int i = 1; i <= RecordCount; i++)
+                {
+                    pId.Value = (long)i;
+                    pF.Value = (long)(i % 5 + 1);
+                    pS.Value = $"user{i % 20}@example.com";
+                    pSub.Value = $"Email Subject #{i}: Work update and project notes";
+                    pB.Value = (i % 5 == 0) ? DBNull.Value : (object)$"Body content for message {i} with some details.";
+                    pR.Value = (i % 2 == 0);
+                    pTs.Value = 1700000000L + i;
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            else
+            {
+                for (int i = 1; i <= RecordCount; i++)
+                {
+                    using var cmd = conn.CreateCommand();
+                    cmd.Transaction = tx;
+                    cmd.CommandText = sqlInsert;
+                    cmd.Parameters.Add(new SqliteParameter("@id", (long)i));
+                    cmd.Parameters.Add(new SqliteParameter("@f", (long)(i % 5 + 1)));
+                    cmd.Parameters.Add(new SqliteParameter("@s", $"user{i % 20}@example.com"));
+                    cmd.Parameters.Add(new SqliteParameter("@sub", $"Email Subject #{i}: Work update and project notes"));
+                    cmd.Parameters.Add(new SqliteParameter("@b", (i % 5 == 0) ? DBNull.Value : (object)$"Body content for message {i} with some details."));
+                    cmd.Parameters.Add(new SqliteParameter("@r", i % 2 == 0));
+                    cmd.Parameters.Add(new SqliteParameter("@ts", 1700000000L + i));
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            tx.Commit();
+        }
+        double insertMs = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
+        long insertAlloc = GC.GetTotalAllocatedBytes(true) - a0;
+
+        // 3. Point Lookups
+        const string sqlPoint = "SELECT Subject, Sender FROM Messages WHERE Id = @id;";
+        long textLen = 0;
+        a0 = GC.GetTotalAllocatedBytes(true);
+        t0 = Stopwatch.GetTimestamp();
+        if (reusePrepared)
+        {
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = sqlPoint;
+            var pId = cmd.Parameters.Add(new SqliteParameter("@id", 0L));
+            cmd.Prepare();
+            for (int i = 1; i <= RecordCount; i++)
+            {
+                pId.Value = (long)i;
+                using var reader = cmd.ExecuteReader();
+                if (!reader.Read()) throw new InvalidOperationException();
+                textLen += reader.GetString(0).Length + reader.GetString(1).Length;
+            }
+        }
+        else
+        {
+            for (int i = 1; i <= RecordCount; i++)
+            {
+                using var cmd = conn.CreateCommand();
+                cmd.CommandText = sqlPoint;
+                cmd.Parameters.Add(new SqliteParameter("@id", (long)i));
+                using var reader = cmd.ExecuteReader();
+                if (!reader.Read()) throw new InvalidOperationException();
+                textLen += reader.GetString(0).Length + reader.GetString(1).Length;
+            }
+        }
+        double pointMs = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
+        long pointAlloc = GC.GetTotalAllocatedBytes(true) - a0;
+        if (textLen <= 0) throw new InvalidOperationException();
+
+        // 4. Indexed Lookups
+        const string sqlIndexed = "SELECT Id, Subject FROM Messages WHERE Sender = @s;";
+        long rowCount = 0;
+        long idSum = 0;
+        a0 = GC.GetTotalAllocatedBytes(true);
+        t0 = Stopwatch.GetTimestamp();
+        if (reusePrepared)
+        {
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = sqlIndexed;
+            var pS = cmd.Parameters.Add(new SqliteParameter("@s", ""));
+            cmd.Prepare();
+            for (int i = 1; i <= RecordCount; i++)
+            {
+                pS.Value = $"user{i % 20}@example.com";
+                using var reader = cmd.ExecuteReader();
+                while (reader.Read()) { idSum += reader.GetInt64(0); rowCount++; }
+            }
+        }
+        else
+        {
+            for (int i = 1; i <= RecordCount; i++)
+            {
+                using var cmd = conn.CreateCommand();
+                cmd.CommandText = sqlIndexed;
+                cmd.Parameters.Add(new SqliteParameter("@s", $"user{i % 20}@example.com"));
+                using var reader = cmd.ExecuteReader();
+                while (reader.Read()) { idSum += reader.GetInt64(0); rowCount++; }
+            }
+        }
+        double indexedMs = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
+        long indexedAlloc = GC.GetTotalAllocatedBytes(true) - a0;
+        if (rowCount != RecordCount * 50 || idSum != 25025000L)
+            throw new InvalidOperationException($"SQLite indexed verification mismatch: count={rowCount}, sum={idSum}");
+
+        // 5. Updates
+        const string sqlUpdate = "UPDATE Messages SET IsRead = @read WHERE Id = @id;";
+        a0 = GC.GetTotalAllocatedBytes(true);
+        t0 = Stopwatch.GetTimestamp();
+        using (var tx = conn.BeginTransaction())
+        {
+            if (reusePrepared)
+            {
+                using var cmd = conn.CreateCommand();
+                cmd.Transaction = tx;
+                cmd.CommandText = sqlUpdate;
+                var pRead = cmd.Parameters.Add(new SqliteParameter("@read", true));
+                var pId = cmd.Parameters.Add(new SqliteParameter("@id", 0L));
+                cmd.Prepare();
+                for (int i = 1; i <= RecordCount; i++)
+                {
+                    pId.Value = (long)i;
+                    pRead.Value = (i % 2 != 0);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            else
+            {
+                for (int i = 1; i <= RecordCount; i++)
+                {
+                    using var cmd = conn.CreateCommand();
+                    cmd.Transaction = tx;
+                    cmd.CommandText = sqlUpdate;
+                    cmd.Parameters.Add(new SqliteParameter("@read", i % 2 != 0));
+                    cmd.Parameters.Add(new SqliteParameter("@id", (long)i));
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            tx.Commit();
+        }
+        double updateMs = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
+        long updateAlloc = GC.GetTotalAllocatedBytes(true) - a0;
+
+        // 6. Deletes
+        const string sqlDelete = "DELETE FROM Messages WHERE Id = @id;";
+        a0 = GC.GetTotalAllocatedBytes(true);
+        t0 = Stopwatch.GetTimestamp();
+        using (var tx = conn.BeginTransaction())
+        {
+            if (reusePrepared)
+            {
+                using var cmd = conn.CreateCommand();
+                cmd.Transaction = tx;
+                cmd.CommandText = sqlDelete;
+                var pId = cmd.Parameters.Add(new SqliteParameter("@id", 0L));
+                cmd.Prepare();
+                for (int i = 1; i <= RecordCount / 4; i++)
+                {
+                    pId.Value = (long)i;
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            else
+            {
+                for (int i = 1; i <= RecordCount / 4; i++)
+                {
+                    using var cmd = conn.CreateCommand();
+                    cmd.Transaction = tx;
+                    cmd.CommandText = sqlDelete;
+                    cmd.Parameters.Add(new SqliteParameter("@id", (long)i));
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            tx.Commit();
+        }
+        double deleteMs = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
+        long deleteAlloc = GC.GetTotalAllocatedBytes(true) - a0;
+
+        conn.Close();
+        long fileSizeBytes = new FileInfo(dbPath).Length;
+
+        // 7. Reopen & Query
+        a0 = GC.GetTotalAllocatedBytes(true);
+        t0 = Stopwatch.GetTimestamp();
+        using (var conn2 = new SqliteConnection(cs))
+        {
+            conn2.Open();
+            using var cmd = conn2.CreateCommand();
+            cmd.CommandText = "SELECT Subject FROM Messages WHERE Id = @id;";
+            cmd.Parameters.Add(new SqliteParameter("@id", (long)(RecordCount / 2)));
+            using var reader = cmd.ExecuteReader();
+            if (!reader.Read() || reader.GetString(0) != "Email Subject #500: Work update and project notes")
+                throw new InvalidOperationException("SQLite reopen verification failed!");
+            conn2.Close();
+        }
+        double reopenMs = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
+        long reopenAlloc = GC.GetTotalAllocatedBytes(true) - a0;
+
+        using var proc = Process.GetCurrentProcess();
+        long peakWs = proc.PeakWorkingSet64;
+        long managedHeap = GC.GetTotalMemory(false);
+        if (System.IO.File.Exists(dbPath)) System.IO.File.Delete(dbPath);
+
+        return new BenchmarkResult(
+            "Microsoft.Data.Sqlite",
+            createMs, createAlloc,
+            insertMs, insertAlloc,
+            pointMs, pointAlloc,
+            indexedMs, indexedAlloc,
+            updateMs, updateAlloc,
+            deleteMs, deleteAlloc,
+            reopenMs, reopenAlloc,
+            fileSizeBytes,
+            peakWs,
+            managedHeap);
     }
 
     private static string FormatRow(string name, double ms1, double ms2, long bytes1, long bytes2) =>

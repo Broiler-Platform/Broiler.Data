@@ -13,11 +13,16 @@ public static class Program
     {
         bool coldOnly = args.Contains("--cold");
         int iterations = 7;
+        string variant = "B";
         for (int i = 0; i < args.Length - 1; i++)
         {
             if (args[i] == "--iterations" && int.TryParse(args[i + 1], out int parsed) && parsed >= 1)
             {
                 iterations = parsed;
+            }
+            else if (args[i] == "--variant")
+            {
+                variant = args[i + 1].ToUpperInvariant();
             }
         }
 
@@ -29,7 +34,6 @@ public static class Program
             using var cmd = conn.CreateCommand();
             cmd.CommandText = "CREATE TABLE Ping (Id INTEGER NOT NULL, Msg TEXT NOT NULL); INSERT INTO Ping VALUES (1, 'ok'); SELECT Msg FROM Ping WHERE Id = 1;";
             using var reader = cmd.ExecuteReader();
-            // Advance to SELECT result (3rd statement)
             reader.NextResult();
             reader.NextResult();
             if (!reader.Read() || reader.GetString(0) != "ok")
@@ -53,56 +57,72 @@ public static class Program
 
         try
         {
-            // Warmup
-            _ = RunIteration(Path.Combine(tempDir, "warm.bdb"));
-
-            var createMs = new double[iterations];
-            var insertMs = new double[iterations];
-            var pointMs = new double[iterations];
-            var indexedMs = new double[iterations];
-            var updateMs = new double[iterations];
-            var deleteMs = new double[iterations];
-            var reopenMs = new double[iterations];
-
-            var createAlloc = new long[iterations];
-            var insertAlloc = new long[iterations];
-            var pointAlloc = new long[iterations];
-            var indexedAlloc = new long[iterations];
-            var updateAlloc = new long[iterations];
-            var deleteAlloc = new long[iterations];
-            var reopenAlloc = new long[iterations];
-
-            long peakWs = 0;
-
-            for (int i = 0; i < iterations; i++)
+            if (variant is "A" or "BOTH")
             {
-                var r = RunIteration(Path.Combine(tempDir, $"run_{i}.bdb"));
-                createMs[i] = r.CreateMs; createAlloc[i] = r.CreateAlloc;
-                insertMs[i] = r.InsertMs; insertAlloc[i] = r.InsertAlloc;
-                pointMs[i] = r.PointMs; pointAlloc[i] = r.PointAlloc;
-                indexedMs[i] = r.IndexedMs; indexedAlloc[i] = r.IndexedAlloc;
-                updateMs[i] = r.UpdateMs; updateAlloc[i] = r.UpdateAlloc;
-                deleteMs[i] = r.DeleteMs; deleteAlloc[i] = r.DeleteAlloc;
-                reopenMs[i] = r.ReopenMs; reopenAlloc[i] = r.ReopenAlloc;
-                if (r.PeakWs > peakWs) peakWs = r.PeakWs;
+                RunVariant("Variant A (New Command Per Query)", tempDir, reusePrepared: false, iterations);
             }
-
-            string runtimeMode = RuntimeFeature.IsDynamicCodeSupported ? "JIT (.NET 10 Release)" : "NativeAOT (.NET 10 Release)";
-            Console.WriteLine($"Mode: {runtimeMode} | Records: {RecordCount} | Median of {iterations} runs");
-            Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "Create:         {0:F2} ms | {1}", Median(createMs), FormatBytes(Median(createAlloc))));
-            Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "Batch Insert:   {0:F2} ms | {1}", Median(insertMs), FormatBytes(Median(insertAlloc))));
-            Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "Point Lookup:   {0:F2} ms | {1}", Median(pointMs), FormatBytes(Median(pointAlloc))));
-            Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "Indexed Lookup: {0:F2} ms | {1}", Median(indexedMs), FormatBytes(Median(indexedAlloc))));
-            Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "Updates:        {0:F2} ms | {1}", Median(updateMs), FormatBytes(Median(updateAlloc))));
-            Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "Deletes:        {0:F2} ms | {1}", Median(deleteMs), FormatBytes(Median(deleteAlloc))));
-            Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "Reopen & Query: {0:F2} ms | {1}", Median(reopenMs), FormatBytes(Median(reopenAlloc))));
-            Console.WriteLine($"Peak WorkingSet: {FormatBytes(peakWs)}");
+            if (variant is "B" or "BOTH")
+            {
+                RunVariant("Variant B (Reused Prepared Commands)", tempDir, reusePrepared: true, iterations);
+            }
             return 0;
         }
         finally
         {
             if (Directory.Exists(tempDir)) try { Directory.Delete(tempDir, true); } catch { }
         }
+    }
+
+    private static void RunVariant(string label, string tempDir, bool reusePrepared, int iterations)
+    {
+        // Warmup
+        _ = RunIteration(Path.Combine(tempDir, $"warm_{reusePrepared}.bdb"), reusePrepared);
+
+        var createMs = new double[iterations];
+        var insertMs = new double[iterations];
+        var pointMs = new double[iterations];
+        var indexedMs = new double[iterations];
+        var updateMs = new double[iterations];
+        var deleteMs = new double[iterations];
+        var reopenMs = new double[iterations];
+
+        var createAlloc = new long[iterations];
+        var insertAlloc = new long[iterations];
+        var pointAlloc = new long[iterations];
+        var indexedAlloc = new long[iterations];
+        var updateAlloc = new long[iterations];
+        var deleteAlloc = new long[iterations];
+        var reopenAlloc = new long[iterations];
+
+        long peakWs = 0;
+        long fileSize = 0;
+
+        for (int i = 0; i < iterations; i++)
+        {
+            var r = RunIteration(Path.Combine(tempDir, $"run_{reusePrepared}_{i}.bdb"), reusePrepared);
+            createMs[i] = r.CreateMs; createAlloc[i] = r.CreateAlloc;
+            insertMs[i] = r.InsertMs; insertAlloc[i] = r.InsertAlloc;
+            pointMs[i] = r.PointMs; pointAlloc[i] = r.PointAlloc;
+            indexedMs[i] = r.IndexedMs; indexedAlloc[i] = r.IndexedAlloc;
+            updateMs[i] = r.UpdateMs; updateAlloc[i] = r.UpdateAlloc;
+            deleteMs[i] = r.DeleteMs; deleteAlloc[i] = r.DeleteAlloc;
+            reopenMs[i] = r.ReopenMs; reopenAlloc[i] = r.ReopenAlloc;
+            fileSize = r.FileSizeBytes;
+            if (r.PeakWs > peakWs) peakWs = r.PeakWs;
+        }
+
+        string runtimeMode = RuntimeFeature.IsDynamicCodeSupported ? "JIT (.NET 10 Release)" : "NativeAOT (.NET 10 Release)";
+        Console.WriteLine();
+        Console.WriteLine($"=== Broiler.Data {runtimeMode} — {label} (median of {iterations} runs) ===");
+        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "Create (DDL + Indexes): {0,8:F3} ms | {1}", Median(createMs), FormatBytes(Median(createAlloc))));
+        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "Batch Insert (1000):    {0,8:F3} ms | {1}", Median(insertMs), FormatBytes(Median(insertAlloc))));
+        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "Point Lookups (1000):   {0,8:F3} ms | {1}", Median(pointMs), FormatBytes(Median(pointAlloc))));
+        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "Indexed Lookups (1000): {0,8:F3} ms | {1}", Median(indexedMs), FormatBytes(Median(indexedAlloc))));
+        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "Updates (1000, 1 tx):   {0,8:F3} ms | {1}", Median(updateMs), FormatBytes(Median(updateAlloc))));
+        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "Deletes (250, 1 tx):    {0,8:F3} ms | {1}", Median(deleteMs), FormatBytes(Median(deleteAlloc))));
+        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "Reopen & Query:         {0,8:F3} ms | {1}", Median(reopenMs), FormatBytes(Median(reopenAlloc))));
+        Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "File Size on Disk:      {0} bytes ({1:F1} KB)", fileSize, fileSize / 1024.0));
+        Console.WriteLine($"Peak Working Set:       {FormatBytes(peakWs)}");
     }
 
     private record RunMetrics(
@@ -113,10 +133,12 @@ public static class Program
         double UpdateMs, long UpdateAlloc,
         double DeleteMs, long DeleteAlloc,
         double ReopenMs, long ReopenAlloc,
+        long FileSizeBytes,
         long PeakWs);
 
-    private static RunMetrics RunIteration(string dbPath)
+    private static RunMetrics RunIteration(string dbPath, bool reusePrepared)
     {
+        if (System.IO.File.Exists(dbPath)) System.IO.File.Delete(dbPath);
         GC.Collect();
         GC.WaitForPendingFinalizers();
         GC.Collect();
@@ -145,102 +167,196 @@ public static class Program
         double createMs = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
         long createAlloc = GC.GetTotalAllocatedBytes(true) - a0;
 
+        // 2. Batch Insert (1,000 rows, 1 tx)
+        const string sqlInsert = "INSERT INTO Messages (Id, FolderId, Sender, Subject, Body, IsRead, ReceivedTimestamp) VALUES (@id, @f, @s, @sub, @b, @r, @ts);";
         a0 = GC.GetTotalAllocatedBytes(true);
         t0 = Stopwatch.GetTimestamp();
         using (var tx = conn.BeginTransaction())
         {
-            using var cmd = conn.CreateCommand();
-            cmd.Transaction = tx;
-            cmd.CommandText = "INSERT INTO Messages (Id, FolderId, Sender, Subject, Body, IsRead, ReceivedTimestamp) VALUES (@id, @f, @s, @sub, @b, @r, @ts);";
-            var pId = cmd.Parameters.Add(new BroilerParameter("@id", 0L));
-            var pF = cmd.Parameters.Add(new BroilerParameter("@f", 0L));
-            var pS = cmd.Parameters.Add(new BroilerParameter("@s", ""));
-            var pSub = cmd.Parameters.Add(new BroilerParameter("@sub", ""));
-            var pB = cmd.Parameters.Add(new BroilerParameter("@b", ""));
-            var pR = cmd.Parameters.Add(new BroilerParameter("@r", false));
-            var pTs = cmd.Parameters.Add(new BroilerParameter("@ts", 0L));
-            for (int i = 1; i <= RecordCount; i++)
+            if (reusePrepared)
             {
-                pId.Value = (long)i;
-                pF.Value = (long)(i % 5 + 1);
-                pS.Value = $"user{i % 20}@example.com";
-                pSub.Value = $"Email Subject #{i}: Work update and project notes";
-                pB.Value = (i % 5 == 0) ? DBNull.Value : (object)$"Body content for message {i} with some details.";
-                pR.Value = (i % 2 == 0);
-                pTs.Value = 1700000000L + i;
-                cmd.ExecuteNonQuery();
+                using var cmd = conn.CreateCommand();
+                cmd.Transaction = tx;
+                cmd.CommandText = sqlInsert;
+                var pId = cmd.Parameters.Add(new BroilerParameter("@id", 0L));
+                var pF = cmd.Parameters.Add(new BroilerParameter("@f", 0L));
+                var pS = cmd.Parameters.Add(new BroilerParameter("@s", ""));
+                var pSub = cmd.Parameters.Add(new BroilerParameter("@sub", ""));
+                var pB = cmd.Parameters.Add(new BroilerParameter("@b", ""));
+                var pR = cmd.Parameters.Add(new BroilerParameter("@r", false));
+                var pTs = cmd.Parameters.Add(new BroilerParameter("@ts", 0L));
+                cmd.Prepare();
+                for (int i = 1; i <= RecordCount; i++)
+                {
+                    pId.Value = (long)i;
+                    pF.Value = (long)(i % 5 + 1);
+                    pS.Value = $"user{i % 20}@example.com";
+                    pSub.Value = $"Email Subject #{i}: Work update and project notes";
+                    pB.Value = (i % 5 == 0) ? DBNull.Value : (object)$"Body content for message {i} with some details.";
+                    pR.Value = (i % 2 == 0);
+                    pTs.Value = 1700000000L + i;
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            else
+            {
+                for (int i = 1; i <= RecordCount; i++)
+                {
+                    using var cmd = conn.CreateCommand();
+                    cmd.Transaction = tx;
+                    cmd.CommandText = sqlInsert;
+                    cmd.Parameters.Add(new BroilerParameter("@id", (long)i));
+                    cmd.Parameters.Add(new BroilerParameter("@f", (long)(i % 5 + 1)));
+                    cmd.Parameters.Add(new BroilerParameter("@s", $"user{i % 20}@example.com"));
+                    cmd.Parameters.Add(new BroilerParameter("@sub", $"Email Subject #{i}: Work update and project notes"));
+                    cmd.Parameters.Add(new BroilerParameter("@b", (i % 5 == 0) ? DBNull.Value : (object)$"Body content for message {i} with some details."));
+                    cmd.Parameters.Add(new BroilerParameter("@r", i % 2 == 0));
+                    cmd.Parameters.Add(new BroilerParameter("@ts", 1700000000L + i));
+                    cmd.ExecuteNonQuery();
+                }
             }
             tx.Commit();
         }
         double insertMs = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
         long insertAlloc = GC.GetTotalAllocatedBytes(true) - a0;
 
+        // 3. Point Lookups (1,000 queries)
+        const string sqlPoint = "SELECT Subject, Sender FROM Messages WHERE Id = @id;";
+        long totalTextLen = 0;
         a0 = GC.GetTotalAllocatedBytes(true);
         t0 = Stopwatch.GetTimestamp();
-        using (var cmd = conn.CreateCommand())
+        if (reusePrepared)
         {
-            cmd.CommandText = "SELECT Subject, Sender FROM Messages WHERE Id = @id;";
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = sqlPoint;
             var pId = cmd.Parameters.Add(new BroilerParameter("@id", 0L));
+            cmd.Prepare();
             for (int i = 1; i <= RecordCount; i++)
             {
                 pId.Value = (long)i;
                 using var reader = cmd.ExecuteReader();
                 if (!reader.Read()) throw new InvalidOperationException();
-                _ = reader.GetString(0);
-                _ = reader.GetString(1);
+                totalTextLen += reader.GetString(0).Length + reader.GetString(1).Length;
+            }
+        }
+        else
+        {
+            for (int i = 1; i <= RecordCount; i++)
+            {
+                using var cmd = conn.CreateCommand();
+                cmd.CommandText = sqlPoint;
+                cmd.Parameters.Add(new BroilerParameter("@id", (long)i));
+                using var reader = cmd.ExecuteReader();
+                if (!reader.Read()) throw new InvalidOperationException();
+                totalTextLen += reader.GetString(0).Length + reader.GetString(1).Length;
             }
         }
         double pointMs = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
         long pointAlloc = GC.GetTotalAllocatedBytes(true) - a0;
+        if (totalTextLen <= 0) throw new InvalidOperationException();
 
+        // 4. Indexed Lookups (1,000 queries x 50 rows = 50,000 rows)
+        const string sqlIndexed = "SELECT Id, Subject FROM Messages WHERE Sender = @s;";
+        long rowCount = 0;
+        long idSum = 0;
         a0 = GC.GetTotalAllocatedBytes(true);
         t0 = Stopwatch.GetTimestamp();
-        using (var cmd = conn.CreateCommand())
+        if (reusePrepared)
         {
-            cmd.CommandText = "SELECT Id, Subject FROM Messages WHERE Sender = @s;";
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = sqlIndexed;
             var pS = cmd.Parameters.Add(new BroilerParameter("@s", ""));
+            cmd.Prepare();
             for (int i = 1; i <= RecordCount; i++)
             {
                 pS.Value = $"user{i % 20}@example.com";
                 using var reader = cmd.ExecuteReader();
-                while (reader.Read()) _ = reader.GetInt64(0);
+                while (reader.Read()) { idSum += reader.GetInt64(0); rowCount++; }
+            }
+        }
+        else
+        {
+            for (int i = 1; i <= RecordCount; i++)
+            {
+                using var cmd = conn.CreateCommand();
+                cmd.CommandText = sqlIndexed;
+                cmd.Parameters.Add(new BroilerParameter("@s", $"user{i % 20}@example.com"));
+                using var reader = cmd.ExecuteReader();
+                while (reader.Read()) { idSum += reader.GetInt64(0); rowCount++; }
             }
         }
         double indexedMs = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
         long indexedAlloc = GC.GetTotalAllocatedBytes(true) - a0;
+        if (rowCount != RecordCount * 50 || idSum != 25025000L)
+            throw new InvalidOperationException($"Indexed verification mismatch: count={rowCount}, sum={idSum}");
 
+        // 5. Updates (1,000 rows, 1 tx)
+        const string sqlUpdate = "UPDATE Messages SET IsRead = @read WHERE Id = @id;";
         a0 = GC.GetTotalAllocatedBytes(true);
         t0 = Stopwatch.GetTimestamp();
         using (var tx = conn.BeginTransaction())
         {
-            using var cmd = conn.CreateCommand();
-            cmd.Transaction = tx;
-            cmd.CommandText = "UPDATE Messages SET IsRead = @read WHERE Id = @id;";
-            var pRead = cmd.Parameters.Add(new BroilerParameter("@read", true));
-            var pId = cmd.Parameters.Add(new BroilerParameter("@id", 0L));
-            for (int i = 1; i <= RecordCount; i++)
+            if (reusePrepared)
             {
-                pId.Value = (long)i;
-                pRead.Value = (i % 2 != 0);
-                cmd.ExecuteNonQuery();
+                using var cmd = conn.CreateCommand();
+                cmd.Transaction = tx;
+                cmd.CommandText = sqlUpdate;
+                var pRead = cmd.Parameters.Add(new BroilerParameter("@read", true));
+                var pId = cmd.Parameters.Add(new BroilerParameter("@id", 0L));
+                cmd.Prepare();
+                for (int i = 1; i <= RecordCount; i++)
+                {
+                    pId.Value = (long)i;
+                    pRead.Value = (i % 2 != 0);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            else
+            {
+                for (int i = 1; i <= RecordCount; i++)
+                {
+                    using var cmd = conn.CreateCommand();
+                    cmd.Transaction = tx;
+                    cmd.CommandText = sqlUpdate;
+                    cmd.Parameters.Add(new BroilerParameter("@read", i % 2 != 0));
+                    cmd.Parameters.Add(new BroilerParameter("@id", (long)i));
+                    cmd.ExecuteNonQuery();
+                }
             }
             tx.Commit();
         }
         double updateMs = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
         long updateAlloc = GC.GetTotalAllocatedBytes(true) - a0;
 
+        // 6. Deletes (250 rows, 1 tx)
+        const string sqlDelete = "DELETE FROM Messages WHERE Id = @id;";
         a0 = GC.GetTotalAllocatedBytes(true);
         t0 = Stopwatch.GetTimestamp();
         using (var tx = conn.BeginTransaction())
         {
-            using var cmd = conn.CreateCommand();
-            cmd.Transaction = tx;
-            cmd.CommandText = "DELETE FROM Messages WHERE Id = @id;";
-            var pId = cmd.Parameters.Add(new BroilerParameter("@id", 0L));
-            for (int i = 1; i <= RecordCount / 4; i++)
+            if (reusePrepared)
             {
-                pId.Value = (long)i;
-                cmd.ExecuteNonQuery();
+                using var cmd = conn.CreateCommand();
+                cmd.Transaction = tx;
+                cmd.CommandText = sqlDelete;
+                var pId = cmd.Parameters.Add(new BroilerParameter("@id", 0L));
+                cmd.Prepare();
+                for (int i = 1; i <= RecordCount / 4; i++)
+                {
+                    pId.Value = (long)i;
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            else
+            {
+                for (int i = 1; i <= RecordCount / 4; i++)
+                {
+                    using var cmd = conn.CreateCommand();
+                    cmd.Transaction = tx;
+                    cmd.CommandText = sqlDelete;
+                    cmd.Parameters.Add(new BroilerParameter("@id", (long)i));
+                    cmd.ExecuteNonQuery();
+                }
             }
             tx.Commit();
         }
@@ -248,7 +364,9 @@ public static class Program
         long deleteAlloc = GC.GetTotalAllocatedBytes(true) - a0;
 
         conn.Close();
+        long fileSizeBytes = new FileInfo(dbPath).Length;
 
+        // 7. Reopen & Query
         a0 = GC.GetTotalAllocatedBytes(true);
         t0 = Stopwatch.GetTimestamp();
         using (var conn2 = new BroilerConnection($"Data Source={dbPath};"))
@@ -258,14 +376,17 @@ public static class Program
             cmd.CommandText = "SELECT Subject FROM Messages WHERE Id = @id;";
             cmd.Parameters.Add(new BroilerParameter("@id", (long)(RecordCount / 2)));
             using var reader = cmd.ExecuteReader();
-            if (!reader.Read()) throw new InvalidOperationException();
-            _ = reader.GetString(0);
+            if (!reader.Read() || reader.GetString(0) != "Email Subject #500: Work update and project notes")
+                throw new InvalidOperationException("Reopen verification failed!");
             conn2.Close();
         }
         double reopenMs = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
         long reopenAlloc = GC.GetTotalAllocatedBytes(true) - a0;
 
         using var proc = Process.GetCurrentProcess();
+        long peakWs = proc.PeakWorkingSet64;
+        if (System.IO.File.Exists(dbPath)) System.IO.File.Delete(dbPath);
+
         return new RunMetrics(
             createMs, createAlloc,
             insertMs, insertAlloc,
@@ -274,7 +395,8 @@ public static class Program
             updateMs, updateAlloc,
             deleteMs, deleteAlloc,
             reopenMs, reopenAlloc,
-            proc.PeakWorkingSet64);
+            fileSizeBytes,
+            peakWs);
     }
 
     private static double Median(double[] values)
