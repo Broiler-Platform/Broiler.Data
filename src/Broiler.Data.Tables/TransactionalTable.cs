@@ -6,10 +6,15 @@ using System.Diagnostics.CodeAnalysis;
 /// Represents a transactional view of an <see cref="ITable"/>, reflecting staged mutations
 /// and providing read-your-own-writes isolation within the enclosing transaction.
 /// </summary>
-internal sealed class TransactionalTable : IColumnSelectiveTable
+/// <remarks>
+/// Initializes a new instance of the <see cref="TransactionalTable"/> class.
+/// </remarks>
+/// <param name="transaction">The enclosing transaction.</param>
+/// <param name="table">The underlying table definition.</param>
+internal sealed class TransactionalTable(TableTransaction transaction, Table table) : IColumnSelectiveTable
 {
-    private readonly TableTransaction _transaction;
-    private readonly Table _table;
+    private readonly TableTransaction _transaction = transaction ?? throw new ArgumentNullException(nameof(transaction));
+    private readonly Table _table = table ?? throw new ArgumentNullException(nameof(table));
 
     /// <inheritdoc />
     public string Name => _table.Name;
@@ -43,17 +48,6 @@ internal sealed class TransactionalTable : IColumnSelectiveTable
 
     /// <inheritdoc />
     public long Count => _transaction.GetRecordCount(Name);
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="TransactionalTable"/> class.
-    /// </summary>
-    /// <param name="transaction">The enclosing transaction.</param>
-    /// <param name="table">The underlying table definition.</param>
-    public TransactionalTable(TableTransaction transaction, Table table)
-    {
-        _transaction = transaction ?? throw new ArgumentNullException(nameof(transaction));
-        _table = table ?? throw new ArgumentNullException(nameof(table));
-    }
 
     /// <inheritdoc />
     public long Insert(Record record) => _transaction.Insert(Name, record);

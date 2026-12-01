@@ -30,7 +30,7 @@ internal static class TableMetadataSerializer
         for (int i = 0; i < columns.Count; i++)
         {
             ColumnDefinition col = columns[i];
-            int nameLen = Encoding.UTF8.GetBytes(col.Name, span.Slice(offset + 4));
+            int nameLen = Encoding.UTF8.GetBytes(col.Name, span[(offset + 4)..]);
             BinaryPrimitives.WriteInt32LittleEndian(span.Slice(offset, 4), nameLen);
             offset += 4 + nameLen;
             span[offset++] = (byte)col.DataType;
@@ -131,7 +131,7 @@ internal static class TableMetadataSerializer
 
     public static byte[] SerializeCatalog(IEnumerable<string> tableNames)
     {
-        var list = tableNames is IList<string> existing ? existing : tableNames.ToList();
+        var list = tableNames is IList<string> existing ? existing : [.. tableNames];
         int totalLength = 8;
         for (int i = 0; i < list.Count; i++)
         {

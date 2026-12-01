@@ -7,10 +7,14 @@ using Broiler.Data.Tables;
 /// <summary>
 /// Executes SQL statements by translating them to underlying Broiler.Data table, query, index, and transaction operations.
 /// </summary>
-public sealed class SqlEngine : IDisposable
+/// <remarks>
+/// Initializes a new instance of the <see cref="SqlEngine"/> class.
+/// </remarks>
+/// <param name="database">The target table database.</param>
+/// <param name="indexManager">Optional index manager for secondary index acceleration and DDL.</param>
+public sealed class SqlEngine(TableDatabase database, IndexManager? indexManager = null) : IDisposable
 {
-    private readonly TableDatabase _database;
-    private readonly IndexManager? _indexManager;
+    private readonly TableDatabase _database = database ?? throw new ArgumentNullException(nameof(database));
     private readonly object _syncLock = new();
     private ITableTransaction? _activeTransaction;
     private bool _disposed;
@@ -48,17 +52,6 @@ public sealed class SqlEngine : IDisposable
                 _activeTransaction = value;
             }
         }
-    }
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="SqlEngine"/> class.
-    /// </summary>
-    /// <param name="database">The target table database.</param>
-    /// <param name="indexManager">Optional index manager for secondary index acceleration and DDL.</param>
-    public SqlEngine(TableDatabase database, IndexManager? indexManager = null)
-    {
-        _database = database ?? throw new ArgumentNullException(nameof(database));
-        _indexManager = indexManager;
     }
 
     /// <summary>
@@ -156,28 +149,28 @@ public sealed class SqlEngine : IDisposable
 
     private SqlResult ExecuteCreateIndex(CreateIndexStatement stmt)
     {
-        if (_indexManager == null)
+        if (indexManager == null)
         {
             throw new InvalidOperationException("Index operations require an IndexManager to be configured on the SqlEngine.");
         }
 
-        if (stmt.IfNotExists && _indexManager.TryGetIndex(stmt.IndexName, out _))
+        if (stmt.IfNotExists && indexManager.TryGetIndex(stmt.IndexName, out _))
         {
             return SqlResult.Command($"Index '{stmt.IndexName}' already exists.");
         }
 
-        _indexManager.CreateIndex(stmt.IndexName, stmt.TableName, stmt.ColumnName);
+        indexManager.CreateIndex(stmt.IndexName, stmt.TableName, stmt.ColumnName);
         return SqlResult.Command($"Index '{stmt.IndexName}' created on '{stmt.TableName}({stmt.ColumnName})'.");
     }
 
     private SqlResult ExecuteDropIndex(DropIndexStatement stmt)
     {
-        if (_indexManager == null)
+        if (indexManager == null)
         {
             throw new InvalidOperationException("Index operations require an IndexManager to be configured on the SqlEngine.");
         }
 
-        if (_indexManager.DropIndex(stmt.IndexName))
+        if (indexManager.DropIndex(stmt.IndexName))
         {
             return SqlResult.Command($"Index '{stmt.IndexName}' dropped.");
         }
@@ -261,7 +254,7 @@ public sealed class SqlEngine : IDisposable
         if (stmt.WhereClause != null)
         {
             var query = Query.From(stmt.TableName).Where(stmt.WhereClause);
-            matching = query.Execute(table, _indexManager).ToList();
+            matching = query.Execute(table, indexManager).ToList();
         }
         else
         {
@@ -294,7 +287,7 @@ public sealed class SqlEngine : IDisposable
         if (stmt.WhereClause != null)
         {
             var query = Query.From(stmt.TableName).Where(stmt.WhereClause);
-            recordIds = query.Execute(table, _indexManager).Select(r => r.Id).ToList();
+            recordIds = query.Execute(table, indexManager).Select(r => r.Id).ToList();
         }
         else
         {
@@ -329,7 +322,7 @@ public sealed class SqlEngine : IDisposable
             {
                 canUseRawPath = true;
             }
-            else if (Query.TryResolveExactIndexCandidates(table, stmt.WhereClause, _indexManager, out candidateIds, out usedIndexName))
+            else if (Query.TryResolveExactIndexCandidates(table, stmt.WhereClause, indexManager, out candidateIds, out usedIndexName))
             {
                 canUseRawPath = true;
             }
@@ -437,7 +430,7 @@ public sealed class SqlEngine : IDisposable
             query.Offset(stmt.Offset.Value);
         }
 
-        QueryResult queryResult = query.Execute(table, _indexManager);
+        QueryResult queryResult = query.Execute(table, indexManager);
 
         return SqlResult.Query(queryResult.Schema, queryResult.ToList(), queryResult.UsedIndexName);
     }

@@ -6,11 +6,20 @@ using System.Diagnostics.CodeAnalysis;
 /// A reusable, thread-safe implementation of <see cref="IStoreTransaction"/> providing
 /// memory-staged mutations and read-your-own-writes semantics.
 /// </summary>
-public sealed class StagedStoreTransaction : IStoreTransaction
+/// <remarks>
+/// Initializes a new instance of the <see cref="StagedStoreTransaction"/> class.
+/// </remarks>
+/// <param name="store">The underlying store for reading non-staged entries.</param>
+/// <param name="onCommit">Callback invoked with staged mutations when the transaction commits.</param>
+/// <param name="onRollback">Callback invoked when the transaction rolls back.</param>
+public sealed class StagedStoreTransaction(
+    IKeyValueStore store,
+    Action<IReadOnlyDictionary<string, byte[]>, IReadOnlySet<string>> onCommit,
+    Action onRollback) : IStoreTransaction
 {
-    private readonly IKeyValueStore _store;
-    private readonly Action<IReadOnlyDictionary<string, byte[]>, IReadOnlySet<string>> _onCommit;
-    private readonly Action _onRollback;
+    private readonly IKeyValueStore _store = store ?? throw new ArgumentNullException(nameof(store));
+    private readonly Action<IReadOnlyDictionary<string, byte[]>, IReadOnlySet<string>> _onCommit = onCommit ?? throw new ArgumentNullException(nameof(onCommit));
+    private readonly Action _onRollback = onRollback ?? throw new ArgumentNullException(nameof(onRollback));
     private readonly Dictionary<string, byte[]> _stagedPuts = new(StringComparer.Ordinal);
     private readonly HashSet<string> _stagedDeletes = new(StringComparer.Ordinal);
     private readonly object _syncLock = new();
@@ -27,22 +36,6 @@ public sealed class StagedStoreTransaction : IStoreTransaction
                 return !_completed && !_disposed;
             }
         }
-    }
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="StagedStoreTransaction"/> class.
-    /// </summary>
-    /// <param name="store">The underlying store for reading non-staged entries.</param>
-    /// <param name="onCommit">Callback invoked with staged mutations when the transaction commits.</param>
-    /// <param name="onRollback">Callback invoked when the transaction rolls back.</param>
-    public StagedStoreTransaction(
-        IKeyValueStore store,
-        Action<IReadOnlyDictionary<string, byte[]>, IReadOnlySet<string>> onCommit,
-        Action onRollback)
-    {
-        _store = store ?? throw new ArgumentNullException(nameof(store));
-        _onCommit = onCommit ?? throw new ArgumentNullException(nameof(onCommit));
-        _onRollback = onRollback ?? throw new ArgumentNullException(nameof(onRollback));
     }
 
     /// <inheritdoc />
@@ -202,8 +195,5 @@ public sealed class StagedStoreTransaction : IStoreTransaction
         }
     }
 
-    private void ThrowIfDisposed()
-    {
-        ObjectDisposedException.ThrowIf(_disposed, this);
-    }
+    private void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(_disposed, this);
 }

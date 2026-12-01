@@ -191,10 +191,7 @@ public sealed class ComparisonPredicate : FilterPredicate
         }
     }
 
-    internal override void CollectColumns(TableSchema schema, bool[] columnMask)
-    {
-        columnMask[schema.GetColumnIndex(ColumnName)] = true;
-    }
+    internal override void CollectColumns(TableSchema schema, bool[] columnMask) => columnMask[schema.GetColumnIndex(ColumnName)] = true;
 
     public override bool Evaluate(Record record, TableSchema schema)
     {
@@ -282,15 +279,9 @@ public sealed class NullPredicate : FilterPredicate
         ExpectNull = isNull;
     }
 
-    public override void Validate(TableSchema schema)
-    {
-        schema.GetColumnIndex(ColumnName); // Throws if column missing
-    }
+    public override void Validate(TableSchema schema) => schema.GetColumnIndex(ColumnName); // Throws if column missing
 
-    internal override void CollectColumns(TableSchema schema, bool[] columnMask)
-    {
-        columnMask[schema.GetColumnIndex(ColumnName)] = true;
-    }
+    internal override void CollectColumns(TableSchema schema, bool[] columnMask) => columnMask[schema.GetColumnIndex(ColumnName)] = true;
 
     public override bool Evaluate(Record record, TableSchema schema)
     {
@@ -377,15 +368,9 @@ public sealed class NotPredicate : FilterPredicate
         Inner = inner;
     }
 
-    public override void Validate(TableSchema schema)
-    {
-        Inner.Validate(schema);
-    }
+    public override void Validate(TableSchema schema) => Inner.Validate(schema);
 
-    internal override void CollectColumns(TableSchema schema, bool[] columnMask)
-    {
-        Inner.CollectColumns(schema, columnMask);
-    }
+    internal override void CollectColumns(TableSchema schema, bool[] columnMask) => Inner.CollectColumns(schema, columnMask);
 
     public override bool Evaluate(Record record, TableSchema schema) =>
         !Inner.Evaluate(record, schema);

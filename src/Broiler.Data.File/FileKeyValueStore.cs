@@ -23,7 +23,7 @@ public sealed class FileKeyValueStore : ITransactionalStore, IImmutablePayloadSt
     private readonly string _lockFilePath;
     private readonly FileStream _lockStream;
     private readonly Dictionary<string, byte[]> _entries;
-    private readonly object _syncLock = new();
+    private readonly Lock _syncLock = new();
     private StagedStoreTransaction? _activeTransaction;
     private bool _disposed;
 
@@ -374,7 +374,7 @@ public sealed class FileKeyValueStore : ITransactionalStore, IImmutablePayloadSt
             // 2. Entries (zero per-key byte[] allocations)
             foreach (var (k, v) in _entries)
             {
-                int keyLen = Encoding.UTF8.GetBytes(k, span.Slice(offset + 4));
+                int keyLen = Encoding.UTF8.GetBytes(k, span[(offset + 4)..]);
                 BinaryPrimitives.WriteInt32LittleEndian(span.Slice(offset, 4), keyLen);
                 offset += 4 + keyLen;
 
@@ -389,7 +389,7 @@ public sealed class FileKeyValueStore : ITransactionalStore, IImmutablePayloadSt
             offset += 4;
 
             // 4. Compute SHA-256 in memory directly into trailing 32 bytes (no file seek or re-read)
-            SHA256.HashData(span.Slice(0, payloadLength), span.Slice(payloadLength, 32));
+            SHA256.HashData(span[..payloadLength], span.Slice(payloadLength, 32));
 
             // 5. Write entire file in a single sequential write + durable flush
             using (var fs = new FileStream(tempFilePath, FileMode.CreateNew, FileAccess.Write, FileShare.None, bufferSize: 1))
@@ -514,7 +514,7 @@ public sealed class FileKeyValueStore : ITransactionalStore, IImmutablePayloadSt
                     throw new InvalidDataException($"Invalid or truncated value length {valueLength} in '{_filePath}' at index {i}.");
                 }
 
-                byte[] valueBytes = valueLength == 0 ? Array.Empty<byte>() : span.Slice(offset, valueLength).ToArray();
+                byte[] valueBytes = valueLength == 0 ? [] : span.Slice(offset, valueLength).ToArray();
                 offset += valueLength;
 
                 _entries[key] = valueBytes;
@@ -541,8 +541,5 @@ public sealed class FileKeyValueStore : ITransactionalStore, IImmutablePayloadSt
         }
     }
 
-    private void ThrowIfDisposed()
-    {
-        ObjectDisposedException.ThrowIf(_disposed, this);
-    }
+    private void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(_disposed, this);
 }

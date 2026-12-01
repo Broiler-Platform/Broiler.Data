@@ -19,7 +19,7 @@ internal sealed class SecondaryIndex : ISecondaryIndex
     private readonly IndexEntryComparer _entryComparer;
     private readonly SortedSet<IndexEntry> _entries;
     private readonly List<long> _nullRecordIds = [];
-    private readonly object _syncLock = new();
+    private readonly Lock _syncLock = new();
     private readonly int _columnIndex;
     private readonly DataType _dataType;
     private readonly ITable? _lazyTable;

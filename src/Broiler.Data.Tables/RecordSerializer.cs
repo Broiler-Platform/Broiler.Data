@@ -26,24 +26,14 @@ internal static class RecordSerializer
                 continue;
             }
 
-            switch (columns[i].DataType)
+            totalLength += columns[i].DataType switch
             {
-                case DataType.Integer:
-                case DataType.Real:
-                    totalLength += 8;
-                    break;
-                case DataType.Text:
-                    totalLength += 4 + Encoding.UTF8.GetByteCount((string)val);
-                    break;
-                case DataType.Blob:
-                    totalLength += 4 + ((byte[])val).Length;
-                    break;
-                case DataType.Boolean:
-                    totalLength += 1;
-                    break;
-                default:
-                    throw new InvalidOperationException($"Unsupported data type {columns[i].DataType}.");
-            }
+                DataType.Integer or DataType.Real => 8,
+                DataType.Text => 4 + Encoding.UTF8.GetByteCount((string)val),
+                DataType.Blob => 4 + ((byte[])val).Length,
+                DataType.Boolean => 1,
+                _ => throw new InvalidOperationException($"Unsupported data type {columns[i].DataType}."),
+            };
         }
 
         // Pass 2: Write directly into a single exact-sized buffer
@@ -86,7 +76,7 @@ internal static class RecordSerializer
                     break;
                 case DataType.Text:
                     string str = (string)val;
-                    int written = Encoding.UTF8.GetBytes(str, span.Slice(offset + 4));
+                    int written = Encoding.UTF8.GetBytes(str, span[(offset + 4)..]);
                     BinaryPrimitives.WriteInt32LittleEndian(span.Slice(offset, 4), written);
                     offset += 4 + written;
                     break;
@@ -108,10 +98,10 @@ internal static class RecordSerializer
     }
 
     public static Record Deserialize(byte[] bytes, long recordId, TableSchema schema) =>
-        Deserialize(bytes.AsSpan(), recordId, schema, ReadOnlySpan<bool>.Empty);
+        Deserialize(bytes.AsSpan(), recordId, schema, []);
 
     public static Record Deserialize(ReadOnlySpan<byte> bytes, long recordId, TableSchema schema) =>
-        Deserialize(bytes, recordId, schema, ReadOnlySpan<bool>.Empty);
+        Deserialize(bytes, recordId, schema, []);
 
     public static Record Deserialize(
         ReadOnlySpan<byte> bytes,
@@ -196,7 +186,7 @@ internal static class RecordSerializer
                     if (blobLen < 0 || offset + blobLen > bytes.Length) throw new InvalidDataException("Invalid or truncated Blob payload.");
                     if (materialize)
                     {
-                        values[i] = blobLen == 0 ? Array.Empty<byte>() : bytes.Slice(offset, blobLen).ToArray();
+                        values[i] = blobLen == 0 ? [] : bytes.Slice(offset, blobLen).ToArray();
                     }
                     offset += blobLen;
                     break;
@@ -225,7 +215,7 @@ internal static class RecordSerializer
             throw new InvalidDataException("Record payload is truncated: less than 4 bytes.");
         }
 
-        if (!bytes.Slice(0, 4).SequenceEqual(RecordMagic))
+        if (!bytes[..4].SequenceEqual(RecordMagic))
         {
             throw new InvalidDataException("Invalid record magic header. Expected 'REC1'.");
         }
@@ -313,7 +303,7 @@ internal static class RecordSerializer
                     if (blobLen < 0 || offset + blobLen > bytes.Length) throw new InvalidDataException("Invalid or truncated Blob payload.");
                     if (materialize)
                     {
-                        val = blobLen == 0 ? Array.Empty<byte>() : bytes.Slice(offset, blobLen).ToArray();
+                        val = blobLen == 0 ? [] : bytes.Slice(offset, blobLen).ToArray();
                     }
                     offset += blobLen;
                     break;

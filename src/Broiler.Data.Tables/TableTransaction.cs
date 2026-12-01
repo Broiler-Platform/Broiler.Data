@@ -14,20 +14,14 @@ public sealed class TableTransaction : ITableTransaction
     private sealed record UpdateEvent(Record OldRecord, Record NewRecord) : MutationEvent;
     private sealed record DeleteEvent(Record OldRecord) : MutationEvent;
 
-    private sealed class TableStagingState
+    private sealed class TableStagingState(Table table)
     {
-        public Table Table { get; }
-        public long NextRecordId { get; set; }
+        public Table Table { get; } = table;
+        public long NextRecordId { get; set; } = table.NextRecordId;
         public HashSet<long> AddedIds { get; } = [];
         public HashSet<long> RemovedIds { get; } = [];
         public Dictionary<long, Record> StagedRecords { get; } = [];
         public List<MutationEvent> MutationEvents { get; } = [];
-
-        public TableStagingState(Table table)
-        {
-            Table = table;
-            NextRecordId = table.NextRecordId;
-        }
     }
 
     private readonly TableDatabase _database;

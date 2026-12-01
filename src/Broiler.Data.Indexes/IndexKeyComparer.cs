@@ -2,14 +2,9 @@ namespace Broiler.Data.Indexes;
 
 using Broiler.Data.Tables;
 
-internal sealed class IndexKeyComparer : IComparer<object>
+internal sealed class IndexKeyComparer(DataType dataType) : IComparer<object>
 {
-    private readonly DataType _dataType;
-
-    public IndexKeyComparer(DataType dataType)
-    {
-        _dataType = dataType;
-    }
+    private readonly DataType _dataType = dataType;
 
     public int Compare(object? x, object? y)
     {

@@ -12,7 +12,7 @@ public sealed class TableDatabase : IDisposable
     private const string CatalogKey = "sys.catalog.tables";
     private readonly IKeyValueStore _store;
     private readonly Dictionary<string, Table> _tables;
-    private readonly object _syncLock = new();
+    private readonly Lock _syncLock = new();
     private TableTransaction? _activeTransaction;
     private bool _disposed;
 
@@ -323,8 +323,5 @@ public sealed class TableDatabase : IDisposable
         }
     }
 
-    private void ThrowIfDisposed()
-    {
-        ObjectDisposedException.ThrowIf(_disposed, this);
-    }
+    private void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(_disposed, this);
 }

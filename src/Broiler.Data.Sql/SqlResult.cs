@@ -99,7 +99,7 @@ public sealed class SqlResult : IEnumerable<Record>
     public static SqlResult Command(string message) =>
         new(schema: null, records: null, rowsAffected: 0, lastInsertedId: null, usedIndexName: null, message: message);
 
-    private IReadOnlyList<Record> MaterializeRecords()
+    private List<Record> MaterializeRecords()
     {
         if (RawRows == null)
         {

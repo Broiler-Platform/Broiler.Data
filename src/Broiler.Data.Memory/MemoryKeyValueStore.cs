@@ -10,17 +10,14 @@ using Broiler.Data.Core;
 public sealed class MemoryKeyValueStore : ITransactionalStore, IImmutablePayloadStore
 {
     private readonly ConcurrentDictionary<string, byte[]> _entries;
-    private readonly object _txLock = new();
+    private readonly Lock _txLock = new();
     private StagedStoreTransaction? _activeTransaction;
     private bool _disposed;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MemoryKeyValueStore"/> class with ordinal key comparison.
     /// </summary>
-    public MemoryKeyValueStore()
-    {
-        _entries = new ConcurrentDictionary<string, byte[]>(StringComparer.Ordinal);
-    }
+    public MemoryKeyValueStore() => _entries = new ConcurrentDictionary<string, byte[]>(StringComparer.Ordinal);
 
     /// <inheritdoc />
     public bool IsTransactionActive
@@ -215,8 +212,5 @@ public sealed class MemoryKeyValueStore : ITransactionalStore, IImmutablePayload
         }
     }
 
-    private void ThrowIfDisposed()
-    {
-        ObjectDisposedException.ThrowIf(_disposed, this);
-    }
+    private void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(_disposed, this);
 }

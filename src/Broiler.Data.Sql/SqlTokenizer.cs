@@ -6,7 +6,7 @@ using System.Text;
 /// <summary>
 /// Tokenizes SQL statement strings into a stream of <see cref="SqlToken"/> instances.
 /// </summary>
-public sealed class SqlTokenizer
+public sealed class SqlTokenizer(string source)
 {
     private static readonly Dictionary<string, SqlTokenType> Keywords = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -71,15 +71,10 @@ public sealed class SqlTokenizer
         ["BOOL"] = SqlTokenType.BooleanType
     };
 
-    private readonly string _source;
+    private readonly string _source = source ?? string.Empty;
     private int _pos;
     private int _line = 1;
     private int _col = 1;
-
-    public SqlTokenizer(string source)
-    {
-        _source = source ?? string.Empty;
-    }
 
     /// <summary>
     /// Scans and returns all tokens from the SQL source string.
