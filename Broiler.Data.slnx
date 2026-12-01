@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Broiler.Data.Core/Broiler.Data.Core.csproj" />
+    <Project Path="src/Broiler.Data.Memory/Broiler.Data.Memory.csproj" />
+    <Project Path="src/Broiler.Data.File/Broiler.Data.File.csproj" />
+    <Project Path="src/Broiler.Data.Tables/Broiler.Data.Tables.csproj" />
+    <Project Path="src/Broiler.Data.Indexes/Broiler.Data.Indexes.csproj" />
+    <Project Path="src/Broiler.Data.Query/Broiler.Data.Query.csproj" />
+    <Project Path="src/Broiler.Data.Sql/Broiler.Data.Sql.csproj" />
+    <Project Path="src/Broiler.Data.AdoNet/Broiler.Data.AdoNet.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Broiler.Data.Tests/Broiler.Data.Tests.csproj" />
+    <Project Path="tests/Broiler.Data.IntegrationTests/Broiler.Data.IntegrationTests.csproj" />
+    <Project Path="tests/Broiler.Data.CrashTest/Broiler.Data.CrashTest.csproj" />
+    <Project Path="tests/Broiler.Data.Benchmark/Broiler.Data.Benchmark.csproj" />
+  </Folder>
+</Solution>

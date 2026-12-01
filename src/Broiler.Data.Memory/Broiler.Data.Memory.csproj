@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Fully managed in-memory key-value storage engine implementation for Broiler.Data.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Broiler.Data.Core\Broiler.Data.Core.csproj" />
+  </ItemGroup>
+</Project>

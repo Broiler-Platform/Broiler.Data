@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <IsTestingPlatformApplication>false</IsTestingPlatformApplication>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Broiler.Data.Core\Broiler.Data.Core.csproj" />
+    <ProjectReference Include="..\..\src\Broiler.Data.Memory\Broiler.Data.Memory.csproj" />
+    <ProjectReference Include="..\..\src\Broiler.Data.File\Broiler.Data.File.csproj" />
+    <ProjectReference Include="..\..\src\Broiler.Data.Tables\Broiler.Data.Tables.csproj" />
+    <ProjectReference Include="..\..\src\Broiler.Data.Indexes\Broiler.Data.Indexes.csproj" />
+    <ProjectReference Include="..\..\src\Broiler.Data.Query\Broiler.Data.Query.csproj" />
+    <ProjectReference Include="..\..\src\Broiler.Data.Sql\Broiler.Data.Sql.csproj" />
+    <ProjectReference Include="..\..\src\Broiler.Data.AdoNet\Broiler.Data.AdoNet.csproj" />
+  </ItemGroup>
+</Project>

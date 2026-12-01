@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Secondary indexing engine for tables in the Broiler.Data ecosystem.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Broiler.Data.Core\Broiler.Data.Core.csproj" />
+    <ProjectReference Include="..\Broiler.Data.Tables\Broiler.Data.Tables.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Broiler.Data.Tests" />
+    <InternalsVisibleTo Include="Broiler.Data.Query" />
+  </ItemGroup>
+</Project>

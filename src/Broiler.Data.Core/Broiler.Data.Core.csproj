@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Core interfaces and contracts for the Broiler.Data storage engine ecosystem.</Description>
+  </PropertyGroup>
+</Project>

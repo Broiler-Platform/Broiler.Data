@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Minimal, deterministic SQL parser and execution engine for Broiler.Data.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Broiler.Data.Core\Broiler.Data.Core.csproj" />
+    <ProjectReference Include="..\Broiler.Data.Tables\Broiler.Data.Tables.csproj" />
+    <ProjectReference Include="..\Broiler.Data.Indexes\Broiler.Data.Indexes.csproj" />
+    <ProjectReference Include="..\Broiler.Data.Query\Broiler.Data.Query.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Broiler.Data.Tests" />
+    <InternalsVisibleTo Include="Broiler.Data.AdoNet" />
+  </ItemGroup>
+</Project>

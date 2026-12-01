@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Minimal ADO.NET (System.Data.Common) data provider for Broiler.Data.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Broiler.Data.Core\Broiler.Data.Core.csproj" />
+    <ProjectReference Include="..\Broiler.Data.Memory\Broiler.Data.Memory.csproj" />
+    <ProjectReference Include="..\Broiler.Data.File\Broiler.Data.File.csproj" />
+    <ProjectReference Include="..\Broiler.Data.Tables\Broiler.Data.Tables.csproj" />
+    <ProjectReference Include="..\Broiler.Data.Indexes\Broiler.Data.Indexes.csproj" />
+    <ProjectReference Include="..\Broiler.Data.Query\Broiler.Data.Query.csproj" />
+    <ProjectReference Include="..\Broiler.Data.Sql\Broiler.Data.Sql.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Broiler.Data.Tests" />
+  </ItemGroup>
+</Project>

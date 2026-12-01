@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Strongly typed, deterministic query engine for the Broiler.Data ecosystem.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Broiler.Data.Tables\Broiler.Data.Tables.csproj" />
+    <ProjectReference Include="..\Broiler.Data.Indexes\Broiler.Data.Indexes.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Broiler.Data.Tests" />
+  </ItemGroup>
+</Project>
