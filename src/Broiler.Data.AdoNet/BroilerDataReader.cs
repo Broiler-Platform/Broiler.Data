@@ -124,10 +124,7 @@ public sealed class BroilerDataReader : DbDataReader
     }
 
     /// <inheritdoc />
-    public override void Close()
-    {
-        _isClosed = true;
-    }
+    public override void Close() => _isClosed = true;
 
     /// <inheritdoc />
     public override string GetName(int ordinal)

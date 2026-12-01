@@ -111,10 +111,7 @@ public sealed class BroilerConnection : DbConnection
     /// Initializes a new instance of the <see cref="BroilerConnection"/> class with a connection string.
     /// </summary>
     /// <param name="connectionString">The connection string defining the database location or in-memory mode.</param>
-    public BroilerConnection(string connectionString)
-    {
-        ConnectionString = connectionString;
-    }
+    public BroilerConnection(string connectionString) => ConnectionString = connectionString;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="BroilerConnection"/> class backed by an existing <see cref="IKeyValueStore"/>.
@@ -201,11 +198,8 @@ public sealed class BroilerConnection : DbConnection
             _currentTransaction = null;
         }
 
-        if (_sqlEngine != null)
-        {
-            _sqlEngine.Dispose();
-            _sqlEngine = null;
-        }
+        _sqlEngine?.Dispose();
+        _sqlEngine = null;
 
         if (_ownsStore && _store is IDisposable disposableStore)
         {
@@ -257,10 +251,7 @@ public sealed class BroilerConnection : DbConnection
     protected override DbCommand CreateDbCommand() => CreateCommand();
 
     /// <inheritdoc />
-    public override void ChangeDatabase(string databaseName)
-    {
-        throw new NotSupportedException("Changing databases dynamically on an open connection is not supported.");
-    }
+    public override void ChangeDatabase(string databaseName) => throw new NotSupportedException("Changing databases dynamically on an open connection is not supported.");
 
     /// <inheritdoc />
     protected override void Dispose(bool disposing)
@@ -277,10 +268,7 @@ public sealed class BroilerConnection : DbConnection
         if (ReferenceEquals(_currentTransaction, transaction))
         {
             _currentTransaction = null;
-            if (_sqlEngine != null)
-            {
-                _sqlEngine.ActiveTransaction = null;
-            }
+            _sqlEngine?.ActiveTransaction = null;
         }
     }
 

@@ -121,10 +121,7 @@ public sealed class BroilerCommand : DbCommand
     /// <summary>
     /// Initializes a new instance of the <see cref="BroilerCommand"/> class with command text.
     /// </summary>
-    public BroilerCommand(string commandText)
-    {
-        CommandText = commandText;
-    }
+    public BroilerCommand(string commandText) => CommandText = commandText;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="BroilerCommand"/> class with command text and connection.
@@ -154,7 +151,7 @@ public sealed class BroilerCommand : DbCommand
     /// <summary>
     /// Creates a new instance of a <see cref="BroilerParameter"/> object.
     /// </summary>
-    public new BroilerParameter CreateParameter() => new();
+    public new static BroilerParameter CreateParameter() => new();
 
     /// <inheritdoc />
     protected override DbParameter CreateDbParameter() => CreateParameter();
@@ -222,7 +219,7 @@ public sealed class BroilerCommand : DbCommand
     /// <summary>
     /// Executes the <see cref="CommandText"/> against the <see cref="Connection"/> and returns a <see cref="BroilerDataReader"/>.
     /// </summary>
-    public new BroilerDataReader ExecuteReader(CommandBehavior behavior = CommandBehavior.Default)
+    public new BroilerDataReader ExecuteReader()
     {
         ValidateExecutionState();
         IReadOnlyList<SqlStatement> statements = GetOrParseStatements();

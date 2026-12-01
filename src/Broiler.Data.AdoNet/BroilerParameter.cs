@@ -128,10 +128,7 @@ public sealed class BroilerParameter : DbParameter
     }
 
     /// <inheritdoc />
-    public override void ResetDbType()
-    {
-        _dbType = null;
-    }
+    public override void ResetDbType() => _dbType = null;
 
     private static DbType InferDbType(object? value)
     {

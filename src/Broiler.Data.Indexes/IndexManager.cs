@@ -14,7 +14,7 @@ public sealed class IndexManager : IDisposable
     private readonly IKeyValueStore _store;
     private readonly Dictionary<string, SecondaryIndex> _indexes;
     private readonly Dictionary<string, IReadOnlyList<ISecondaryIndex>> _indexesByTable;
-    private readonly object _syncLock = new();
+    private readonly Lock _syncLock = new();
     private bool _disposed;
 
     /// <summary>
