@@ -1,0 +1,8 @@
+format=v1,rows=1000,base_bytes=167034
+operation=insert,ms=4.133,managed_bytes=111536,written_bytes=167266
+operation=update,ms=3.870,managed_bytes=33936,written_bytes=167266
+operation=delete,ms=3.967,managed_bytes=111368,written_bytes=167098
+operation=update64,ms=4.020,managed_bytes=82112,written_bytes=167098
+operation=base_open,ms=1.124,managed_bytes=436784,written_bytes=0
+operation=reopen,ms=1.137,managed_bytes=436776,written_bytes=0
+journal_growth=0,peak_working_set=46010368,reopen_minus_base_ms=0.014

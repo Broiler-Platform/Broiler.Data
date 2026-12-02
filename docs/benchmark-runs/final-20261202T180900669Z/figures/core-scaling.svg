@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="800" viewBox="0 0 1000 800" role="img">
+<title>Broiler.Data STANDARD benchmark scaling</title>
+<rect width="100%" height="100%" fill="#fff"/>
+<g font-family="system-ui,sans-serif" fill="#243040">
+<circle cx="32" cy="30" r="5" fill="#26765d"/><text x="44" y="35" font-size="15">journal</text>
+<circle cx="272" cy="30" r="5" fill="#8f4735"/><text x="284" y="35" font-size="15">snapshot</text>
+<circle cx="512" cy="30" r="5" fill="#295b95"/><text x="524" y="35" font-size="15">sqlite-delete</text>
+<circle cx="752" cy="30" r="5" fill="#735396"/><text x="764" y="35" font-size="15">sqlite-wal</text>
+<text x="72" y="80" font-weight="600">Update latency (ms)</text>
+<path d="M72,262h368" stroke="#dce3e9"/><text x="66" y="266" font-size="10" text-anchor="end">0</text>
+<path d="M72,220h368" stroke="#dce3e9"/><text x="66" y="224" font-size="10" text-anchor="end">24.1</text>
+<path d="M72,178h368" stroke="#dce3e9"/><text x="66" y="182" font-size="10" text-anchor="end">48.2</text>
+<path d="M72,136h368" stroke="#dce3e9"/><text x="66" y="140" font-size="10" text-anchor="end">72.3</text>
+<path d="M72,94h368" stroke="#dce3e9"/><text x="66" y="98" font-size="10" text-anchor="end">96.4</text>
+<text x="72.0" y="280" font-size="11" text-anchor="middle">1,000</text>
+<text x="256.0" y="280" font-size="11" text-anchor="middle">10,000</text>
+<text x="440.0" y="280" font-size="11" text-anchor="middle">100,000</text>
+<polyline points="72.0,260.2 256.0,260.2 440.0,260.1" fill="none" stroke="#26765d" stroke-width="2"/>
+<circle cx="72.0" cy="260.2" r="3" fill="#26765d"/>
+<circle cx="256.0" cy="260.2" r="3" fill="#26765d"/>
+<circle cx="440.0" cy="260.1" r="3" fill="#26765d"/>
+<polyline points="72.0,256.8 256.0,242.4 440.0,94.0" fill="none" stroke="#8f4735" stroke-width="2"/>
+<circle cx="72.0" cy="256.8" r="3" fill="#8f4735"/>
+<circle cx="256.0" cy="242.4" r="3" fill="#8f4735"/>
+<circle cx="440.0" cy="94.0" r="3" fill="#8f4735"/>
+<polyline points="72.0,255.0 256.0,128.5 440.0,255.1" fill="none" stroke="#295b95" stroke-width="2"/>
+<circle cx="72.0" cy="255.0" r="3" fill="#295b95"/>
+<circle cx="256.0" cy="128.5" r="3" fill="#295b95"/>
+<circle cx="440.0" cy="255.1" r="3" fill="#295b95"/>
+<polyline points="72.0,260.0 256.0,260.1 440.0,260.1" fill="none" stroke="#735396" stroke-width="2"/>
+<circle cx="72.0" cy="260.0" r="3" fill="#735396"/>
+<circle cx="256.0" cy="260.1" r="3" fill="#735396"/>
+<circle cx="440.0" cy="260.1" r="3" fill="#735396"/>
+<text x="557" y="80" font-weight="600">Batch insert (rows/s)</text>
+<path d="M557,262h368" stroke="#dce3e9"/><text x="551" y="266" font-size="10" text-anchor="end">0</text>
+<path d="M557,220h368" stroke="#dce3e9"/><text x="551" y="224" font-size="10" text-anchor="end">1.31e+04</text>
+<path d="M557,178h368" stroke="#dce3e9"/><text x="551" y="182" font-size="10" text-anchor="end">2.61e+04</text>
+<path d="M557,136h368" stroke="#dce3e9"/><text x="551" y="140" font-size="10" text-anchor="end">3.92e+04</text>
+<path d="M557,94h368" stroke="#dce3e9"/><text x="551" y="98" font-size="10" text-anchor="end">5.22e+04</text>
+<text x="557.0" y="280" font-size="11" text-anchor="middle">1,000</text>
+<text x="741.0" y="280" font-size="11" text-anchor="middle">10,000</text>
+<text x="925.0" y="280" font-size="11" text-anchor="middle">100,000</text>
+<polyline points="557.0,111.2 741.0,142.7 925.0,173.7" fill="none" stroke="#26765d" stroke-width="2"/>
+<circle cx="557.0" cy="111.2" r="3" fill="#26765d"/>
+<circle cx="741.0" cy="142.7" r="3" fill="#26765d"/>
+<circle cx="925.0" cy="173.7" r="3" fill="#26765d"/>
+<polyline points="557.0,187.4 741.0,233.9 925.0,258.8" fill="none" stroke="#8f4735" stroke-width="2"/>
+<circle cx="557.0" cy="187.4" r="3" fill="#8f4735"/>
+<circle cx="741.0" cy="233.9" r="3" fill="#8f4735"/>
+<circle cx="925.0" cy="258.8" r="3" fill="#8f4735"/>
+<polyline points="557.0,198.9 741.0,212.3 925.0,227.5" fill="none" stroke="#295b95" stroke-width="2"/>
+<circle cx="557.0" cy="198.9" r="3" fill="#295b95"/>
+<circle cx="741.0" cy="212.3" r="3" fill="#295b95"/>
+<circle cx="925.0" cy="227.5" r="3" fill="#295b95"/>
+<polyline points="557.0,94.0 741.0,121.8 925.0,142.2" fill="none" stroke="#735396" stroke-width="2"/>
+<circle cx="557.0" cy="94.0" r="3" fill="#735396"/>
+<circle cx="741.0" cy="121.8" r="3" fill="#735396"/>
+<circle cx="925.0" cy="142.2" r="3" fill="#735396"/>
+<text x="72" y="328" font-weight="600">Update allocations (bytes)</text>
+<path d="M72,510h368" stroke="#dce3e9"/><text x="66" y="514" font-size="10" text-anchor="end">0</text>
+<path d="M72,468h368" stroke="#dce3e9"/><text x="66" y="472" font-size="10" text-anchor="end">7.62e+05</text>
+<path d="M72,426h368" stroke="#dce3e9"/><text x="66" y="430" font-size="10" text-anchor="end">1.52e+06</text>
+<path d="M72,384h368" stroke="#dce3e9"/><text x="66" y="388" font-size="10" text-anchor="end">2.29e+06</text>
+<path d="M72,342h368" stroke="#dce3e9"/><text x="66" y="346" font-size="10" text-anchor="end">3.05e+06</text>
+<text x="72.0" y="528" font-size="11" text-anchor="middle">1,000</text>
+<text x="256.0" y="528" font-size="11" text-anchor="middle">10,000</text>
+<text x="440.0" y="528" font-size="11" text-anchor="middle">100,000</text>
+<polyline points="72.0,509.6 256.0,509.6 440.0,509.6" fill="none" stroke="#26765d" stroke-width="2"/>
+<circle cx="72.0" cy="509.6" r="3" fill="#26765d"/>
+<circle cx="256.0" cy="509.6" r="3" fill="#26765d"/>
+<circle cx="440.0" cy="509.6" r="3" fill="#26765d"/>
+<polyline points="72.0,507.9 256.0,494.0 440.0,342.0" fill="none" stroke="#8f4735" stroke-width="2"/>
+<circle cx="72.0" cy="507.9" r="3" fill="#8f4735"/>
+<circle cx="256.0" cy="494.0" r="3" fill="#8f4735"/>
+<circle cx="440.0" cy="342.0" r="3" fill="#8f4735"/>
+<polyline points="72.0,509.9 256.0,509.9 440.0,509.9" fill="none" stroke="#295b95" stroke-width="2"/>
+<circle cx="72.0" cy="509.9" r="3" fill="#295b95"/>
+<circle cx="256.0" cy="509.9" r="3" fill="#295b95"/>
+<circle cx="440.0" cy="509.9" r="3" fill="#295b95"/>
+<polyline points="72.0,509.9 256.0,509.9 440.0,509.9" fill="none" stroke="#735396" stroke-width="2"/>
+<circle cx="72.0" cy="509.9" r="3" fill="#735396"/>
+<circle cx="256.0" cy="509.9" r="3" fill="#735396"/>
+<circle cx="440.0" cy="509.9" r="3" fill="#735396"/>
+<text x="557" y="328" font-weight="600">Process peak RSS through reopen (MiB)</text>
+<path d="M557,510h368" stroke="#dce3e9"/><text x="551" y="514" font-size="10" text-anchor="end">0</text>
+<path d="M557,468h368" stroke="#dce3e9"/><text x="551" y="472" font-size="10" text-anchor="end">104</text>
+<path d="M557,426h368" stroke="#dce3e9"/><text x="551" y="430" font-size="10" text-anchor="end">209</text>
+<path d="M557,384h368" stroke="#dce3e9"/><text x="551" y="388" font-size="10" text-anchor="end">313</text>
+<path d="M557,342h368" stroke="#dce3e9"/><text x="551" y="346" font-size="10" text-anchor="end">417</text>
+<text x="557.0" y="528" font-size="11" text-anchor="middle">1,000</text>
+<text x="741.0" y="528" font-size="11" text-anchor="middle">10,000</text>
+<text x="925.0" y="528" font-size="11" text-anchor="middle">100,000</text>
+<polyline points="557.0,483.5 741.0,456.4 925.0,360.7" fill="none" stroke="#26765d" stroke-width="2"/>
+<circle cx="557.0" cy="483.5" r="3" fill="#26765d"/>
+<circle cx="741.0" cy="456.4" r="3" fill="#26765d"/>
+<circle cx="925.0" cy="360.7" r="3" fill="#26765d"/>
+<polyline points="557.0,483.8 741.0,454.0 925.0,342.0" fill="none" stroke="#8f4735" stroke-width="2"/>
+<circle cx="557.0" cy="483.8" r="3" fill="#8f4735"/>
+<circle cx="741.0" cy="454.0" r="3" fill="#8f4735"/>
+<circle cx="925.0" cy="342.0" r="3" fill="#8f4735"/>
+<polyline points="557.0,488.5 741.0,486.4 925.0,483.1" fill="none" stroke="#295b95" stroke-width="2"/>
+<circle cx="557.0" cy="488.5" r="3" fill="#295b95"/>
+<circle cx="741.0" cy="486.4" r="3" fill="#295b95"/>
+<circle cx="925.0" cy="483.1" r="3" fill="#295b95"/>
+<polyline points="557.0,488.8 741.0,487.1 925.0,483.8" fill="none" stroke="#735396" stroke-width="2"/>
+<circle cx="557.0" cy="488.8" r="3" fill="#735396"/>
+<circle cx="741.0" cy="487.1" r="3" fill="#735396"/>
+<circle cx="925.0" cy="483.8" r="3" fill="#735396"/>
+<text x="72" y="576" font-weight="600">Insert file growth (bytes)</text>
+<path d="M72,758h368" stroke="#dce3e9"/><text x="66" y="762" font-size="10" text-anchor="end">0</text>
+<path d="M72,716h368" stroke="#dce3e9"/><text x="66" y="720" font-size="10" text-anchor="end">147</text>
+<path d="M72,674h368" stroke="#dce3e9"/><text x="66" y="678" font-size="10" text-anchor="end">294</text>
+<path d="M72,632h368" stroke="#dce3e9"/><text x="66" y="636" font-size="10" text-anchor="end">440</text>
+<path d="M72,590h368" stroke="#dce3e9"/><text x="66" y="594" font-size="10" text-anchor="end">587</text>
+<text x="72.0" y="776" font-size="11" text-anchor="middle">1,000</text>
+<text x="256.0" y="776" font-size="11" text-anchor="middle">10,000</text>
+<text x="440.0" y="776" font-size="11" text-anchor="middle">100,000</text>
+<polyline points="72.0,590.3 256.0,659.0 440.0,590.0" fill="none" stroke="#26765d" stroke-width="2"/>
+<circle cx="72.0" cy="590.3" r="3" fill="#26765d"/>
+<circle cx="256.0" cy="659.0" r="3" fill="#26765d"/>
+<circle cx="440.0" cy="590.0" r="3" fill="#26765d"/>
+<text x="557" y="576" font-weight="600">Full-width scan latency (ms)</text>
+<path d="M557,758h368" stroke="#dce3e9"/><text x="551" y="762" font-size="10" text-anchor="end">0</text>
+<path d="M557,716h368" stroke="#dce3e9"/><text x="551" y="720" font-size="10" text-anchor="end">31.1</text>
+<path d="M557,674h368" stroke="#dce3e9"/><text x="551" y="678" font-size="10" text-anchor="end">62.2</text>
+<path d="M557,632h368" stroke="#dce3e9"/><text x="551" y="636" font-size="10" text-anchor="end">93.3</text>
+<path d="M557,590h368" stroke="#dce3e9"/><text x="551" y="594" font-size="10" text-anchor="end">124</text>
+<text x="557.0" y="776" font-size="11" text-anchor="middle">1,000</text>
+<text x="741.0" y="776" font-size="11" text-anchor="middle">10,000</text>
+<text x="925.0" y="776" font-size="11" text-anchor="middle">100,000</text>
+<polyline points="557.0,755.4 741.0,733.7 925.0,682.1" fill="none" stroke="#26765d" stroke-width="2"/>
+<circle cx="557.0" cy="755.4" r="3" fill="#26765d"/>
+<circle cx="741.0" cy="733.7" r="3" fill="#26765d"/>
+<circle cx="925.0" cy="682.1" r="3" fill="#26765d"/>
+<polyline points="557.0,755.4 741.0,734.0 925.0,681.7" fill="none" stroke="#8f4735" stroke-width="2"/>
+<circle cx="557.0" cy="755.4" r="3" fill="#8f4735"/>
+<circle cx="741.0" cy="734.0" r="3" fill="#8f4735"/>
+<circle cx="925.0" cy="681.7" r="3" fill="#8f4735"/>
+<polyline points="557.0,754.8 741.0,741.9 925.0,590.0" fill="none" stroke="#295b95" stroke-width="2"/>
+<circle cx="557.0" cy="754.8" r="3" fill="#295b95"/>
+<circle cx="741.0" cy="741.9" r="3" fill="#295b95"/>
+<circle cx="925.0" cy="590.0" r="3" fill="#295b95"/>
+<polyline points="557.0,754.9 741.0,740.9 925.0,591.1" fill="none" stroke="#735396" stroke-width="2"/>
+<circle cx="557.0" cy="754.9" r="3" fill="#735396"/>
+<circle cx="741.0" cy="740.9" r="3" fill="#735396"/>
+<circle cx="925.0" cy="591.1" r="3" fill="#735396"/>
+</g></svg>

@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="598" viewBox="0 0 1120 598" role="img">
+<title>Release runtime and provider comparisons</title><rect width="100%" height="100%" fill="white"/>
+<g fill="#203044" font-family="system-ui,sans-serif">
+<text x="34" y="33" font-size="22" font-weight="600">Release runtime and provider comparisons</text>
+<text x="76" y="77" font-size="15" font-weight="600">Prepared logical-ID lookup (ms)</text>
+<path d="M76,249.00h420" stroke="#e0e6ea"/><text x="67" y="253.00" text-anchor="end" font-size="11">0</text>
+<path d="M76,212.75h420" stroke="#e0e6ea"/><text x="67" y="216.75" text-anchor="end" font-size="11">0.0347</text>
+<path d="M76,176.50h420" stroke="#e0e6ea"/><text x="67" y="180.50" text-anchor="end" font-size="11">0.0694</text>
+<path d="M76,140.25h420" stroke="#e0e6ea"/><text x="67" y="144.25" text-anchor="end" font-size="11">0.104</text>
+<path d="M76,104.00h420" stroke="#e0e6ea"/><text x="67" y="108.00" text-anchor="end" font-size="11">0.139</text>
+<text x="76.0" y="269" text-anchor="middle" font-size="10">1,000</text>
+<text x="286.0" y="269" text-anchor="middle" font-size="10">10,000</text>
+<text x="496.0" y="269" text-anchor="middle" font-size="10">100,000</text>
+<circle cx="76.00" cy="245.35" r="4" fill="#26765d" data-value="0.0035"><title>journal, 1,000: 0.0035 (n=7)</title></circle>
+<circle cx="286.00" cy="242.84" r="4" fill="#26765d" data-value="0.0059"><title>journal, 10,000: 0.0059 (n=7)</title></circle>
+<circle cx="496.00" cy="248.27" r="4" fill="#26765d" data-value="0.0007"><title>journal, 100,000: 0.0007 (n=7)</title></circle>
+<polyline points="76.00,245.35 286.00,242.84 496.00,248.27" fill="none" stroke="#26765d" stroke-width="2"/>
+<circle cx="76" cy="288" r="4" fill="#26765d"/><text x="86" y="292" font-size="11">journal</text>
+<circle cx="76.00" cy="245.14" r="4" fill="#295b95" data-value="0.0037"><title>snapshot, 1,000: 0.0037 (n=7)</title></circle>
+<circle cx="286.00" cy="245.03" r="4" fill="#295b95" data-value="0.0038"><title>snapshot, 10,000: 0.0038 (n=7)</title></circle>
+<circle cx="496.00" cy="248.37" r="4" fill="#295b95" data-value="0.0006"><title>snapshot, 100,000: 0.0006 (n=7)</title></circle>
+<polyline points="76.00,245.14 286.00,245.03 496.00,248.37" fill="none" stroke="#295b95" stroke-width="2"/>
+<circle cx="286" cy="288" r="4" fill="#295b95"/><text x="296" y="292" font-size="11">snapshot</text>
+<circle cx="76.00" cy="104.00" r="4" fill="#8f4735" data-value="0.1389"><title>sqlite-delete, 1,000: 0.1389 (n=7)</title></circle>
+<circle cx="286.00" cy="113.71" r="4" fill="#8f4735" data-value="0.1296"><title>sqlite-delete, 10,000: 0.1296 (n=7)</title></circle>
+<circle cx="496.00" cy="114.65" r="4" fill="#8f4735" data-value="0.1287"><title>sqlite-delete, 100,000: 0.1287 (n=7)</title></circle>
+<polyline points="76.00,104.00 286.00,113.71 496.00,114.65" fill="none" stroke="#8f4735" stroke-width="2"/>
+<circle cx="76" cy="306" r="4" fill="#8f4735"/><text x="86" y="310" font-size="11">sqlite-delete</text>
+<circle cx="76.00" cy="243.68" r="4" fill="#735396" data-value="0.0051"><title>sqlite-wal, 1,000: 0.0051 (n=7)</title></circle>
+<circle cx="286.00" cy="244.30" r="4" fill="#735396" data-value="0.0045"><title>sqlite-wal, 10,000: 0.0045 (n=7)</title></circle>
+<circle cx="496.00" cy="245.14" r="4" fill="#735396" data-value="0.0037"><title>sqlite-wal, 100,000: 0.0037 (n=7)</title></circle>
+<polyline points="76.00,243.68 286.00,244.30 496.00,245.14" fill="none" stroke="#735396" stroke-width="2"/>
+<circle cx="286" cy="306" r="4" fill="#735396"/><text x="296" y="310" font-size="11">sqlite-wal</text>
+<text x="626" y="77" font-size="15" font-weight="600">Indexed range (ms)</text>
+<path d="M626,249.00h420" stroke="#e0e6ea"/><text x="617" y="253.00" text-anchor="end" font-size="11">0</text>
+<path d="M626,212.75h420" stroke="#e0e6ea"/><text x="617" y="216.75" text-anchor="end" font-size="11">3.06</text>
+<path d="M626,176.50h420" stroke="#e0e6ea"/><text x="617" y="180.50" text-anchor="end" font-size="11">6.11</text>
+<path d="M626,140.25h420" stroke="#e0e6ea"/><text x="617" y="144.25" text-anchor="end" font-size="11">9.17</text>
+<path d="M626,104.00h420" stroke="#e0e6ea"/><text x="617" y="108.00" text-anchor="end" font-size="11">12.2</text>
+<text x="626.0" y="269" text-anchor="middle" font-size="10">1,000</text>
+<text x="836.0" y="269" text-anchor="middle" font-size="10">10,000</text>
+<text x="1046.0" y="269" text-anchor="middle" font-size="10">100,000</text>
+<circle cx="626.00" cy="248.63" r="4" fill="#26765d" data-value="0.0311"><title>journal, 1,000: 0.0311 (n=7)</title></circle>
+<circle cx="836.00" cy="245.87" r="4" fill="#26765d" data-value="0.264"><title>journal, 10,000: 0.264 (n=7)</title></circle>
+<circle cx="1046.00" cy="239.72" r="4" fill="#26765d" data-value="0.7825"><title>journal, 100,000: 0.7825 (n=7)</title></circle>
+<polyline points="626.00,248.63 836.00,245.87 1046.00,239.72" fill="none" stroke="#26765d" stroke-width="2"/>
+<circle cx="626" cy="288" r="4" fill="#26765d"/><text x="636" y="292" font-size="11">journal</text>
+<circle cx="626.00" cy="248.66" r="4" fill="#295b95" data-value="0.0286"><title>snapshot, 1,000: 0.0286 (n=7)</title></circle>
+<circle cx="836.00" cy="245.82" r="4" fill="#295b95" data-value="0.2683"><title>snapshot, 10,000: 0.2683 (n=7)</title></circle>
+<circle cx="1046.00" cy="239.44" r="4" fill="#295b95" data-value="0.8061"><title>snapshot, 100,000: 0.8061 (n=7)</title></circle>
+<polyline points="626.00,248.66 836.00,245.82 1046.00,239.44" fill="none" stroke="#295b95" stroke-width="2"/>
+<circle cx="836" cy="288" r="4" fill="#295b95"/><text x="846" y="292" font-size="11">snapshot</text>
+<circle cx="626.00" cy="247.07" r="4" fill="#8f4735" data-value="0.1627"><title>sqlite-delete, 1,000: 0.1627 (n=7)</title></circle>
+<circle cx="836.00" cy="244.96" r="4" fill="#8f4735" data-value="0.3406"><title>sqlite-delete, 10,000: 0.3406 (n=7)</title></circle>
+<circle cx="1046.00" cy="104.00" r="4" fill="#8f4735" data-value="12.2206"><title>sqlite-delete, 100,000: 12.2206 (n=7)</title></circle>
+<polyline points="626.00,247.07 836.00,244.96 1046.00,104.00" fill="none" stroke="#8f4735" stroke-width="2"/>
+<circle cx="626" cy="306" r="4" fill="#8f4735"/><text x="636" y="310" font-size="11">sqlite-delete</text>
+<circle cx="626.00" cy="248.59" r="4" fill="#735396" data-value="0.0348"><title>sqlite-wal, 1,000: 0.0348 (n=7)</title></circle>
+<circle cx="836.00" cy="246.64" r="4" fill="#735396" data-value="0.1986"><title>sqlite-wal, 10,000: 0.1986 (n=7)</title></circle>
+<circle cx="1046.00" cy="104.27" r="4" fill="#735396" data-value="12.1977"><title>sqlite-wal, 100,000: 12.1977 (n=7)</title></circle>
+<polyline points="626.00,248.59 836.00,246.64 1046.00,104.27" fill="none" stroke="#735396" stroke-width="2"/>
+<circle cx="836" cy="306" r="4" fill="#735396"/><text x="846" y="310" font-size="11">sqlite-wal</text>
+<text x="76" y="342" font-size="15" font-weight="600">Broiler journal scan, JIT vs NativeAOT (ms)</text>
+<path d="M76,514.00h420" stroke="#e0e6ea"/><text x="67" y="518.00" text-anchor="end" font-size="11">0</text>
+<path d="M76,477.75h420" stroke="#e0e6ea"/><text x="67" y="481.75" text-anchor="end" font-size="11">19.8</text>
+<path d="M76,441.50h420" stroke="#e0e6ea"/><text x="67" y="445.50" text-anchor="end" font-size="11">39.7</text>
+<path d="M76,405.25h420" stroke="#e0e6ea"/><text x="67" y="409.25" text-anchor="end" font-size="11">59.5</text>
+<path d="M76,369.00h420" stroke="#e0e6ea"/><text x="67" y="373.00" text-anchor="end" font-size="11">79.3</text>
+<text x="76.0" y="534" text-anchor="middle" font-size="10">1,000</text>
+<text x="286.0" y="534" text-anchor="middle" font-size="10">10,000</text>
+<text x="496.0" y="534" text-anchor="middle" font-size="10">100,000</text>
+<circle cx="76.00" cy="510.52" r="4" fill="#26765d" data-value="1.9054"><title>JIT, 1,000: 1.9054 (n=7)</title></circle>
+<circle cx="286.00" cy="481.12" r="4" fill="#26765d" data-value="17.9935"><title>JIT, 10,000: 17.9935 (n=7)</title></circle>
+<circle cx="496.00" cy="411.32" r="4" fill="#26765d" data-value="56.1899"><title>JIT, 100,000: 56.1899 (n=7)</title></circle>
+<polyline points="76.00,510.52 286.00,481.12 496.00,411.32" fill="none" stroke="#26765d" stroke-width="2"/>
+<circle cx="76" cy="553" r="4" fill="#26765d"/><text x="86" y="557" font-size="11">JIT</text>
+<circle cx="76.00" cy="512.79" r="4" fill="#295b95" data-value="0.6608"><title>AOT, 1,000: 0.6608 (n=7)</title></circle>
+<circle cx="286.00" cy="503.09" r="4" fill="#295b95" data-value="5.9696"><title>AOT, 10,000: 5.9696 (n=7)</title></circle>
+<circle cx="496.00" cy="369.00" r="4" fill="#295b95" data-value="79.3459"><title>AOT, 100,000: 79.3459 (n=7)</title></circle>
+<polyline points="76.00,512.79 286.00,503.09 496.00,369.00" fill="none" stroke="#295b95" stroke-width="2"/>
+<circle cx="286" cy="553" r="4" fill="#295b95"/><text x="296" y="557" font-size="11">AOT</text>
+<text x="626" y="342" font-size="15" font-weight="600">Broiler journal insert batch, JIT vs NativeAOT (rows/s)</text>
+<path d="M626,514.00h420" stroke="#e0e6ea"/><text x="617" y="518.00" text-anchor="end" font-size="11">0</text>
+<path d="M626,477.75h420" stroke="#e0e6ea"/><text x="617" y="481.75" text-anchor="end" font-size="11">1.78e+04</text>
+<path d="M626,441.50h420" stroke="#e0e6ea"/><text x="617" y="445.50" text-anchor="end" font-size="11">3.55e+04</text>
+<path d="M626,405.25h420" stroke="#e0e6ea"/><text x="617" y="409.25" text-anchor="end" font-size="11">5.33e+04</text>
+<path d="M626,369.00h420" stroke="#e0e6ea"/><text x="617" y="373.00" text-anchor="end" font-size="11">7.1e+04</text>
+<text x="626.0" y="534" text-anchor="middle" font-size="10">1,000</text>
+<text x="836.0" y="534" text-anchor="middle" font-size="10">10,000</text>
+<text x="1046.0" y="534" text-anchor="middle" font-size="10">100,000</text>
+<circle cx="626.00" cy="418.28" r="4" fill="#26765d" data-value="46877.929870616914"><title>JIT, 1,000: 46877.93 (n=7)</title></circle>
+<circle cx="836.00" cy="438.31" r="4" fill="#26765d" data-value="37068.614004522366"><title>JIT, 10,000: 37068.614 (n=7)</title></circle>
+<circle cx="1046.00" cy="457.94" r="4" fill="#26765d" data-value="27452.91824520947"><title>JIT, 100,000: 27452.918 (n=7)</title></circle>
+<polyline points="626.00,418.28 836.00,438.31 1046.00,457.94" fill="none" stroke="#26765d" stroke-width="2"/>
+<circle cx="626" cy="553" r="4" fill="#26765d"/><text x="636" y="557" font-size="11">JIT</text>
+<circle cx="626.00" cy="369.00" r="4" fill="#295b95" data-value="71012.6402499645"><title>AOT, 1,000: 71012.64 (n=7)</title></circle>
+<circle cx="836.00" cy="391.59" r="4" fill="#295b95" data-value="59948.444337869434"><title>AOT, 10,000: 59948.444 (n=7)</title></circle>
+<circle cx="1046.00" cy="475.16" r="4" fill="#295b95" data-value="19021.170562836436"><title>AOT, 100,000: 19021.171 (n=7)</title></circle>
+<polyline points="626.00,369.00 836.00,391.59 1046.00,475.16" fill="none" stroke="#295b95" stroke-width="2"/>
+<circle cx="836" cy="553" r="4" fill="#295b95"/><text x="846" y="557" font-size="11">AOT</text>
+</g></svg>

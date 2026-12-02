@@ -1,0 +1,147 @@
+{
+  "legacy-baseline": {
+    "command": [
+      "dotnet",
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+      "--iterations",
+      "7"
+    ],
+    "status": "passed",
+    "original_log": "============================================================================\nBroiler.Data vs SQLite Fair Baseline Benchmark (Release, Multi-Iteration)\n============================================================================\nPlatform: Microsoft Windows NT 10.0.26200.0 | .NET: 10.0.15\nRecords: 1000 | Warmup: 1 | Measured: 7 (reporting median)\nParity: Pooling=False, PRAGMA synchronous=FULL, journal_mode=DELETE, 2 indexes (Id, Sender)\n\n| Operation | Broiler.Data (Median) | SQLite (Median) | Broiler.Data (Managed Alloc) | SQLite (Managed Alloc) |\n| :--- | ---: | ---: | ---: | ---: |\n| Database Creation (DDL + Indexes) | 21.96 ms | 19.38 ms | 26.7 KB | 4.7 KB |\n| Batch Insert (1000 rows, 1 tx) | 12.20 ms | 10.18 ms | 2.45 MB | 1.15 MB |\n| Point Lookups (1000 queries) | 3.24 ms | 178.13 ms | 888.6 KB | 668.5 KB |\n| Indexed Lookups (1000 queries) | 18.51 ms | 191.59 ms | 1.85 MB | 527.8 KB |\n| Updates (1000 rows, 1 tx) | 135.22 ms | 9.25 ms | 36.53 MB | 384.7 KB |\n| Deletes (250 rows, 1 tx) | 7.05 ms | 8.42 ms | 653.1 KB | 68.2 KB |\n| Database Reopen & Query (unpooled) | 1.86 ms | 1.04 ms | 539.2 KB | 1.6 KB |\n\nDatabase File Size on Disk:\n- Broiler.Data: 137,150 bytes (133.9 KB)\n- SQLite:       167,936 bytes (164.0 KB)\n\nProcess vs Managed Memory (note: SQLite native C heap is excluded from Managed Alloc):\n- Peak Process Working Set: 65.18 MB\n- Live Managed Heap (Broiler.Data phase): 13.13 MB\n- Live Managed Heap (SQLite phase):       3.35 MB\n"
+  },
+  "legacy-reopen": {
+    "command": [
+      "dotnet",
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+      "--profile-reopen"
+    ],
+    "status": "passed",
+    "original_log": "Reopen Breakdown (median of 7 runs):\n  1. FileKeyValueStore(open+load+SHA256): 0,845 ms | 207.4 KB\n  2. TableDatabase(load schema+keys):     0,060 ms | 129.7 KB\n  3. IndexManager(rebuild 2 indexes):     0,010 ms | 3.3 KB\n  4. Single SELECT query:                 1,246 ms | 197.0 KB\n  5. Close & delete .lock:                0,018 ms\n"
+  },
+  "legacy-allocation": {
+    "command": [
+      "dotnet",
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+      "--alloc-profile"
+    ],
+    "status": "passed",
+    "original_log": "============================================================================\nPhase 2: Detailed Allocation & Layer Profiling (1,000 rows, Release)\n============================================================================\n  1. SecondaryIndex.FindEqual (1,000x, 50 ids)         0.41 ms |   414.7 KB\n  2. SecondaryIndex.FindEqual (1,000x, 1 id)           0.69 ms |    55.3 KB\n  3. ParameterBinder.Bind (1,000x SELECT)              0.94 ms |   117.8 KB\n  4. TableSchema(projected 2 cols) (1,000x)            0.57 ms |   133.5 KB\n  5. Query.Execute (1,000x Sender, 50k rows)          27.25 ms |   11.65 MB\n  6. ADO.NET Indexed Lookup (read col 0 only)         20.13 ms |    1.80 MB\n  7. ADO.NET Indexed Lookup (read col 0 & 1)          27.79 ms |    7.52 MB\n  8. ADO.NET Point Lookup (1,000x, 2 strings)          3.32 ms |   889.0 KB\n  9. ADO.NET Sort+Limit (200x, 50->10 rows)           10.75 ms |    2.18 MB\n"
+  },
+  "legacy-scaling": {
+    "command": [
+      "dotnet",
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+      "--scalability"
+    ],
+    "status": "passed",
+    "original_log": "============================================================================\nPhase 3: Algorithmic Scalability Benchmark (1,000 / 10,000 / 100,000 rows)\n============================================================================\nPlatform: Microsoft Windows NT 10.0.26200.0 | .NET: 10.0.15\n\n| Scale | Insert (ms / rows/s) | Point 1000x (ms / us) | IdxEq 200x50 (ms) | RangeTail 100x20 (ms) | RangeBound 100x20 (ms) | Update 500x (ms) | File Size | Peak WS |\n| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| 1,000 | 11.6 ms (86,205/s) | 2.75 ms (2.8 us) | 2.75 ms | 1.22 ms | 1.30 ms | 52.82 ms | 102.2 KB | 54.02 MB |\n| 10,000 | 123.8 ms (80,753/s) | 3.54 ms (3.5 us) | 4.44 ms | 1.34 ms | 1.46 ms | 68.09 ms | 1.02 MB | 67.28 MB |\n| 100,000 | 815.1 ms (122,686/s) | 4.07 ms (4.1 us) | 5.95 ms | 1.48 ms | 1.52 ms | 117.06 ms | 10.51 MB | 169.05 MB |\n"
+  },
+  "legacy-sqlite-variants": {
+    "command": [
+      "dotnet",
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+      "--sqlite-variants",
+      "--iterations",
+      "7"
+    ],
+    "status": "passed",
+    "original_log": "Microsoft.Data.Sqlite - SQLite Version: 3.53.3 | Compile Options Count: 51\n\n=== Microsoft.Data.Sqlite (.NET 10 Release) - Variant A (New Command Per Query) (median of 7 runs) ===\nCreate (DDL + Index):     19.626 ms | 4.6 KB\nBatch Insert (1000):      12.832 ms | 2.15 MB\nPoint Lookups (1000):    183.990 ms | 1.14 MB\nIndexed Lookups (1000):  201.935 ms | 1.00 MB\nUpdates (1000, 1 tx):     11.084 ms | 946.6 KB\nDeletes (250, 1 tx):       8.829 ms | 188.8 KB\nReopen & Query:            0.992 ms | 1.7 KB\nFile Size on Disk:      167936 bytes (164.0 KB)\nPeak Working Set:       51.11 MB\n\n=== Microsoft.Data.Sqlite (.NET 10 Release) - Variant B (Reused Prepared Commands) (median of 7 runs) ===\nCreate (DDL + Index):     19.350 ms | 4.6 KB\nBatch Insert (1000):       9.936 ms | 1.15 MB\nPoint Lookups (1000):    169.973 ms | 668.5 KB\nIndexed Lookups (1000):  186.738 ms | 527.9 KB\nUpdates (1000, 1 tx):      9.177 ms | 384.6 KB\nDeletes (250, 1 tx):       8.225 ms | 68.1 KB\nReopen & Query:            0.958 ms | 1.7 KB\nFile Size on Disk:      167936 bytes (164.0 KB)\nPeak Working Set:       52.60 MB\n"
+  },
+  "commit-v1-1000": {
+    "command": [
+      "dotnet",
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+      "--journal-c1",
+      "v1",
+      "1000"
+    ],
+    "status": "passed",
+    "original_log": "format=v1,rows=1000,base_bytes=167034\noperation=insert,ms=4.133,managed_bytes=111536,written_bytes=167266\noperation=update,ms=3.870,managed_bytes=33936,written_bytes=167266\noperation=delete,ms=3.967,managed_bytes=111368,written_bytes=167098\noperation=update64,ms=4.020,managed_bytes=82112,written_bytes=167098\noperation=base_open,ms=1.124,managed_bytes=436784,written_bytes=0\noperation=reopen,ms=1.137,managed_bytes=436776,written_bytes=0\njournal_growth=0,peak_working_set=46010368,reopen_minus_base_ms=0.014\n"
+  },
+  "commit-journal-1000": {
+    "command": [
+      "dotnet",
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+      "--journal-c1",
+      "journal",
+      "1000"
+    ],
+    "status": "passed",
+    "original_log": "format=journal,rows=1000,base_bytes=167130\noperation=insert,ms=2.248,managed_bytes=64288,written_bytes=294\noperation=update,ms=2.127,managed_bytes=2696,written_bytes=246\noperation=delete,ms=2.284,managed_bytes=63672,written_bytes=111\noperation=update64,ms=2.328,managed_bytes=60880,written_bytes=10255\noperation=base_open,ms=1.275,managed_bytes=437016,written_bytes=0\noperation=reopen,ms=1.737,managed_bytes=612152,written_bytes=0\noperation=replay,ms=0.528,managed_bytes=103288,written_bytes=0\njournal_growth=65436,peak_working_set=48316416,reopen_minus_base_ms=0.462\n"
+  },
+  "commit-v1-10000": {
+    "command": [
+      "dotnet",
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+      "--journal-c1",
+      "v1",
+      "10000"
+    ],
+    "status": "passed",
+    "original_log": "format=v1,rows=10000,base_bytes=1679035\noperation=insert,ms=25.679,managed_bytes=1011536,written_bytes=1679268\noperation=update,ms=21.477,managed_bytes=285936,written_bytes=1679268\noperation=delete,ms=9.980,managed_bytes=1011368,written_bytes=1679099\noperation=update64,ms=8.515,managed_bytes=341960,written_bytes=1679099\noperation=base_open,ms=3.082,managed_bytes=4289008,written_bytes=0\noperation=reopen,ms=3.252,managed_bytes=4288776,written_bytes=0\njournal_growth=0,peak_working_set=67203072,reopen_minus_base_ms=0.170\n"
+  },
+  "commit-journal-10000": {
+    "command": [
+      "dotnet",
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+      "--journal-c1",
+      "journal",
+      "10000"
+    ],
+    "status": "passed",
+    "original_log": "format=journal,rows=10000,base_bytes=1679131\noperation=insert,ms=2.386,managed_bytes=568288,written_bytes=295\noperation=update,ms=1.937,managed_bytes=2696,written_bytes=246\noperation=delete,ms=2.408,managed_bytes=567672,written_bytes=112\noperation=update64,ms=2.228,managed_bytes=60880,written_bytes=10255\noperation=base_open,ms=3.586,managed_bytes=4289024,written_bytes=0\noperation=reopen,ms=5.677,managed_bytes=4980632,written_bytes=0\noperation=replay,ms=0.532,managed_bytes=103288,written_bytes=0\njournal_growth=65448,peak_working_set=68411392,reopen_minus_base_ms=2.092\n"
+  },
+  "commit-v1-100000": {
+    "command": [
+      "dotnet",
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+      "--journal-c1",
+      "v1",
+      "100000"
+    ],
+    "status": "passed",
+    "original_log": "format=v1,rows=100000,base_bytes=16889036\noperation=insert,ms=52.332,managed_bytes=10659680,written_bytes=16889270\noperation=update,ms=47.611,managed_bytes=3044720,written_bytes=16889270\noperation=delete,ms=57.913,managed_bytes=10659496,written_bytes=16889100\noperation=update64,ms=48.172,managed_bytes=3092896,written_bytes=16889100\noperation=base_open,ms=31.930,managed_bytes=43457384,written_bytes=0\noperation=reopen,ms=36.905,managed_bytes=43457408,written_bytes=0\njournal_growth=0,peak_working_set=186748928,reopen_minus_base_ms=4.975\n"
+  },
+  "commit-journal-100000": {
+    "command": [
+      "dotnet",
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+      "--journal-c1",
+      "journal",
+      "100000"
+    ],
+    "status": "passed",
+    "original_log": "format=journal,rows=100000,base_bytes=16889132\noperation=insert,ms=4.896,managed_bytes=6017648,written_bytes=296\noperation=update,ms=2.206,managed_bytes=2696,written_bytes=246\noperation=delete,ms=7.078,managed_bytes=6017024,written_bytes=113\noperation=update64,ms=2.364,managed_bytes=60880,written_bytes=10255\noperation=base_open,ms=54.556,managed_bytes=43457872,written_bytes=0\noperation=reopen,ms=66.863,managed_bytes=48009760,written_bytes=0\noperation=replay,ms=0.679,managed_bytes=103512,written_bytes=0\njournal_growth=65460,peak_working_set=199856128,reopen_minus_base_ms=12.307\n"
+  },
+  "nativeaot-legacy-snapshot": {
+    "command": [
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.AotBenchmark\\bin\\Release\\net10.0\\win-x64\\publish\\Broiler.Data.AotBenchmark.exe",
+      "--iterations",
+      "7",
+      "--variant",
+      "BOTH"
+    ],
+    "status": "passed",
+    "original_log": "\n=== Broiler.Data NativeAOT (.NET 10 Release) - Variant A (New Command Per Query) (median of 7 runs) ===\nCreate (DDL + Indexes):   21.134 ms | 26.6 KB\nBatch Insert (1000):       8.831 ms | 7.22 MB\nPoint Lookups (1000):      2.199 ms | 2.70 MB\nIndexed Lookups (1000):    7.075 ms | 3.68 MB\nUpdates (1000, 1 tx):     74.439 ms | 42.26 MB\nDeletes (250, 1 tx):       4.947 ms | 1.01 MB\nReopen & Query:            4.669 ms | 543.9 KB\nFile Size on Disk:      137150 bytes (133.9 KB)\nPeak Working Set:       33.73 MB\n\n=== Broiler.Data NativeAOT (.NET 10 Release) - Variant B (Reused Prepared Commands) (median of 7 runs) ===\nCreate (DDL + Indexes):   21.150 ms | 26.6 KB\nBatch Insert (1000):       5.841 ms | 2.44 MB\nPoint Lookups (1000):      0.826 ms | 888.6 KB\nIndexed Lookups (1000):    5.564 ms | 1.85 MB\nUpdates (1000, 1 tx):     72.952 ms | 40.39 MB\nDeletes (250, 1 tx):       4.736 ms | 658.9 KB\nReopen & Query:            4.697 ms | 543.9 KB\nFile Size on Disk:      137150 bytes (133.9 KB)\nPeak Working Set:       33.73 MB\n"
+  },
+  "nativeaot-legacy-journal": {
+    "command": [
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.AotBenchmark\\bin\\Release\\net10.0\\win-x64\\publish\\Broiler.Data.AotBenchmark.exe",
+      "--iterations",
+      "7",
+      "--variant",
+      "BOTH",
+      "--journal"
+    ],
+    "status": "passed",
+    "original_log": "\n=== Broiler.Data NativeAOT (.NET 10 Release) - Variant A (New Command Per Query) (median of 7 runs) ===\nCreate (DDL + Indexes):   26.969 ms | 27.6 KB\nBatch Insert (1000):       7.277 ms | 7.31 MB\nPoint Lookups (1000):      2.181 ms | 2.70 MB\nIndexed Lookups (1000):    7.251 ms | 3.68 MB\nUpdates (1000, 1 tx):     71.492 ms | 42.46 MB\nDeletes (250, 1 tx):       3.370 ms | 994.5 KB\nReopen & Query:            8.483 ms | 938.0 KB\nFile Size on Disk:      356357 bytes (348.0 KB)\nPeak Working Set:       34.06 MB\n\n=== Broiler.Data NativeAOT (.NET 10 Release) - Variant B (Reused Prepared Commands) (median of 7 runs) ===\nCreate (DDL + Indexes):   28.295 ms | 27.6 KB\nBatch Insert (1000):       4.859 ms | 2.52 MB\nPoint Lookups (1000):      0.877 ms | 888.6 KB\nIndexed Lookups (1000):    5.838 ms | 1.85 MB\nUpdates (1000, 1 tx):     70.662 ms | 40.59 MB\nDeletes (250, 1 tx):       3.115 ms | 623.0 KB\nReopen & Query:            8.175 ms | 938.0 KB\nFile Size on Disk:      356357 bytes (348.0 KB)\nPeak Working Set:       34.06 MB\n"
+  },
+  "legacy-mail-storage-probe": {
+    "command": [
+      "dotnet",
+      "D:\\Broiler\\Broiler.Mail\\eng\\Broiler.Mail.StorageProbe\\bin\\Release\\net10.0\\Broiler.Mail.StorageProbe.dll"
+    ],
+    "status": "passed",
+    "original_log": "{\"RuntimeIdentifier\":\"win-x64\",\"Framework\":\".NET 10.0.15\",\"SqliteVersion\":\"3.53.4\",\"Rows\":20000,\"InsertMilliseconds\":95,\"PageMilliseconds\":1,\"FileBlobWriteMilliseconds\":30,\"SqliteBlobWriteMilliseconds\":121,\"PeakWorkingSetBytes\":57614336,\"Checks\":[\"20000-row keyset paging; account and UIDVALIDITY isolation\",\"FTS5 search\",\"transactional migration commit/rollback; newer-schema refusal without reset\",\"explicit transaction rollback; concurrent writer rejection\",\"process-kill before commit; reopen and integrity_check preserve committed rows\",\"SQLITE_FULL via max_page_count; rejected write preserves committed data\",\"8 MiB file/SQLite blob round trip with bounded 64 KiB writes and matching SHA-256\",\"split-store orphan classification after metadata rollback (simulation; no recovery engine)\"]}\n"
+  }
+}

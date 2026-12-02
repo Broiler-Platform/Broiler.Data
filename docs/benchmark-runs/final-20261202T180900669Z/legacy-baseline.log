@@ -1,0 +1,25 @@
+============================================================================
+Broiler.Data vs SQLite Fair Baseline Benchmark (Release, Multi-Iteration)
+============================================================================
+Platform: Microsoft Windows NT 10.0.26200.0 | .NET: 10.0.15
+Records: 1000 | Warmup: 1 | Measured: 7 (reporting median)
+Parity: Pooling=False, PRAGMA synchronous=FULL, journal_mode=DELETE, 2 indexes (Id, Sender)
+
+| Operation | Broiler.Data (Median) | SQLite (Median) | Broiler.Data (Managed Alloc) | SQLite (Managed Alloc) |
+| :--- | ---: | ---: | ---: | ---: |
+| Database Creation (DDL + Indexes) | 21.96 ms | 19.38 ms | 26.7 KB | 4.7 KB |
+| Batch Insert (1000 rows, 1 tx) | 12.20 ms | 10.18 ms | 2.45 MB | 1.15 MB |
+| Point Lookups (1000 queries) | 3.24 ms | 178.13 ms | 888.6 KB | 668.5 KB |
+| Indexed Lookups (1000 queries) | 18.51 ms | 191.59 ms | 1.85 MB | 527.8 KB |
+| Updates (1000 rows, 1 tx) | 135.22 ms | 9.25 ms | 36.53 MB | 384.7 KB |
+| Deletes (250 rows, 1 tx) | 7.05 ms | 8.42 ms | 653.1 KB | 68.2 KB |
+| Database Reopen & Query (unpooled) | 1.86 ms | 1.04 ms | 539.2 KB | 1.6 KB |
+
+Database File Size on Disk:
+- Broiler.Data: 137,150 bytes (133.9 KB)
+- SQLite:       167,936 bytes (164.0 KB)
+
+Process vs Managed Memory (note: SQLite native C heap is excluded from Managed Alloc):
+- Peak Process Working Set: 65.18 MB
+- Live Managed Heap (Broiler.Data phase): 13.13 MB
+- Live Managed Heap (SQLite phase):       3.35 MB

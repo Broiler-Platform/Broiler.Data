@@ -1,0 +1,9 @@
+format=journal,rows=10000,base_bytes=1679131
+operation=insert,ms=2.386,managed_bytes=568288,written_bytes=295
+operation=update,ms=1.937,managed_bytes=2696,written_bytes=246
+operation=delete,ms=2.408,managed_bytes=567672,written_bytes=112
+operation=update64,ms=2.228,managed_bytes=60880,written_bytes=10255
+operation=base_open,ms=3.586,managed_bytes=4289024,written_bytes=0
+operation=reopen,ms=5.677,managed_bytes=4980632,written_bytes=0
+operation=replay,ms=0.532,managed_bytes=103288,written_bytes=0
+journal_growth=65448,peak_working_set=68411392,reopen_minus_base_ms=2.092

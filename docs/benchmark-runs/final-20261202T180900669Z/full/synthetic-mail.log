@@ -1,0 +1,18 @@
+============================================================================
+Phase 4: Broiler.Mail Representative Workload Benchmark (Release, Median)
+============================================================================
+Platform: Microsoft Windows NT 10.0.26200.0 | .NET: 10.0.15
+Dataset: 1,000 mail messages across 4 folders (20% with 2 KB body BLOBs) | Iterations: 7
+
+| Broiler.Mail Operation | Broiler.Data (Median) | SQLite (Median) | Broiler.Data (Alloc) | SQLite (Alloc) |
+| :--- | ---: | ---: | ---: | ---: |
+| Store 1,000 messages (2x500 tx) | 20.63 ms | 23.63 ms | 3.64 MB | 1.53 MB |
+| Retrieve message by UID (100x) | 0.64 ms | 19.36 ms | 295.0 KB | 272.3 KB |
+| List messages in folder (50x) | 1.98 ms | 10.86 ms | 383.3 KB | 231.5 KB |
+| Sort folder by date DESC (50x) | 14.09 ms | 17.57 ms | 3.92 MB | 241.2 KB |
+| Update read/unread (100x, 1 tx) | 8.98 ms | 8.12 ms | 865.3 KB | 45.0 KB |
+| Move between folders (50x, 1 tx) | 5.74 ms | 8.53 ms | 369.3 KB | 22.3 KB |
+| Delete messages (100x, 1 tx) | 6.89 ms | 7.83 ms | 431.1 KB | 33.1 KB |
+| Close & reopen + query (unpooled) | 3.53 ms | 1.09 ms | 1.02 MB | 4.3 KB |
+
+Mail Database Size: Broiler.Data = 559,269 B | SQLite = 864,256 B

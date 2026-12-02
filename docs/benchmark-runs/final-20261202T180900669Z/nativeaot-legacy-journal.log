@@ -1,0 +1,22 @@
+
+=== Broiler.Data NativeAOT (.NET 10 Release) - Variant A (New Command Per Query) (median of 7 runs) ===
+Create (DDL + Indexes):   26.969 ms | 27.6 KB
+Batch Insert (1000):       7.277 ms | 7.31 MB
+Point Lookups (1000):      2.181 ms | 2.70 MB
+Indexed Lookups (1000):    7.251 ms | 3.68 MB
+Updates (1000, 1 tx):     71.492 ms | 42.46 MB
+Deletes (250, 1 tx):       3.370 ms | 994.5 KB
+Reopen & Query:            8.483 ms | 938.0 KB
+File Size on Disk:      356357 bytes (348.0 KB)
+Peak Working Set:       34.06 MB
+
+=== Broiler.Data NativeAOT (.NET 10 Release) - Variant B (Reused Prepared Commands) (median of 7 runs) ===
+Create (DDL + Indexes):   28.295 ms | 27.6 KB
+Batch Insert (1000):       4.859 ms | 2.52 MB
+Point Lookups (1000):      0.877 ms | 888.6 KB
+Indexed Lookups (1000):    5.838 ms | 1.85 MB
+Updates (1000, 1 tx):     70.662 ms | 40.59 MB
+Deletes (250, 1 tx):       3.115 ms | 623.0 KB
+Reopen & Query:            8.175 ms | 938.0 KB
+File Size on Disk:      356357 bytes (348.0 KB)
+Peak Working Set:       34.06 MB

@@ -1,0 +1,110 @@
+{
+  "profile": "QUICK",
+  "limits": {
+    "seconds": 90.0,
+    "mib": 1536
+  },
+  "environment": {
+    "cpu": "AMD Ryzen 7 5800X 8-Core Processor",
+    "ram_bytes": 34276364288,
+    "os": "Windows-10-10.0.26200-SP0",
+    "logical_processors": 16,
+    "filesystem_root": "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work",
+    "free_storage_bytes": 26298339328,
+    "dotnet_sdk": "10.0.404"
+  },
+  "runs": {
+    "JIT-journal": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--matrix",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\quick\\JIT-journal.jsonl",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work\\broiler-matrix-_b824nqr",
+        "QUICK",
+        "journal"
+      ],
+      "status": "passed"
+    },
+    "JIT-snapshot": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--matrix",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\quick\\JIT-snapshot.jsonl",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work\\broiler-matrix-wtuwf2d2",
+        "QUICK",
+        "snapshot"
+      ],
+      "status": "passed"
+    },
+    "JIT-sqlite-delete": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--matrix",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\quick\\JIT-sqlite-delete.jsonl",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work\\broiler-matrix-0ywi0e30",
+        "QUICK",
+        "sqlite-delete"
+      ],
+      "status": "passed"
+    },
+    "JIT-sqlite-wal": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--matrix",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\quick\\JIT-sqlite-wal.jsonl",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work\\broiler-matrix-b3zud7sn",
+        "QUICK",
+        "sqlite-wal"
+      ],
+      "status": "passed"
+    },
+    "AOT-journal": {
+      "command": [
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\win-x64\\publish\\Broiler.Data.Benchmark.exe",
+        "--matrix",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\quick\\AOT-journal.jsonl",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work\\broiler-matrix-v9xhot5m",
+        "QUICK",
+        "journal"
+      ],
+      "status": "passed"
+    },
+    "AOT-snapshot": {
+      "command": [
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\win-x64\\publish\\Broiler.Data.Benchmark.exe",
+        "--matrix",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\quick\\AOT-snapshot.jsonl",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work\\broiler-matrix-9l6_le6i",
+        "QUICK",
+        "snapshot"
+      ],
+      "status": "passed"
+    },
+    "AOT-sqlite-delete": {
+      "command": [
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\win-x64\\publish\\Broiler.Data.Benchmark.exe",
+        "--matrix",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\quick\\AOT-sqlite-delete.jsonl",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work\\broiler-matrix-qf18nmrl",
+        "QUICK",
+        "sqlite-delete"
+      ],
+      "status": "passed"
+    },
+    "AOT-sqlite-wal": {
+      "command": [
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\win-x64\\publish\\Broiler.Data.Benchmark.exe",
+        "--matrix",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\quick\\AOT-sqlite-wal.jsonl",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work\\broiler-matrix-qwp31ki_",
+        "QUICK",
+        "sqlite-wal"
+      ],
+      "status": "passed"
+    }
+  }
+}

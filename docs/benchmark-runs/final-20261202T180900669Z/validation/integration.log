@@ -1,0 +1,6 @@
+  Discovering: Broiler.Data.IntegrationTests
+  Discovered:  Broiler.Data.IntegrationTests
+  Starting:    Broiler.Data.IntegrationTests
+  Finished:    Broiler.Data.IntegrationTests (ID = '486db87c3c03046fba3a8b026dbf6b12107ac399fbfc22449a113c1de8d3a25b')
+=== TEST EXECUTION SUMMARY ===
+   Broiler.Data.IntegrationTests  Total: 11, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 0,710s

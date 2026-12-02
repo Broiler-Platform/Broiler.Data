@@ -1,0 +1,6 @@
+journal
+snapshot
+sqlite-delete
+sqlite-wal
+mail-sqlite
+mail-journal

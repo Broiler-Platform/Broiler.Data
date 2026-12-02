@@ -1,0 +1,12 @@
+============================================================================
+Phase 2: Detailed Allocation & Layer Profiling (1,000 rows, Release)
+============================================================================
+  1. SecondaryIndex.FindEqual (1,000x, 50 ids)         0.41 ms |   414.7 KB
+  2. SecondaryIndex.FindEqual (1,000x, 1 id)           0.69 ms |    55.3 KB
+  3. ParameterBinder.Bind (1,000x SELECT)              0.94 ms |   117.8 KB
+  4. TableSchema(projected 2 cols) (1,000x)            0.57 ms |   133.5 KB
+  5. Query.Execute (1,000x Sender, 50k rows)          27.25 ms |   11.65 MB
+  6. ADO.NET Indexed Lookup (read col 0 only)         20.13 ms |    1.80 MB
+  7. ADO.NET Indexed Lookup (read col 0 & 1)          27.79 ms |    7.52 MB
+  8. ADO.NET Point Lookup (1,000x, 2 strings)          3.32 ms |   889.0 KB
+  9. ADO.NET Sort+Limit (200x, 50->10 rows)           10.75 ms |    2.18 MB

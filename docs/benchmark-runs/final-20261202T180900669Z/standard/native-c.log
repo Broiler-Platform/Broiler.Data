@@ -1,0 +1,77 @@
+============================================================================
+Native SQLite C API Benchmark (e_sqlite3.dll)
+============================================================================
+SQLite Version: 3.53.3
+MSVC Compiler: 195136263
+Durability: PRAGMA synchronous=FULL, journal_mode=DELETE | Records: 1000
+SQLite compile_options:
+  - ATOMIC_INTRINSICS=0
+  - COMPILER=msvc-1951
+  - DEFAULT_AUTOVACUUM
+  - DEFAULT_CACHE_SIZE=-2000
+  - DEFAULT_FILE_FORMAT=4
+  - DEFAULT_FOREIGN_KEYS
+  - DEFAULT_JOURNAL_SIZE_LIMIT=-1
+  - DEFAULT_MMAP_SIZE=0
+  - DEFAULT_PAGE_SIZE=4096
+  - DEFAULT_PCACHE_INITSZ=20
+  - DEFAULT_RECURSIVE_TRIGGERS
+  - DEFAULT_SECTOR_SIZE=4096
+  - DEFAULT_SYNCHRONOUS=2
+  - DEFAULT_WAL_AUTOCHECKPOINT=1000
+  - DEFAULT_WAL_SYNCHRONOUS=2
+  - DEFAULT_WORKER_THREADS=0
+  - DIRECT_OVERFLOW_READ
+  - DQS=0
+  - ENABLE_COLUMN_METADATA
+  - ENABLE_FTS3
+  - ENABLE_FTS3_PARENTHESIS
+  - ENABLE_FTS4
+  - ENABLE_FTS5
+  - ENABLE_GEOPOLY
+  - ENABLE_MATH_FUNCTIONS
+  - ENABLE_PREUPDATE_HOOK
+  - ENABLE_RTREE
+  - ENABLE_SESSION
+  - ENABLE_SNAPSHOT
+  - LIKE_DOESNT_MATCH_BLOBS
+  - MALLOC_SOFT_LIMIT=1024
+  - MAX_ATTACHED=10
+  - MAX_COLUMN=2000
+  - MAX_COMPOUND_SELECT=500
+  - MAX_DEFAULT_PAGE_SIZE=8192
+  - MAX_EXPR_DEPTH=1000
+  - MAX_FUNCTION_ARG=1000
+  - MAX_LENGTH=1000000000
+  - MAX_LIKE_PATTERN_LENGTH=50000
+  - MAX_MMAP_SIZE=0x7fff0000
+  - MAX_PAGE_COUNT=0xfffffffe
+  - MAX_PAGE_SIZE=65536
+  - MAX_SQL_LENGTH=1000000000
+  - MAX_TRIGGER_DEPTH=1000
+  - MAX_VARIABLE_NUMBER=32766
+  - MAX_VDBE_OP=250000000
+  - MAX_WORKER_THREADS=8
+  - MUTEX_W32
+  - SYSTEM_MALLOC
+  - TEMP_STORE=1
+  - THREADSAFE=1
+RAW_NATIVE {"variant":"B","trial":0,"create_ms":18.318900,"insert_ms":8.822200,"point_ms":166.948900,"indexed_ms":177.322900,"update_ms":7.082100,"delete_ms":6.385200,"reopen_ms":1.094900,"file_bytes":167936,"sqlite_heap":258640,"peak_ws":5906432}
+RAW_NATIVE {"variant":"B","trial":1,"create_ms":16.678700,"insert_ms":8.238100,"point_ms":165.711200,"indexed_ms":178.636000,"update_ms":8.544200,"delete_ms":6.088400,"reopen_ms":1.198700,"file_bytes":167936,"sqlite_heap":258640,"peak_ws":5918720}
+RAW_NATIVE {"variant":"B","trial":2,"create_ms":17.728800,"insert_ms":8.527700,"point_ms":163.971000,"indexed_ms":176.815700,"update_ms":7.167400,"delete_ms":7.842400,"reopen_ms":1.219500,"file_bytes":167936,"sqlite_heap":258640,"peak_ws":5922816}
+RAW_NATIVE {"variant":"B","trial":3,"create_ms":29.688300,"insert_ms":8.901300,"point_ms":160.345600,"indexed_ms":177.124700,"update_ms":7.162400,"delete_ms":7.297800,"reopen_ms":1.188800,"file_bytes":167936,"sqlite_heap":258640,"peak_ws":5931008}
+RAW_NATIVE {"variant":"B","trial":4,"create_ms":18.515600,"insert_ms":7.220300,"point_ms":163.544200,"indexed_ms":175.505100,"update_ms":8.677400,"delete_ms":7.976800,"reopen_ms":0.794300,"file_bytes":167936,"sqlite_heap":258640,"peak_ws":5931008}
+RAW_NATIVE {"variant":"B","trial":5,"create_ms":18.307000,"insert_ms":7.596000,"point_ms":163.572500,"indexed_ms":175.675000,"update_ms":8.365200,"delete_ms":7.258000,"reopen_ms":1.201900,"file_bytes":167936,"sqlite_heap":258640,"peak_ws":6000640}
+RAW_NATIVE {"variant":"B","trial":6,"create_ms":13.680900,"insert_ms":8.746800,"point_ms":169.034900,"indexed_ms":179.016100,"update_ms":8.511400,"delete_ms":7.305700,"reopen_ms":1.132700,"file_bytes":167936,"sqlite_heap":258640,"peak_ws":6000640}
+
+=== Native SQLite C API — Variant B (Reused Prepared Statements) (median of 7 runs) ===
+Create (DDL + Index):     18.307 ms
+Batch Insert (1000):       8.528 ms
+Point Lookups (1000):    163.971 ms
+Indexed Lookups (1000):  177.125 ms
+Updates (1000, 1 tx):      8.365 ms
+Deletes (250, 1 tx):       7.298 ms
+Reopen & Query:            1.189 ms
+File Size on Disk:      167936 bytes (164.0 KB)
+SQLite Heap Highwater:  258640 bytes (252.6 KB)
+Peak Working Set:       6000640 bytes (5.72 MB)

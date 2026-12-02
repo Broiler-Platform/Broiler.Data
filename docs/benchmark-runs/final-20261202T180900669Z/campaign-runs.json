@@ -1,0 +1,404 @@
+{
+  "standard": {
+    "command": [
+      "C:\\Users\\proof\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "D:\\Broiler\\Broiler.Data\\eng\\run-benchmarks.py",
+      "STANDARD",
+      "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\standard",
+      "--work-dir",
+      "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work",
+      "--worker-mib",
+      "1536",
+      "--worker-seconds",
+      "210",
+      "--aot",
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\win-x64\\publish\\Broiler.Data.Benchmark.exe",
+      "--native",
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.NativeSqliteBenchmark\\bin\\Release\\sqlite_bench.exe",
+      "--startup",
+      "--recovery",
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.CrashTest\\bin\\Release\\net10.0\\Broiler.Data.CrashTest.dll"
+    ],
+    "status": "passed",
+    "seconds": 321.313
+  },
+  "quick": {
+    "command": [
+      "C:\\Users\\proof\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "D:\\Broiler\\Broiler.Data\\eng\\run-benchmarks.py",
+      "QUICK",
+      "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\quick",
+      "--work-dir",
+      "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work",
+      "--worker-mib",
+      "1536",
+      "--worker-seconds",
+      "90",
+      "--aot",
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\win-x64\\publish\\Broiler.Data.Benchmark.exe"
+    ],
+    "status": "passed",
+    "seconds": 9.328
+  },
+  "optimization": {
+    "command": [
+      "C:\\Users\\proof\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "D:\\Broiler\\Broiler.Data\\eng\\run-optimization.py",
+      "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\optimization",
+      "D:\\Broiler\\Broiler.Mail\\eng\\Broiler.Mail.StorageProbe\\bin\\Release\\net10.0\\Broiler.Mail.StorageProbe.dll",
+      "--payload",
+      "--bounded-mail"
+    ],
+    "status": "passed",
+    "seconds": 22.797
+  },
+  "checkpoint": {
+    "command": [
+      "C:\\Users\\proof\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "D:\\Broiler\\Broiler.Data\\eng\\run-checkpoints.py",
+      "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\checkpoint",
+      "--million",
+      "--mail",
+      "D:\\Broiler\\Broiler.Mail\\eng\\Broiler.Mail.StorageProbe\\bin\\Release\\net10.0\\Broiler.Mail.StorageProbe.dll"
+    ],
+    "status": "passed",
+    "seconds": 52.531
+  },
+  "payload": {
+    "command": [
+      "C:\\Users\\proof\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "D:\\Broiler\\Broiler.Data\\eng\\run-payload.py",
+      "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\payload",
+      "--mail-app",
+      "D:\\Broiler\\Broiler.Mail\\eng\\Broiler.Mail.StorageProbe\\bin\\Release\\net10.0\\Broiler.Mail.StorageProbe.dll"
+    ],
+    "status": "passed",
+    "seconds": 19.61
+  },
+  "mail": {
+    "command": [
+      "C:\\Users\\proof\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "D:\\Broiler\\Broiler.Data\\eng\\run-benchmarks.py",
+      "STANDARD",
+      "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\mail",
+      "--work-dir",
+      "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work",
+      "--worker-mib",
+      "1536",
+      "--worker-seconds",
+      "210",
+      "--no-matrix",
+      "--mail-app",
+      "D:\\Broiler\\Broiler.Mail\\eng\\Broiler.Mail.StorageProbe\\bin\\Release\\net10.0\\Broiler.Mail.StorageProbe.dll",
+      "--mail-rows",
+      "100",
+      "--mail-rows",
+      "1000",
+      "--mail-rows",
+      "10000",
+      "--mail-rows",
+      "100000"
+    ],
+    "status": "passed",
+    "seconds": 88.312
+  },
+  "legacy-baseline": {
+    "command": [
+      "dotnet",
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+      "--iterations",
+      "7"
+    ],
+    "status": "passed",
+    "seconds": 5.281
+  },
+  "legacy-reopen": {
+    "command": [
+      "dotnet",
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+      "--profile-reopen"
+    ],
+    "status": "passed",
+    "seconds": 0.469
+  },
+  "legacy-allocation": {
+    "command": [
+      "dotnet",
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+      "--alloc-profile"
+    ],
+    "status": "passed",
+    "seconds": 0.281
+  },
+  "legacy-scaling": {
+    "command": [
+      "dotnet",
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+      "--scalability"
+    ],
+    "status": "passed",
+    "seconds": 1.532
+  },
+  "legacy-sqlite-variants": {
+    "command": [
+      "dotnet",
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+      "--sqlite-variants",
+      "--iterations",
+      "7"
+    ],
+    "status": "passed",
+    "seconds": 7.296
+  },
+  "commit-v1-1000": {
+    "command": [
+      "dotnet",
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+      "--journal-c1",
+      "v1",
+      "1000"
+    ],
+    "status": "passed",
+    "seconds": 0.313
+  },
+  "commit-journal-1000": {
+    "command": [
+      "dotnet",
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+      "--journal-c1",
+      "journal",
+      "1000"
+    ],
+    "status": "passed",
+    "seconds": 0.796
+  },
+  "commit-v1-10000": {
+    "command": [
+      "dotnet",
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+      "--journal-c1",
+      "v1",
+      "10000"
+    ],
+    "status": "passed",
+    "seconds": 0.704
+  },
+  "commit-journal-10000": {
+    "command": [
+      "dotnet",
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+      "--journal-c1",
+      "journal",
+      "10000"
+    ],
+    "status": "passed",
+    "seconds": 0.437
+  },
+  "commit-v1-100000": {
+    "command": [
+      "dotnet",
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+      "--journal-c1",
+      "v1",
+      "100000"
+    ],
+    "status": "passed",
+    "seconds": 2.422
+  },
+  "commit-journal-100000": {
+    "command": [
+      "dotnet",
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+      "--journal-c1",
+      "journal",
+      "100000"
+    ],
+    "status": "passed",
+    "seconds": 1.984
+  },
+  "nativeaot-legacy-snapshot": {
+    "command": [
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.AotBenchmark\\bin\\Release\\net10.0\\win-x64\\publish\\Broiler.Data.AotBenchmark.exe",
+      "--iterations",
+      "7",
+      "--variant",
+      "BOTH"
+    ],
+    "status": "passed",
+    "seconds": 2.0
+  },
+  "nativeaot-legacy-journal": {
+    "command": [
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.AotBenchmark\\bin\\Release\\net10.0\\win-x64\\publish\\Broiler.Data.AotBenchmark.exe",
+      "--iterations",
+      "7",
+      "--variant",
+      "BOTH",
+      "--journal"
+    ],
+    "status": "passed",
+    "seconds": 2.203
+  },
+  "legacy-mail-storage-probe": {
+    "command": [
+      "dotnet",
+      "D:\\Broiler\\Broiler.Mail\\eng\\Broiler.Mail.StorageProbe\\bin\\Release\\net10.0\\Broiler.Mail.StorageProbe.dll"
+    ],
+    "status": "passed",
+    "seconds": 1.969
+  },
+  "mail-allocation-phase-control": {
+    "command": [
+      "dotnet",
+      "D:\\Broiler\\Broiler.Mail\\eng\\Broiler.Mail.StorageProbe\\bin\\Release\\net10.0\\Broiler.Mail.StorageProbe.dll",
+      "--trace-mail-import",
+      "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work",
+      "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\mail-allocation-phase-control.jsonl"
+    ],
+    "status": "passed",
+    "seconds": 2.156
+  },
+  "full": {
+    "command": [
+      "C:\\Users\\proof\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "D:\\Broiler\\Broiler.Data\\eng\\run-benchmarks.py",
+      "FULL",
+      "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\full",
+      "--work-dir",
+      "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work",
+      "--worker-mib",
+      "1536",
+      "--worker-seconds",
+      "240",
+      "--aot",
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\win-x64\\publish\\Broiler.Data.Benchmark.exe"
+    ],
+    "status": "failed/partial: exit 1",
+    "seconds": 1282.297
+  },
+  "extended-jit": {
+    "command": [
+      "C:\\Users\\proof\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "D:\\Broiler\\Broiler.Data\\eng\\run-benchmarks.py",
+      "EXTENDED",
+      "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\extended-jit",
+      "--work-dir",
+      "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work",
+      "--worker-mib",
+      "1536",
+      "--worker-seconds",
+      "240",
+      "--engine",
+      "journal",
+      "--engine",
+      "sqlite-delete",
+      "--engine",
+      "sqlite-wal"
+    ],
+    "status": "passed",
+    "seconds": 364.609
+  },
+  "extended-aot": {
+    "command": [
+      "C:\\Users\\proof\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "D:\\Broiler\\Broiler.Data\\eng\\run-benchmarks.py",
+      "EXTENDED",
+      "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\extended-aot",
+      "--work-dir",
+      "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work",
+      "--worker-mib",
+      "1536",
+      "--worker-seconds",
+      "240",
+      "--aot-only",
+      "--aot",
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\win-x64\\publish\\Broiler.Data.Benchmark.exe",
+      "--engine",
+      "journal",
+      "--engine",
+      "sqlite-delete",
+      "--engine",
+      "sqlite-wal"
+    ],
+    "status": "passed",
+    "seconds": 403.469
+  },
+  "payload-repeat-2": {
+    "command": [
+      "C:\\Users\\proof\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "D:\\Broiler\\Broiler.Data\\eng\\run-payload.py",
+      "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\payload-repeat-2",
+      "--mail-app",
+      "D:\\Broiler\\Broiler.Mail\\eng\\Broiler.Mail.StorageProbe\\bin\\Release\\net10.0\\Broiler.Mail.StorageProbe.dll"
+    ],
+    "status": "passed",
+    "seconds": 15.703
+  },
+  "payload-repeat-3": {
+    "command": [
+      "C:\\Users\\proof\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "D:\\Broiler\\Broiler.Data\\eng\\run-payload.py",
+      "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\payload-repeat-3",
+      "--mail-app",
+      "D:\\Broiler\\Broiler.Mail\\eng\\Broiler.Mail.StorageProbe\\bin\\Release\\net10.0\\Broiler.Mail.StorageProbe.dll"
+    ],
+    "status": "passed",
+    "seconds": 15.516
+  },
+  "payload-repeat-4": {
+    "command": [
+      "C:\\Users\\proof\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "D:\\Broiler\\Broiler.Data\\eng\\run-payload.py",
+      "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\payload-repeat-4",
+      "--mail-app",
+      "D:\\Broiler\\Broiler.Mail\\eng\\Broiler.Mail.StorageProbe\\bin\\Release\\net10.0\\Broiler.Mail.StorageProbe.dll"
+    ],
+    "status": "passed",
+    "seconds": 15.875
+  },
+  "payload-repeat-5": {
+    "command": [
+      "C:\\Users\\proof\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "D:\\Broiler\\Broiler.Data\\eng\\run-payload.py",
+      "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\payload-repeat-5",
+      "--mail-app",
+      "D:\\Broiler\\Broiler.Mail\\eng\\Broiler.Mail.StorageProbe\\bin\\Release\\net10.0\\Broiler.Mail.StorageProbe.dll"
+    ],
+    "status": "passed",
+    "seconds": 16.438
+  },
+  "payload-repeat-6": {
+    "command": [
+      "C:\\Users\\proof\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "D:\\Broiler\\Broiler.Data\\eng\\run-payload.py",
+      "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\payload-repeat-6",
+      "--mail-app",
+      "D:\\Broiler\\Broiler.Mail\\eng\\Broiler.Mail.StorageProbe\\bin\\Release\\net10.0\\Broiler.Mail.StorageProbe.dll"
+    ],
+    "status": "passed",
+    "seconds": 16.672
+  },
+  "payload-repeat-7": {
+    "command": [
+      "C:\\Users\\proof\\AppData\\Local\\Programs\\Python\\Python311\\python.exe",
+      "D:\\Broiler\\Broiler.Data\\eng\\run-payload.py",
+      "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\payload-repeat-7",
+      "--mail-app",
+      "D:\\Broiler\\Broiler.Mail\\eng\\Broiler.Mail.StorageProbe\\bin\\Release\\net10.0\\Broiler.Mail.StorageProbe.dll"
+    ],
+    "status": "passed",
+    "seconds": 17.234
+  },
+  "native-c-variant-a": {
+    "command": [
+      "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.NativeSqliteBenchmark\\bin\\Release\\sqlite_bench.exe",
+      "--iterations",
+      "7",
+      "--variant",
+      "A",
+      "--compile-options"
+    ],
+    "status": "passed",
+    "seconds": 3.562
+  }
+}

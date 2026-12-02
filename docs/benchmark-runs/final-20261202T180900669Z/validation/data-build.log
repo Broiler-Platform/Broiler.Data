@@ -1,0 +1,31 @@
+  Wiederherzustellende Projekte werden ermittelt...
+  "D:\Broiler\Broiler.Data\src\Broiler.Data.AdoNet\Broiler.Data.AdoNet.csproj" wiederhergestellt (in 117 ms.).
+  "D:\Broiler\Broiler.Data\src\Broiler.Data.Sql\Broiler.Data.Sql.csproj" wiederhergestellt (in 117 ms.).
+  "D:\Broiler\Broiler.Data\src\Broiler.Data.Tables\Broiler.Data.Tables.csproj" wiederhergestellt (in 115 ms.).
+  "D:\Broiler\Broiler.Data\tests\Broiler.Data.CrashTest\Broiler.Data.CrashTest.csproj" wiederhergestellt (in 116 ms.).
+  "D:\Broiler\Broiler.Data\src\Broiler.Data.Core\Broiler.Data.Core.csproj" wiederhergestellt (in 105 ms.).
+  "D:\Broiler\Broiler.Data\src\Broiler.Data.File\Broiler.Data.File.csproj" wiederhergestellt (in 115 ms.).
+  "D:\Broiler\Broiler.Data\src\Broiler.Data.Indexes\Broiler.Data.Indexes.csproj" wiederhergestellt (in 116 ms.).
+  "D:\Broiler\Broiler.Data\src\Broiler.Data.Memory\Broiler.Data.Memory.csproj" wiederhergestellt (in 115 ms.).
+  "D:\Broiler\Broiler.Data\src\Broiler.Data.Query\Broiler.Data.Query.csproj" wiederhergestellt (in 116 ms.).
+  "D:\Broiler\Broiler.Data\tests\Broiler.Data.Benchmark\Broiler.Data.Benchmark.csproj" wiederhergestellt (in 187 ms.).
+  "D:\Broiler\Broiler.Data\tests\Broiler.Data.Tests\Broiler.Data.Tests.csproj" wiederhergestellt (in 245 ms.).
+  "D:\Broiler\Broiler.Data\tests\Broiler.Data.IntegrationTests\Broiler.Data.IntegrationTests.csproj" wiederhergestellt (in 245 ms.).
+  Broiler.Data.Core -> D:\Broiler\Broiler.Data\src\Broiler.Data.Core\bin\Release\net10.0\Broiler.Data.Core.dll
+  Broiler.Data.Memory -> D:\Broiler\Broiler.Data\src\Broiler.Data.Memory\bin\Release\net10.0\Broiler.Data.Memory.dll
+  Broiler.Data.File -> D:\Broiler\Broiler.Data\src\Broiler.Data.File\bin\Release\net10.0\Broiler.Data.File.dll
+  Broiler.Data.Tables -> D:\Broiler\Broiler.Data\src\Broiler.Data.Tables\bin\Release\net10.0\Broiler.Data.Tables.dll
+  Broiler.Data.Indexes -> D:\Broiler\Broiler.Data\src\Broiler.Data.Indexes\bin\Release\net10.0\Broiler.Data.Indexes.dll
+  Broiler.Data.Query -> D:\Broiler\Broiler.Data\src\Broiler.Data.Query\bin\Release\net10.0\Broiler.Data.Query.dll
+  Broiler.Data.Sql -> D:\Broiler\Broiler.Data\src\Broiler.Data.Sql\bin\Release\net10.0\Broiler.Data.Sql.dll
+  Broiler.Data.AdoNet -> D:\Broiler\Broiler.Data\src\Broiler.Data.AdoNet\bin\Release\net10.0\Broiler.Data.AdoNet.dll
+  Broiler.Data.Benchmark -> D:\Broiler\Broiler.Data\tests\Broiler.Data.Benchmark\bin\Release\net10.0\Broiler.Data.Benchmark.dll
+  Broiler.Data.CrashTest -> D:\Broiler\Broiler.Data\tests\Broiler.Data.CrashTest\bin\Release\net10.0\Broiler.Data.CrashTest.dll
+  Broiler.Data.IntegrationTests -> D:\Broiler\Broiler.Data\tests\Broiler.Data.IntegrationTests\bin\Release\net10.0\Broiler.Data.IntegrationTests.dll
+  Broiler.Data.Tests -> D:\Broiler\Broiler.Data\tests\Broiler.Data.Tests\bin\Release\net10.0\Broiler.Data.Tests.dll
+
+Der Buildvorgang wurde erfolgreich ausgeführt.
+    0 Warnung(en)
+    0 Fehler
+
+Verstrichene Zeit 00:00:22.44

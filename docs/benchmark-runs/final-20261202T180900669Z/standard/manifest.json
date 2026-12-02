@@ -1,0 +1,154 @@
+{
+  "profile": "STANDARD",
+  "limits": {
+    "seconds": 210.0,
+    "mib": 1536
+  },
+  "environment": {
+    "cpu": "AMD Ryzen 7 5800X 8-Core Processor",
+    "ram_bytes": 34276364288,
+    "os": "Windows-10-10.0.26200-SP0",
+    "logical_processors": 16,
+    "filesystem_root": "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work",
+    "free_storage_bytes": 26300362752,
+    "dotnet_sdk": "10.0.404"
+  },
+  "runs": {
+    "JIT-journal": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--matrix",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\standard\\JIT-journal.jsonl",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work\\broiler-matrix-57d5xb1q",
+        "STANDARD",
+        "journal"
+      ],
+      "status": "passed"
+    },
+    "startup-JIT-journal": {
+      "status": "passed"
+    },
+    "JIT-snapshot": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--matrix",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\standard\\JIT-snapshot.jsonl",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work\\broiler-matrix-1upv_9on",
+        "STANDARD",
+        "snapshot"
+      ],
+      "status": "passed"
+    },
+    "JIT-sqlite-delete": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--matrix",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\standard\\JIT-sqlite-delete.jsonl",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work\\broiler-matrix-ze4js4as",
+        "STANDARD",
+        "sqlite-delete"
+      ],
+      "status": "passed"
+    },
+    "startup-JIT-sqlite-delete": {
+      "status": "passed"
+    },
+    "JIT-sqlite-wal": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--matrix",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\standard\\JIT-sqlite-wal.jsonl",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work\\broiler-matrix-m0oruujq",
+        "STANDARD",
+        "sqlite-wal"
+      ],
+      "status": "passed"
+    },
+    "AOT-journal": {
+      "command": [
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\win-x64\\publish\\Broiler.Data.Benchmark.exe",
+        "--matrix",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\standard\\AOT-journal.jsonl",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work\\broiler-matrix-aagkloxc",
+        "STANDARD",
+        "journal"
+      ],
+      "status": "passed"
+    },
+    "startup-AOT-journal": {
+      "status": "passed"
+    },
+    "AOT-snapshot": {
+      "command": [
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\win-x64\\publish\\Broiler.Data.Benchmark.exe",
+        "--matrix",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\standard\\AOT-snapshot.jsonl",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work\\broiler-matrix-ai11e_xy",
+        "STANDARD",
+        "snapshot"
+      ],
+      "status": "passed"
+    },
+    "AOT-sqlite-delete": {
+      "command": [
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\win-x64\\publish\\Broiler.Data.Benchmark.exe",
+        "--matrix",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\standard\\AOT-sqlite-delete.jsonl",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work\\broiler-matrix-ikexp9vm",
+        "STANDARD",
+        "sqlite-delete"
+      ],
+      "status": "passed"
+    },
+    "startup-AOT-sqlite-delete": {
+      "status": "passed"
+    },
+    "AOT-sqlite-wal": {
+      "command": [
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\win-x64\\publish\\Broiler.Data.Benchmark.exe",
+        "--matrix",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\standard\\AOT-sqlite-wal.jsonl",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work\\broiler-matrix-fpkdbfec",
+        "STANDARD",
+        "sqlite-wal"
+      ],
+      "status": "passed"
+    },
+    "native-c": {
+      "command": [
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.NativeSqliteBenchmark\\bin\\Release\\sqlite_bench.exe",
+        "--iterations",
+        "7",
+        "--variant",
+        "B",
+        "--compile-options"
+      ],
+      "status": "passed"
+    },
+    "native-managed-reference": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--sqlite-variants",
+        "--iterations",
+        "7"
+      ],
+      "status": "passed"
+    },
+    "journal-recovery": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--recovery-matrix",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.CrashTest\\bin\\Release\\net10.0\\Broiler.Data.CrashTest.dll",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\standard\\recovery.jsonl",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work\\broiler-recovery-n22o8ys1"
+      ],
+      "status": "passed"
+    }
+  }
+}

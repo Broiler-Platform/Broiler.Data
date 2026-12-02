@@ -1,0 +1,3 @@
+   Creating library D:\Broiler\Broiler.Data\tests\Broiler.Data.NativeSqliteBenchmark\bin\Release\e_sqlite3.lib and object D:\Broiler\Broiler.Data\tests\Broiler.Data.NativeSqliteBenchmark\bin\Release\e_sqlite3.exp
+sqlite_bench.c
+Built native benchmark: D:\Broiler\Broiler.Data\tests\Broiler.Data.NativeSqliteBenchmark\bin\Release\sqlite_bench.exe

@@ -1,0 +1,23 @@
+Microsoft.Data.Sqlite - SQLite Version: 3.53.3 | Compile Options Count: 51
+
+=== Microsoft.Data.Sqlite (.NET 10 Release) - Variant A (New Command Per Query) (median of 7 runs) ===
+Create (DDL + Index):     18.715 ms | 4.6 KB
+Batch Insert (1000):      12.645 ms | 2.15 MB
+Point Lookups (1000):    183.802 ms | 1.14 MB
+Indexed Lookups (1000):  202.119 ms | 1.00 MB
+Updates (1000, 1 tx):     10.866 ms | 946.6 KB
+Deletes (250, 1 tx):       8.483 ms | 188.8 KB
+Reopen & Query:            0.952 ms | 1.7 KB
+File Size on Disk:      167936 bytes (164.0 KB)
+Peak Working Set:       51.17 MB
+
+=== Microsoft.Data.Sqlite (.NET 10 Release) - Variant B (Reused Prepared Commands) (median of 7 runs) ===
+Create (DDL + Index):     14.730 ms | 4.6 KB
+Batch Insert (1000):       9.369 ms | 1.15 MB
+Point Lookups (1000):    170.686 ms | 668.5 KB
+Indexed Lookups (1000):  184.287 ms | 527.9 KB
+Updates (1000, 1 tx):      8.957 ms | 384.6 KB
+Deletes (250, 1 tx):       7.789 ms | 68.1 KB
+Reopen & Query:            0.951 ms | 1.7 KB
+File Size on Disk:      167936 bytes (164.0 KB)
+Peak Working Set:       52.49 MB

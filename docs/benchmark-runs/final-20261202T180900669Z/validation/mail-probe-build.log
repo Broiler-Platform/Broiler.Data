@@ -1,0 +1,19 @@
+  Wiederherzustellende Projekte werden ermittelt...
+  Alle Projekte sind für die Wiederherstellung auf dem neuesten Stand.
+  Broiler.Mail.Core -> D:\Broiler\Broiler.Mail\src\Broiler.Mail.Core\bin\Release\net10.0\Broiler.Mail.Core.dll
+  Broiler.Data.Core -> D:\Broiler\Broiler.Data\src\Broiler.Data.Core\bin\Release\net10.0\Broiler.Data.Core.dll
+  Broiler.Data.Memory -> D:\Broiler\Broiler.Data\src\Broiler.Data.Memory\bin\Release\net10.0\Broiler.Data.Memory.dll
+  Broiler.Data.File -> D:\Broiler\Broiler.Data\src\Broiler.Data.File\bin\Release\net10.0\Broiler.Data.File.dll
+  Broiler.Data.Tables -> D:\Broiler\Broiler.Data\src\Broiler.Data.Tables\bin\Release\net10.0\Broiler.Data.Tables.dll
+  Broiler.Data.Indexes -> D:\Broiler\Broiler.Data\src\Broiler.Data.Indexes\bin\Release\net10.0\Broiler.Data.Indexes.dll
+  Broiler.Data.Query -> D:\Broiler\Broiler.Data\src\Broiler.Data.Query\bin\Release\net10.0\Broiler.Data.Query.dll
+  Broiler.Data.Sql -> D:\Broiler\Broiler.Data\src\Broiler.Data.Sql\bin\Release\net10.0\Broiler.Data.Sql.dll
+  Broiler.Data.AdoNet -> D:\Broiler\Broiler.Data\src\Broiler.Data.AdoNet\bin\Release\net10.0\Broiler.Data.AdoNet.dll
+  Broiler.Mail.Infrastructure -> D:\Broiler\Broiler.Mail\src\Broiler.Mail.Infrastructure\bin\Release\net10.0\Broiler.Mail.Infrastructure.dll
+  Broiler.Mail.StorageProbe -> D:\Broiler\Broiler.Mail\eng\Broiler.Mail.StorageProbe\bin\Release\net10.0\Broiler.Mail.StorageProbe.dll
+
+Der Buildvorgang wurde erfolgreich ausgeführt.
+    0 Warnung(en)
+    0 Fehler
+
+Verstrichene Zeit 00:00:05.58

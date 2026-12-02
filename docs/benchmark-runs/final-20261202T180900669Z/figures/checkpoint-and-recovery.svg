@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="598" viewBox="0 0 1120 598" role="img">
+<title>Checkpoint cost and recovery</title><rect width="100%" height="100%" fill="white"/>
+<g fill="#203044" font-family="system-ui,sans-serif">
+<text x="34" y="33" font-size="22" font-weight="600">Checkpoint cost and recovery</text>
+<text x="76" y="77" font-size="15" font-weight="600">Journal suffix before and after checkpoint (bytes)</text>
+<path d="M76,249.00h420" stroke="#e0e6ea"/><text x="67" y="253.00" text-anchor="end" font-size="11">0</text>
+<path d="M76,212.75h420" stroke="#e0e6ea"/><text x="67" y="216.75" text-anchor="end" font-size="11">1.95e+07</text>
+<path d="M76,176.50h420" stroke="#e0e6ea"/><text x="67" y="180.50" text-anchor="end" font-size="11">3.9e+07</text>
+<path d="M76,140.25h420" stroke="#e0e6ea"/><text x="67" y="144.25" text-anchor="end" font-size="11">5.85e+07</text>
+<path d="M76,104.00h420" stroke="#e0e6ea"/><text x="67" y="108.00" text-anchor="end" font-size="11">7.8e+07</text>
+<text x="76.0" y="269" text-anchor="middle" font-size="10">1,000</text>
+<text x="216.0" y="269" text-anchor="middle" font-size="10">10,000</text>
+<text x="356.0" y="269" text-anchor="middle" font-size="10">100,000</text>
+<text x="496.0" y="269" text-anchor="middle" font-size="10">1,000,000</text>
+<circle cx="76.00" cy="248.82" r="4" fill="#26765d" data-value="96372"><title>before, 1,000: 96372 (n=3)</title></circle>
+<circle cx="216.00" cy="247.55" r="4" fill="#26765d" data-value="781292"><title>before, 10,000: 781292 (n=3)</title></circle>
+<circle cx="356.00" cy="234.65" r="4" fill="#26765d" data-value="7719340"><title>before, 100,000: 7719340 (n=3)</title></circle>
+<circle cx="496.00" cy="104.00" r="4" fill="#26765d" data-value="77998668"><title>before, 1,000,000: 77998668 (n=3)</title></circle>
+<polyline points="76.00,248.82 216.00,247.55 356.00,234.65 496.00,104.00" fill="none" stroke="#26765d" stroke-width="2"/>
+<circle cx="76" cy="288" r="4" fill="#26765d"/><text x="86" y="292" font-size="11">before</text>
+<circle cx="76.00" cy="249.00" r="4" fill="#295b95" data-value="0"><title>after, 1,000: 0 (n=3)</title></circle>
+<circle cx="216.00" cy="249.00" r="4" fill="#295b95" data-value="0"><title>after, 10,000: 0 (n=3)</title></circle>
+<circle cx="356.00" cy="249.00" r="4" fill="#295b95" data-value="0"><title>after, 100,000: 0 (n=3)</title></circle>
+<circle cx="496.00" cy="249.00" r="4" fill="#295b95" data-value="0"><title>after, 1,000,000: 0 (n=3)</title></circle>
+<polyline points="76.00,249.00 216.00,249.00 356.00,249.00 496.00,249.00" fill="none" stroke="#295b95" stroke-width="2"/>
+<circle cx="286" cy="288" r="4" fill="#295b95"/><text x="296" y="292" font-size="11">after</text>
+<text x="626" y="77" font-size="15" font-weight="600">Checkpoint duration and observed writer wait (ms)</text>
+<path d="M626,249.00h420" stroke="#e0e6ea"/><text x="617" y="253.00" text-anchor="end" font-size="11">0</text>
+<path d="M626,212.75h420" stroke="#e0e6ea"/><text x="617" y="216.75" text-anchor="end" font-size="11">159</text>
+<path d="M626,176.50h420" stroke="#e0e6ea"/><text x="617" y="180.50" text-anchor="end" font-size="11">317</text>
+<path d="M626,140.25h420" stroke="#e0e6ea"/><text x="617" y="144.25" text-anchor="end" font-size="11">476</text>
+<path d="M626,104.00h420" stroke="#e0e6ea"/><text x="617" y="108.00" text-anchor="end" font-size="11">634</text>
+<text x="626.0" y="269" text-anchor="middle" font-size="10">1,000</text>
+<text x="766.0" y="269" text-anchor="middle" font-size="10">10,000</text>
+<text x="906.0" y="269" text-anchor="middle" font-size="10">100,000</text>
+<text x="1046.0" y="269" text-anchor="middle" font-size="10">1,000,000</text>
+<circle cx="626.00" cy="247.97" r="4" fill="#26765d" data-value="4.5096"><title>duration, 1,000: 4.5096 (n=3)</title></circle>
+<circle cx="766.00" cy="247.11" r="4" fill="#26765d" data-value="8.2598"><title>duration, 10,000: 8.2598 (n=3)</title></circle>
+<circle cx="906.00" cy="239.43" r="4" fill="#26765d" data-value="41.8677"><title>duration, 100,000: 41.8677 (n=3)</title></circle>
+<circle cx="1046.00" cy="104.00" r="4" fill="#26765d" data-value="634.0329"><title>duration, 1,000,000: 634.0329 (n=3)</title></circle>
+<polyline points="626.00,247.97 766.00,247.11 906.00,239.43 1046.00,104.00" fill="none" stroke="#26765d" stroke-width="2"/>
+<circle cx="626" cy="288" r="4" fill="#26765d"/><text x="636" y="292" font-size="11">duration</text>
+<circle cx="626.00" cy="247.97" r="4" fill="#295b95" data-value="4.5029"><title>writer wait, 1,000: 4.5029 (n=3)</title></circle>
+<circle cx="766.00" cy="247.11" r="4" fill="#295b95" data-value="8.2569"><title>writer wait, 10,000: 8.2569 (n=3)</title></circle>
+<circle cx="906.00" cy="239.43" r="4" fill="#295b95" data-value="41.8625"><title>writer wait, 100,000: 41.8625 (n=3)</title></circle>
+<circle cx="1046.00" cy="104.00" r="4" fill="#295b95" data-value="634.0287"><title>writer wait, 1,000,000: 634.0287 (n=3)</title></circle>
+<polyline points="626.00,247.97 766.00,247.11 906.00,239.43 1046.00,104.00" fill="none" stroke="#295b95" stroke-width="2"/>
+<circle cx="836" cy="288" r="4" fill="#295b95"/><text x="846" y="292" font-size="11">writer wait</text>
+<text x="76" y="342" font-size="15" font-weight="600">Reopen and replay on matched fixtures (ms)</text>
+<path d="M76,514.00h420" stroke="#e0e6ea"/><text x="67" y="518.00" text-anchor="end" font-size="11">0</text>
+<path d="M76,477.75h420" stroke="#e0e6ea"/><text x="67" y="481.75" text-anchor="end" font-size="11">90.8</text>
+<path d="M76,441.50h420" stroke="#e0e6ea"/><text x="67" y="445.50" text-anchor="end" font-size="11">182</text>
+<path d="M76,405.25h420" stroke="#e0e6ea"/><text x="67" y="409.25" text-anchor="end" font-size="11">272</text>
+<path d="M76,369.00h420" stroke="#e0e6ea"/><text x="67" y="373.00" text-anchor="end" font-size="11">363</text>
+<text x="76.0" y="534" text-anchor="middle" font-size="10">1,000</text>
+<text x="216.0" y="534" text-anchor="middle" font-size="10">10,000</text>
+<text x="356.0" y="534" text-anchor="middle" font-size="10">100,000</text>
+<text x="496.0" y="534" text-anchor="middle" font-size="10">1,000,000</text>
+<circle cx="76.00" cy="512.74" r="4" fill="#26765d" data-value="3.1655"><title>reopen before, 1,000: 3.1655 (n=3)</title></circle>
+<circle cx="216.00" cy="510.04" r="4" fill="#26765d" data-value="9.9042"><title>reopen before, 10,000: 9.9042 (n=3)</title></circle>
+<circle cx="356.00" cy="499.78" r="4" fill="#26765d" data-value="35.6008"><title>reopen before, 100,000: 35.6008 (n=3)</title></circle>
+<circle cx="496.00" cy="369.00" r="4" fill="#26765d" data-value="363.092"><title>reopen before, 1,000,000: 363.092 (n=3)</title></circle>
+<polyline points="76.00,512.74 216.00,510.04 356.00,499.78 496.00,369.00" fill="none" stroke="#26765d" stroke-width="2"/>
+<circle cx="76" cy="553" r="4" fill="#26765d"/><text x="86" y="557" font-size="11">reopen before</text>
+<circle cx="76.00" cy="512.86" r="4" fill="#295b95" data-value="2.8649"><title>reopen after, 1,000: 2.8649 (n=3)</title></circle>
+<circle cx="216.00" cy="512.50" r="4" fill="#295b95" data-value="3.7582"><title>reopen after, 10,000: 3.7582 (n=3)</title></circle>
+<circle cx="356.00" cy="507.37" r="4" fill="#295b95" data-value="16.5924"><title>reopen after, 100,000: 16.5924 (n=3)</title></circle>
+<circle cx="496.00" cy="398.94" r="4" fill="#295b95" data-value="288.1319"><title>reopen after, 1,000,000: 288.1319 (n=3)</title></circle>
+<polyline points="76.00,512.86 216.00,512.50 356.00,507.37 496.00,398.94" fill="none" stroke="#295b95" stroke-width="2"/>
+<circle cx="286" cy="553" r="4" fill="#295b95"/><text x="296" y="557" font-size="11">reopen after</text>
+<circle cx="76.00" cy="513.16" r="4" fill="#8f4735" data-value="2.0969"><title>replay before, 1,000: 2.0969 (n=3)</title></circle>
+<circle cx="216.00" cy="510.59" r="4" fill="#8f4735" data-value="8.5312"><title>replay before, 10,000: 8.5312 (n=3)</title></circle>
+<circle cx="356.00" cy="500.26" r="4" fill="#8f4735" data-value="34.4023"><title>replay before, 100,000: 34.4023 (n=3)</title></circle>
+<circle cx="496.00" cy="369.34" r="4" fill="#8f4735" data-value="362.2388"><title>replay before, 1,000,000: 362.2388 (n=3)</title></circle>
+<polyline points="76.00,513.16 216.00,510.59 356.00,500.26 496.00,369.34" fill="none" stroke="#8f4735" stroke-width="2"/>
+<circle cx="76" cy="571" r="4" fill="#8f4735"/><text x="86" y="575" font-size="11">replay before</text>
+<circle cx="76.00" cy="513.23" r="4" fill="#735396" data-value="1.93"><title>replay after, 1,000: 1.93 (n=3)</title></circle>
+<circle cx="216.00" cy="513.24" r="4" fill="#735396" data-value="1.9128"><title>replay after, 10,000: 1.9128 (n=3)</title></circle>
+<circle cx="356.00" cy="513.20" r="4" fill="#735396" data-value="2.0042"><title>replay after, 100,000: 2.0042 (n=3)</title></circle>
+<circle cx="496.00" cy="513.87" r="4" fill="#735396" data-value="0.3163"><title>replay after, 1,000,000: 0.3163 (n=3)</title></circle>
+<polyline points="76.00,513.23 216.00,513.24 356.00,513.20 496.00,513.87" fill="none" stroke="#735396" stroke-width="2"/>
+<circle cx="286" cy="571" r="4" fill="#735396"/><text x="296" y="575" font-size="11">replay after</text>
+<text x="626" y="342" font-size="15" font-weight="600">Reopen after journal child-process termination (ms)</text>
+<path d="M626,514.00h420" stroke="#e0e6ea"/><text x="617" y="518.00" text-anchor="end" font-size="11">0</text>
+<path d="M626,477.75h420" stroke="#e0e6ea"/><text x="617" y="481.75" text-anchor="end" font-size="11">1.35</text>
+<path d="M626,441.50h420" stroke="#e0e6ea"/><text x="617" y="445.50" text-anchor="end" font-size="11">2.69</text>
+<path d="M626,405.25h420" stroke="#e0e6ea"/><text x="617" y="409.25" text-anchor="end" font-size="11">4.04</text>
+<path d="M626,369.00h420" stroke="#e0e6ea"/><text x="617" y="373.00" text-anchor="end" font-size="11">5.39</text>
+<text x="626.0" y="534" text-anchor="middle" font-size="10">Before append</text>
+<text x="710.0" y="534" text-anchor="middle" font-size="10">Partial payload</text>
+<text x="794.0" y="534" text-anchor="middle" font-size="10">Partial marker</text>
+<text x="878.0" y="534" text-anchor="middle" font-size="10">Before flush</text>
+<text x="962.0" y="534" text-anchor="middle" font-size="10">Before publish</text>
+<text x="1046.0" y="534" text-anchor="middle" font-size="10">After publish</text>
+<circle cx="626.00" cy="483.92" r="4" fill="#26765d" data-value="1.1179"><title>reopen, Before append: 1.1179 (n=7)</title></circle>
+<circle cx="710.00" cy="469.81" r="4" fill="#26765d" data-value="1.6422"><title>reopen, Partial payload: 1.6422 (n=7)</title></circle>
+<circle cx="794.00" cy="470.45" r="4" fill="#26765d" data-value="1.6184"><title>reopen, Partial marker: 1.6184 (n=7)</title></circle>
+<circle cx="878.00" cy="472.75" r="4" fill="#26765d" data-value="1.5328"><title>reopen, Before flush: 1.5328 (n=7)</title></circle>
+<circle cx="962.00" cy="498.58" r="4" fill="#26765d" data-value="0.5729"><title>reopen, Before publish: 0.5729 (n=7)</title></circle>
+<circle cx="1046.00" cy="498.83" r="4" fill="#26765d" data-value="0.5638"><title>reopen, After publish: 0.5638 (n=7)</title></circle>
+<polyline points="626.00,483.92 710.00,469.81 794.00,470.45 878.00,472.75 962.00,498.58 1046.00,498.83" fill="none" stroke="#26765d" stroke-width="2"/>
+<circle cx="626" cy="553" r="4" fill="#26765d"/><text x="636" y="557" font-size="11">reopen</text>
+<circle cx="626.00" cy="495.62" r="4" fill="#295b95" data-value="0.6831"><title>repeat, Before append: 0.6831 (n=7)</title></circle>
+<circle cx="710.00" cy="382.28" r="4" fill="#295b95" data-value="4.8947"><title>repeat, Partial payload: 4.8947 (n=7)</title></circle>
+<circle cx="794.00" cy="369.00" r="4" fill="#295b95" data-value="5.3882"><title>repeat, Partial marker: 5.3882 (n=7)</title></circle>
+<circle cx="878.00" cy="498.67" r="4" fill="#295b95" data-value="0.5698"><title>repeat, Before flush: 0.5698 (n=7)</title></circle>
+<circle cx="962.00" cy="497.60" r="4" fill="#295b95" data-value="0.6094"><title>repeat, Before publish: 0.6094 (n=7)</title></circle>
+<circle cx="1046.00" cy="499.12" r="4" fill="#295b95" data-value="0.5529"><title>repeat, After publish: 0.5529 (n=7)</title></circle>
+<polyline points="626.00,495.62 710.00,382.28 794.00,369.00 878.00,498.67 962.00,497.60 1046.00,499.12" fill="none" stroke="#295b95" stroke-width="2"/>
+<circle cx="836" cy="553" r="4" fill="#295b95"/><text x="846" y="557" font-size="11">repeat</text>
+<circle cx="626.00" cy="494.62" r="4" fill="#8f4735" data-value="0.7201"><title>replay, Before append: 0.7201 (n=7)</title></circle>
+<circle cx="710.00" cy="479.67" r="4" fill="#8f4735" data-value="1.2758"><title>replay, Partial payload: 1.2758 (n=7)</title></circle>
+<circle cx="794.00" cy="478.98" r="4" fill="#8f4735" data-value="1.3013"><title>replay, Partial marker: 1.3013 (n=7)</title></circle>
+<circle cx="878.00" cy="481.60" r="4" fill="#8f4735" data-value="1.2041"><title>replay, Before flush: 1.2041 (n=7)</title></circle>
+<circle cx="962.00" cy="507.72" r="4" fill="#8f4735" data-value="0.2334"><title>replay, Before publish: 0.2334 (n=7)</title></circle>
+<circle cx="1046.00" cy="508.38" r="4" fill="#8f4735" data-value="0.2089"><title>replay, After publish: 0.2089 (n=7)</title></circle>
+<polyline points="626.00,494.62 710.00,479.67 794.00,478.98 878.00,481.60 962.00,507.72 1046.00,508.38" fill="none" stroke="#8f4735" stroke-width="2"/>
+<circle cx="626" cy="571" r="4" fill="#8f4735"/><text x="636" y="575" font-size="11">replay</text>
+</g></svg>

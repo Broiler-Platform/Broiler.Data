@@ -1,0 +1,117 @@
+{
+  "profile": "STANDARD",
+  "limits": {
+    "seconds": 210.0,
+    "mib": 1536
+  },
+  "environment": {
+    "cpu": "AMD Ryzen 7 5800X 8-Core Processor",
+    "ram_bytes": 34276364288,
+    "os": "Windows-10-10.0.26200-SP0",
+    "logical_processors": 16,
+    "filesystem_root": "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work",
+    "free_storage_bytes": 26296467456,
+    "dotnet_sdk": "10.0.404"
+  },
+  "runs": {
+    "AOT": {
+      "status": "not executed: no executable supplied"
+    },
+    "mail-app-sqlite-100": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Mail\\eng\\Broiler.Mail.StorageProbe\\bin\\Release\\net10.0\\Broiler.Mail.StorageProbe.dll",
+        "--mail-benchmark",
+        "sqlite",
+        "100",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work\\broiler-mail-bench-fl0ulsgb",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\mail\\mail-app-sqlite-100.jsonl"
+      ],
+      "status": "passed"
+    },
+    "mail-app-journal-100": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Mail\\eng\\Broiler.Mail.StorageProbe\\bin\\Release\\net10.0\\Broiler.Mail.StorageProbe.dll",
+        "--mail-benchmark",
+        "journal",
+        "100",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work\\broiler-mail-bench-fv59vh2h",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\mail\\mail-app-journal-100.jsonl"
+      ],
+      "status": "passed"
+    },
+    "mail-app-sqlite-1000": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Mail\\eng\\Broiler.Mail.StorageProbe\\bin\\Release\\net10.0\\Broiler.Mail.StorageProbe.dll",
+        "--mail-benchmark",
+        "sqlite",
+        "1000",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work\\broiler-mail-bench-tf20txn2",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\mail\\mail-app-sqlite-1000.jsonl"
+      ],
+      "status": "passed"
+    },
+    "mail-app-journal-1000": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Mail\\eng\\Broiler.Mail.StorageProbe\\bin\\Release\\net10.0\\Broiler.Mail.StorageProbe.dll",
+        "--mail-benchmark",
+        "journal",
+        "1000",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work\\broiler-mail-bench-8ttwh0l5",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\mail\\mail-app-journal-1000.jsonl"
+      ],
+      "status": "passed"
+    },
+    "mail-app-sqlite-10000": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Mail\\eng\\Broiler.Mail.StorageProbe\\bin\\Release\\net10.0\\Broiler.Mail.StorageProbe.dll",
+        "--mail-benchmark",
+        "sqlite",
+        "10000",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work\\broiler-mail-bench-yxatgfx9",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\mail\\mail-app-sqlite-10000.jsonl"
+      ],
+      "status": "passed"
+    },
+    "mail-app-journal-10000": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Mail\\eng\\Broiler.Mail.StorageProbe\\bin\\Release\\net10.0\\Broiler.Mail.StorageProbe.dll",
+        "--mail-benchmark",
+        "journal",
+        "10000",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work\\broiler-mail-bench-2jlswndp",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\mail\\mail-app-journal-10000.jsonl"
+      ],
+      "status": "passed"
+    },
+    "mail-app-sqlite-100000": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Mail\\eng\\Broiler.Mail.StorageProbe\\bin\\Release\\net10.0\\Broiler.Mail.StorageProbe.dll",
+        "--mail-benchmark",
+        "sqlite",
+        "100000",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work\\broiler-mail-bench-c2jrfp3g",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\mail\\mail-app-sqlite-100000.jsonl"
+      ],
+      "status": "passed"
+    },
+    "mail-app-journal-100000": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Mail\\eng\\Broiler.Mail.StorageProbe\\bin\\Release\\net10.0\\Broiler.Mail.StorageProbe.dll",
+        "--mail-benchmark",
+        "journal",
+        "100000",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work\\broiler-mail-bench-gn4kvg4x",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\mail\\mail-app-journal-100000.jsonl"
+      ],
+      "status": "passed"
+    }
+  }
+}

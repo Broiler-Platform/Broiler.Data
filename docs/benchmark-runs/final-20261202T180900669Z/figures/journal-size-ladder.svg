@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="598" viewBox="0 0 1120 598" role="img">
+<title>Journal JIT scaling through one million rows</title><rect width="100%" height="100%" fill="white"/>
+<g fill="#203044" font-family="system-ui,sans-serif">
+<text x="34" y="33" font-size="22" font-weight="600">Journal JIT scaling through one million rows</text>
+<text x="76" y="77" font-size="15" font-weight="600">Prepared ID lookup (ms)</text>
+<path d="M76,249.00h420" stroke="#e0e6ea"/><text x="67" y="253.00" text-anchor="end" font-size="11">0</text>
+<path d="M76,212.75h420" stroke="#e0e6ea"/><text x="67" y="216.75" text-anchor="end" font-size="11">0.00125</text>
+<path d="M76,176.50h420" stroke="#e0e6ea"/><text x="67" y="180.50" text-anchor="end" font-size="11">0.0025</text>
+<path d="M76,140.25h420" stroke="#e0e6ea"/><text x="67" y="144.25" text-anchor="end" font-size="11">0.00375</text>
+<path d="M76,104.00h420" stroke="#e0e6ea"/><text x="67" y="108.00" text-anchor="end" font-size="11">0.005</text>
+<text x="76.0" y="269" text-anchor="middle" font-size="10">100</text>
+<text x="181.0" y="269" text-anchor="middle" font-size="10">1,000</text>
+<text x="286.0" y="269" text-anchor="middle" font-size="10">10,000</text>
+<text x="391.0" y="269" text-anchor="middle" font-size="10">100,000</text>
+<text x="496.0" y="269" text-anchor="middle" font-size="10">1,000,000</text>
+<circle cx="76.00" cy="138.80" r="4" fill="#26765d" data-value="0.0038"><title>prepared lookup, 100: 0.0038 (n=7)</title></circle>
+<circle cx="181.00" cy="106.90" r="4" fill="#26765d" data-value="0.0049"><title>prepared lookup, 1,000: 0.0049 (n=7)</title></circle>
+<circle cx="286.00" cy="104.00" r="4" fill="#26765d" data-value="0.005"><title>prepared lookup, 10,000: 0.005 (n=7)</title></circle>
+<circle cx="391.00" cy="228.70" r="4" fill="#26765d" data-value="0.0007"><title>prepared lookup, 100,000: 0.0007 (n=7)</title></circle>
+<circle cx="496.00" cy="231.60" r="4" fill="#26765d" data-value="0.0006"><title>prepared lookup, 1,000,000: 0.0006 (n=7)</title></circle>
+<polyline points="76.00,138.80 181.00,106.90 286.00,104.00 391.00,228.70 496.00,231.60" fill="none" stroke="#26765d" stroke-width="2"/>
+<circle cx="76" cy="288" r="4" fill="#26765d"/><text x="86" y="292" font-size="11">prepared lookup</text>
+<text x="626" y="77" font-size="15" font-weight="600">Scan plus materialization (ms)</text>
+<path d="M626,249.00h420" stroke="#e0e6ea"/><text x="617" y="253.00" text-anchor="end" font-size="11">0</text>
+<path d="M626,212.75h420" stroke="#e0e6ea"/><text x="617" y="216.75" text-anchor="end" font-size="11">153</text>
+<path d="M626,176.50h420" stroke="#e0e6ea"/><text x="617" y="180.50" text-anchor="end" font-size="11">306</text>
+<path d="M626,140.25h420" stroke="#e0e6ea"/><text x="617" y="144.25" text-anchor="end" font-size="11">460</text>
+<path d="M626,104.00h420" stroke="#e0e6ea"/><text x="617" y="108.00" text-anchor="end" font-size="11">613</text>
+<text x="626.0" y="269" text-anchor="middle" font-size="10">100</text>
+<text x="731.0" y="269" text-anchor="middle" font-size="10">1,000</text>
+<text x="836.0" y="269" text-anchor="middle" font-size="10">10,000</text>
+<text x="941.0" y="269" text-anchor="middle" font-size="10">100,000</text>
+<text x="1046.0" y="269" text-anchor="middle" font-size="10">1,000,000</text>
+<circle cx="626.00" cy="248.94" r="4" fill="#26765d" data-value="0.2711"><title>full-width scan, 100: 0.2711 (n=7)</title></circle>
+<circle cx="731.00" cy="248.56" r="4" fill="#26765d" data-value="1.8667"><title>full-width scan, 1,000: 1.8667 (n=7)</title></circle>
+<circle cx="836.00" cy="244.20" r="4" fill="#26765d" data-value="20.2666"><title>full-width scan, 10,000: 20.2666 (n=7)</title></circle>
+<circle cx="941.00" cy="235.06" r="4" fill="#26765d" data-value="58.9019"><title>full-width scan, 100,000: 58.9019 (n=7)</title></circle>
+<circle cx="1046.00" cy="104.00" r="4" fill="#26765d" data-value="612.8353"><title>full-width scan, 1,000,000: 612.8353 (n=7)</title></circle>
+<polyline points="626.00,248.94 731.00,248.56 836.00,244.20 941.00,235.06 1046.00,104.00" fill="none" stroke="#26765d" stroke-width="2"/>
+<circle cx="626" cy="288" r="4" fill="#26765d"/><text x="636" y="292" font-size="11">full-width scan</text>
+<circle cx="626.00" cy="248.98" r="4" fill="#295b95" data-value="0.0875"><title>projected scan, 100: 0.0875 (n=7)</title></circle>
+<circle cx="731.00" cy="248.85" r="4" fill="#295b95" data-value="0.6418"><title>projected scan, 1,000: 0.6418 (n=7)</title></circle>
+<circle cx="836.00" cy="246.42" r="4" fill="#295b95" data-value="10.8909"><title>projected scan, 10,000: 10.8909 (n=7)</title></circle>
+<circle cx="941.00" cy="240.53" r="4" fill="#295b95" data-value="35.7912"><title>projected scan, 100,000: 35.7912 (n=7)</title></circle>
+<circle cx="1046.00" cy="157.20" r="4" fill="#295b95" data-value="387.9844"><title>projected scan, 1,000,000: 387.9844 (n=7)</title></circle>
+<polyline points="626.00,248.98 731.00,248.85 836.00,246.42 941.00,240.53 1046.00,157.20" fill="none" stroke="#295b95" stroke-width="2"/>
+<circle cx="836" cy="288" r="4" fill="#295b95"/><text x="846" y="292" font-size="11">projected scan</text>
+<text x="76" y="342" font-size="15" font-weight="600">Single membership change managed allocation (bytes)</text>
+<path d="M76,514.00h420" stroke="#e0e6ea"/><text x="67" y="518.00" text-anchor="end" font-size="11">0</text>
+<path d="M76,477.75h420" stroke="#e0e6ea"/><text x="67" y="481.75" text-anchor="end" font-size="11">1.6e+07</text>
+<path d="M76,441.50h420" stroke="#e0e6ea"/><text x="67" y="445.50" text-anchor="end" font-size="11">3.19e+07</text>
+<path d="M76,405.25h420" stroke="#e0e6ea"/><text x="67" y="409.25" text-anchor="end" font-size="11">4.79e+07</text>
+<path d="M76,369.00h420" stroke="#e0e6ea"/><text x="67" y="373.00" text-anchor="end" font-size="11">6.38e+07</text>
+<text x="76.0" y="534" text-anchor="middle" font-size="10">100</text>
+<text x="181.0" y="534" text-anchor="middle" font-size="10">1,000</text>
+<text x="286.0" y="534" text-anchor="middle" font-size="10">10,000</text>
+<text x="391.0" y="534" text-anchor="middle" font-size="10">100,000</text>
+<text x="496.0" y="534" text-anchor="middle" font-size="10">1,000,000</text>
+<circle cx="76.00" cy="513.97" r="4" fill="#26765d" data-value="14616"><title>insert, 100: 14616 (n=7)</title></circle>
+<circle cx="181.00" cy="513.84" r="4" fill="#26765d" data-value="70616"><title>insert, 1,000: 70616 (n=7)</title></circle>
+<circle cx="286.00" cy="512.70" r="4" fill="#26765d" data-value="573576"><title>insert, 10,000: 573576 (n=7)</title></circle>
+<circle cx="391.00" cy="500.31" r="4" fill="#26765d" data-value="6023768"><title>insert, 100,000: 6023768 (n=7)</title></circle>
+<circle cx="496.00" cy="369.00" r="4" fill="#26765d" data-value="63817496"><title>insert, 1,000,000: 63817496 (n=7)</title></circle>
+<polyline points="76.00,513.97 181.00,513.84 286.00,512.70 391.00,500.31 496.00,369.00" fill="none" stroke="#26765d" stroke-width="2"/>
+<circle cx="76" cy="553" r="4" fill="#26765d"/><text x="86" y="557" font-size="11">insert</text>
+<circle cx="76.00" cy="513.97" r="4" fill="#295b95" data-value="11656"><title>delete, 100: 11656 (n=7)</title></circle>
+<circle cx="181.00" cy="513.85" r="4" fill="#295b95" data-value="66720"><title>delete, 1,000: 66720 (n=7)</title></circle>
+<circle cx="286.00" cy="512.70" r="4" fill="#295b95" data-value="570784"><title>delete, 10,000: 570784 (n=7)</title></circle>
+<circle cx="391.00" cy="500.32" r="4" fill="#295b95" data-value="6020112"><title>delete, 100,000: 6020112 (n=7)</title></circle>
+<circle cx="496.00" cy="369.01" r="4" fill="#295b95" data-value="63814848"><title>delete, 1,000,000: 63814848 (n=7)</title></circle>
+<polyline points="76.00,513.97 181.00,513.85 286.00,512.70 391.00,500.32 496.00,369.01" fill="none" stroke="#295b95" stroke-width="2"/>
+<circle cx="286" cy="553" r="4" fill="#295b95"/><text x="296" y="557" font-size="11">delete</text>
+<text x="626" y="342" font-size="15" font-weight="600">Single-row update latency and explicit commit (ms)</text>
+<path d="M626,514.00h420" stroke="#e0e6ea"/><text x="617" y="518.00" text-anchor="end" font-size="11">0</text>
+<path d="M626,477.75h420" stroke="#e0e6ea"/><text x="617" y="481.75" text-anchor="end" font-size="11">0.28</text>
+<path d="M626,441.50h420" stroke="#e0e6ea"/><text x="617" y="445.50" text-anchor="end" font-size="11">0.561</text>
+<path d="M626,405.25h420" stroke="#e0e6ea"/><text x="617" y="409.25" text-anchor="end" font-size="11">0.841</text>
+<path d="M626,369.00h420" stroke="#e0e6ea"/><text x="617" y="373.00" text-anchor="end" font-size="11">1.12</text>
+<text x="626.0" y="534" text-anchor="middle" font-size="10">100</text>
+<text x="731.0" y="534" text-anchor="middle" font-size="10">1,000</text>
+<text x="836.0" y="534" text-anchor="middle" font-size="10">10,000</text>
+<text x="941.0" y="534" text-anchor="middle" font-size="10">100,000</text>
+<text x="1046.0" y="534" text-anchor="middle" font-size="10">1,000,000</text>
+<circle cx="626.00" cy="376.51" r="4" fill="#26765d" data-value="1.063"><title>total, 100: 1.063 (n=7)</title></circle>
+<circle cx="731.00" cy="378.36" r="4" fill="#26765d" data-value="1.0487"><title>total, 1,000: 1.0487 (n=7)</title></circle>
+<circle cx="836.00" cy="373.18" r="4" fill="#26765d" data-value="1.0888"><title>total, 10,000: 1.0888 (n=7)</title></circle>
+<circle cx="941.00" cy="369.00" r="4" fill="#26765d" data-value="1.1211"><title>total, 100,000: 1.1211 (n=7)</title></circle>
+<circle cx="1046.00" cy="372.56" r="4" fill="#26765d" data-value="1.0936"><title>total, 1,000,000: 1.0936 (n=7)</title></circle>
+<polyline points="626.00,376.51 731.00,378.36 836.00,373.18 941.00,369.00 1046.00,372.56" fill="none" stroke="#26765d" stroke-width="2"/>
+<circle cx="626" cy="553" r="4" fill="#26765d"/><text x="636" y="557" font-size="11">total</text>
+<circle cx="626.00" cy="381.66" r="4" fill="#295b95" data-value="1.0232"><title>commit, 100: 1.0232 (n=7)</title></circle>
+<circle cx="731.00" cy="383.71" r="4" fill="#295b95" data-value="1.0074"><title>commit, 1,000: 1.0074 (n=7)</title></circle>
+<circle cx="836.00" cy="379.94" r="4" fill="#295b95" data-value="1.0365"><title>commit, 10,000: 1.0365 (n=7)</title></circle>
+<circle cx="941.00" cy="375.36" r="4" fill="#295b95" data-value="1.0719"><title>commit, 100,000: 1.0719 (n=7)</title></circle>
+<circle cx="1046.00" cy="376.06" r="4" fill="#295b95" data-value="1.0665"><title>commit, 1,000,000: 1.0665 (n=7)</title></circle>
+<polyline points="626.00,381.66 731.00,383.71 836.00,379.94 941.00,375.36 1046.00,376.06" fill="none" stroke="#295b95" stroke-width="2"/>
+<circle cx="836" cy="553" r="4" fill="#295b95"/><text x="846" y="557" font-size="11">commit</text>
+</g></svg>

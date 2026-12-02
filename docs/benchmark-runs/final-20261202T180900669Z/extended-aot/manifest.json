@@ -1,0 +1,54 @@
+{
+  "profile": "EXTENDED",
+  "limits": {
+    "seconds": 240.0,
+    "mib": 1536
+  },
+  "environment": {
+    "cpu": "AMD Ryzen 7 5800X 8-Core Processor",
+    "ram_bytes": 34276364288,
+    "os": "Windows-10-10.0.26200-SP0",
+    "logical_processors": 16,
+    "filesystem_root": "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work",
+    "free_storage_bytes": 26293661696,
+    "dotnet_sdk": "10.0.404"
+  },
+  "runs": {
+    "AOT-journal": {
+      "command": [
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\win-x64\\publish\\Broiler.Data.Benchmark.exe",
+        "--matrix",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\extended-aot\\AOT-journal.jsonl",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work\\broiler-matrix-i8dkw6x9",
+        "EXTENDED",
+        "journal"
+      ],
+      "status": "passed"
+    },
+    "AOT-sqlite-delete": {
+      "command": [
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\win-x64\\publish\\Broiler.Data.Benchmark.exe",
+        "--matrix",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\extended-aot\\AOT-sqlite-delete.jsonl",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work\\broiler-matrix-ie48spyt",
+        "EXTENDED",
+        "sqlite-delete"
+      ],
+      "status": "passed"
+    },
+    "AOT-sqlite-wal": {
+      "command": [
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\win-x64\\publish\\Broiler.Data.Benchmark.exe",
+        "--matrix",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\extended-aot\\AOT-sqlite-wal.jsonl",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\final-20261202T180900669Z\\work\\broiler-matrix-qwod22bm",
+        "EXTENDED",
+        "sqlite-wal"
+      ],
+      "status": "passed"
+    },
+    "journal-recovery": {
+      "status": "not executed: no CrashTest assembly supplied"
+    }
+  }
+}

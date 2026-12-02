@@ -1,0 +1,122 @@
+figure,panel,series,x,suite,engine,runtime,rows,shape,operation,metric,median,n
+runtime-and-providers.svg,Prepared logical-ID lookup (ms),journal,"1,000",standard,journal,JIT,1000,,indexed_id_prepared,ms,0.0035,7
+runtime-and-providers.svg,Prepared logical-ID lookup (ms),journal,"10,000",standard,journal,JIT,10000,,indexed_id_prepared,ms,0.0059,7
+runtime-and-providers.svg,Prepared logical-ID lookup (ms),journal,"100,000",standard,journal,JIT,100000,,indexed_id_prepared,ms,0.0007,7
+runtime-and-providers.svg,Prepared logical-ID lookup (ms),snapshot,"1,000",standard,snapshot,JIT,1000,,indexed_id_prepared,ms,0.0037,7
+runtime-and-providers.svg,Prepared logical-ID lookup (ms),snapshot,"10,000",standard,snapshot,JIT,10000,,indexed_id_prepared,ms,0.0038,7
+runtime-and-providers.svg,Prepared logical-ID lookup (ms),snapshot,"100,000",standard,snapshot,JIT,100000,,indexed_id_prepared,ms,0.0006,7
+runtime-and-providers.svg,Prepared logical-ID lookup (ms),sqlite-delete,"1,000",standard,sqlite-delete,JIT,1000,,indexed_id_prepared,ms,0.1389,7
+runtime-and-providers.svg,Prepared logical-ID lookup (ms),sqlite-delete,"10,000",standard,sqlite-delete,JIT,10000,,indexed_id_prepared,ms,0.1296,7
+runtime-and-providers.svg,Prepared logical-ID lookup (ms),sqlite-delete,"100,000",standard,sqlite-delete,JIT,100000,,indexed_id_prepared,ms,0.1287,7
+runtime-and-providers.svg,Prepared logical-ID lookup (ms),sqlite-wal,"1,000",standard,sqlite-wal,JIT,1000,,indexed_id_prepared,ms,0.0051,7
+runtime-and-providers.svg,Prepared logical-ID lookup (ms),sqlite-wal,"10,000",standard,sqlite-wal,JIT,10000,,indexed_id_prepared,ms,0.0045,7
+runtime-and-providers.svg,Prepared logical-ID lookup (ms),sqlite-wal,"100,000",standard,sqlite-wal,JIT,100000,,indexed_id_prepared,ms,0.0037,7
+runtime-and-providers.svg,Indexed range (ms),journal,"1,000",standard,journal,JIT,1000,,secondary_range,ms,0.0311,7
+runtime-and-providers.svg,Indexed range (ms),journal,"10,000",standard,journal,JIT,10000,,secondary_range,ms,0.264,7
+runtime-and-providers.svg,Indexed range (ms),journal,"100,000",standard,journal,JIT,100000,,secondary_range,ms,0.7825,7
+runtime-and-providers.svg,Indexed range (ms),snapshot,"1,000",standard,snapshot,JIT,1000,,secondary_range,ms,0.0286,7
+runtime-and-providers.svg,Indexed range (ms),snapshot,"10,000",standard,snapshot,JIT,10000,,secondary_range,ms,0.2683,7
+runtime-and-providers.svg,Indexed range (ms),snapshot,"100,000",standard,snapshot,JIT,100000,,secondary_range,ms,0.8061,7
+runtime-and-providers.svg,Indexed range (ms),sqlite-delete,"1,000",standard,sqlite-delete,JIT,1000,,secondary_range,ms,0.1627,7
+runtime-and-providers.svg,Indexed range (ms),sqlite-delete,"10,000",standard,sqlite-delete,JIT,10000,,secondary_range,ms,0.3406,7
+runtime-and-providers.svg,Indexed range (ms),sqlite-delete,"100,000",standard,sqlite-delete,JIT,100000,,secondary_range,ms,12.2206,7
+runtime-and-providers.svg,Indexed range (ms),sqlite-wal,"1,000",standard,sqlite-wal,JIT,1000,,secondary_range,ms,0.0348,7
+runtime-and-providers.svg,Indexed range (ms),sqlite-wal,"10,000",standard,sqlite-wal,JIT,10000,,secondary_range,ms,0.1986,7
+runtime-and-providers.svg,Indexed range (ms),sqlite-wal,"100,000",standard,sqlite-wal,JIT,100000,,secondary_range,ms,12.1977,7
+runtime-and-providers.svg,"Broiler journal scan, JIT vs NativeAOT (ms)",JIT,"1,000",standard,journal,JIT,1000,,select_all,ms,1.9054,7
+runtime-and-providers.svg,"Broiler journal scan, JIT vs NativeAOT (ms)",JIT,"10,000",standard,journal,JIT,10000,,select_all,ms,17.9935,7
+runtime-and-providers.svg,"Broiler journal scan, JIT vs NativeAOT (ms)",JIT,"100,000",standard,journal,JIT,100000,,select_all,ms,56.1899,7
+runtime-and-providers.svg,"Broiler journal scan, JIT vs NativeAOT (ms)",AOT,"1,000",standard,journal,AOT,1000,,select_all,ms,0.6608,7
+runtime-and-providers.svg,"Broiler journal scan, JIT vs NativeAOT (ms)",AOT,"10,000",standard,journal,AOT,10000,,select_all,ms,5.9696,7
+runtime-and-providers.svg,"Broiler journal scan, JIT vs NativeAOT (ms)",AOT,"100,000",standard,journal,AOT,100000,,select_all,ms,79.3459,7
+runtime-and-providers.svg,"Broiler journal insert batch, JIT vs NativeAOT (rows/s)",JIT,"1,000",standard,journal,JIT,1000,,insert_100,operations_s,46877.929870616914,7
+runtime-and-providers.svg,"Broiler journal insert batch, JIT vs NativeAOT (rows/s)",JIT,"10,000",standard,journal,JIT,10000,,insert_100,operations_s,37068.614004522366,7
+runtime-and-providers.svg,"Broiler journal insert batch, JIT vs NativeAOT (rows/s)",JIT,"100,000",standard,journal,JIT,100000,,insert_100,operations_s,27452.91824520947,7
+runtime-and-providers.svg,"Broiler journal insert batch, JIT vs NativeAOT (rows/s)",AOT,"1,000",standard,journal,AOT,1000,,insert_100,operations_s,71012.6402499645,7
+runtime-and-providers.svg,"Broiler journal insert batch, JIT vs NativeAOT (rows/s)",AOT,"10,000",standard,journal,AOT,10000,,insert_100,operations_s,59948.444337869434,7
+runtime-and-providers.svg,"Broiler journal insert batch, JIT vs NativeAOT (rows/s)",AOT,"100,000",standard,journal,AOT,100000,,insert_100,operations_s,19021.170562836436,7
+journal-size-ladder.svg,Prepared ID lookup (ms),prepared lookup,100,full,journal,JIT,100,,indexed_id_prepared,ms,0.0038,7
+journal-size-ladder.svg,Prepared ID lookup (ms),prepared lookup,"1,000",full,journal,JIT,1000,,indexed_id_prepared,ms,0.0049,7
+journal-size-ladder.svg,Prepared ID lookup (ms),prepared lookup,"10,000",full,journal,JIT,10000,,indexed_id_prepared,ms,0.005,7
+journal-size-ladder.svg,Prepared ID lookup (ms),prepared lookup,"100,000",full,journal,JIT,100000,,indexed_id_prepared,ms,0.0007,7
+journal-size-ladder.svg,Prepared ID lookup (ms),prepared lookup,"1,000,000",full,journal,JIT,1000000,,indexed_id_prepared,ms,0.0006,7
+journal-size-ladder.svg,Scan plus materialization (ms),full-width scan,100,full,journal,JIT,100,,select_all,ms,0.2711,7
+journal-size-ladder.svg,Scan plus materialization (ms),full-width scan,"1,000",full,journal,JIT,1000,,select_all,ms,1.8667,7
+journal-size-ladder.svg,Scan plus materialization (ms),full-width scan,"10,000",full,journal,JIT,10000,,select_all,ms,20.2666,7
+journal-size-ladder.svg,Scan plus materialization (ms),full-width scan,"100,000",full,journal,JIT,100000,,select_all,ms,58.9019,7
+journal-size-ladder.svg,Scan plus materialization (ms),full-width scan,"1,000,000",full,journal,JIT,1000000,,select_all,ms,612.8353,7
+journal-size-ladder.svg,Scan plus materialization (ms),projected scan,100,full,journal,JIT,100,,projection_scan,ms,0.0875,7
+journal-size-ladder.svg,Scan plus materialization (ms),projected scan,"1,000",full,journal,JIT,1000,,projection_scan,ms,0.6418,7
+journal-size-ladder.svg,Scan plus materialization (ms),projected scan,"10,000",full,journal,JIT,10000,,projection_scan,ms,10.8909,7
+journal-size-ladder.svg,Scan plus materialization (ms),projected scan,"100,000",full,journal,JIT,100000,,projection_scan,ms,35.7912,7
+journal-size-ladder.svg,Scan plus materialization (ms),projected scan,"1,000,000",full,journal,JIT,1000000,,projection_scan,ms,387.9844,7
+journal-size-ladder.svg,Single membership change managed allocation (bytes),insert,100,full,journal,JIT,100,,insert_1,allocated_bytes,14616,7
+journal-size-ladder.svg,Single membership change managed allocation (bytes),insert,"1,000",full,journal,JIT,1000,,insert_1,allocated_bytes,70616,7
+journal-size-ladder.svg,Single membership change managed allocation (bytes),insert,"10,000",full,journal,JIT,10000,,insert_1,allocated_bytes,573576,7
+journal-size-ladder.svg,Single membership change managed allocation (bytes),insert,"100,000",full,journal,JIT,100000,,insert_1,allocated_bytes,6023768,7
+journal-size-ladder.svg,Single membership change managed allocation (bytes),insert,"1,000,000",full,journal,JIT,1000000,,insert_1,allocated_bytes,63817496,7
+journal-size-ladder.svg,Single membership change managed allocation (bytes),delete,100,full,journal,JIT,100,,delete_1,allocated_bytes,11656,7
+journal-size-ladder.svg,Single membership change managed allocation (bytes),delete,"1,000",full,journal,JIT,1000,,delete_1,allocated_bytes,66720,7
+journal-size-ladder.svg,Single membership change managed allocation (bytes),delete,"10,000",full,journal,JIT,10000,,delete_1,allocated_bytes,570784,7
+journal-size-ladder.svg,Single membership change managed allocation (bytes),delete,"100,000",full,journal,JIT,100000,,delete_1,allocated_bytes,6020112,7
+journal-size-ladder.svg,Single membership change managed allocation (bytes),delete,"1,000,000",full,journal,JIT,1000000,,delete_1,allocated_bytes,63814848,7
+journal-size-ladder.svg,Single-row update latency and explicit commit (ms),total,100,full,journal,JIT,100,,update_1,ms,1.063,7
+journal-size-ladder.svg,Single-row update latency and explicit commit (ms),total,"1,000",full,journal,JIT,1000,,update_1,ms,1.0487,7
+journal-size-ladder.svg,Single-row update latency and explicit commit (ms),total,"10,000",full,journal,JIT,10000,,update_1,ms,1.0888,7
+journal-size-ladder.svg,Single-row update latency and explicit commit (ms),total,"100,000",full,journal,JIT,100000,,update_1,ms,1.1211,7
+journal-size-ladder.svg,Single-row update latency and explicit commit (ms),total,"1,000,000",full,journal,JIT,1000000,,update_1,ms,1.0936,7
+journal-size-ladder.svg,Single-row update latency and explicit commit (ms),commit,100,full,journal,JIT,100,,update_1,commit_ms,1.0232,7
+journal-size-ladder.svg,Single-row update latency and explicit commit (ms),commit,"1,000",full,journal,JIT,1000,,update_1,commit_ms,1.0074,7
+journal-size-ladder.svg,Single-row update latency and explicit commit (ms),commit,"10,000",full,journal,JIT,10000,,update_1,commit_ms,1.0365,7
+journal-size-ladder.svg,Single-row update latency and explicit commit (ms),commit,"100,000",full,journal,JIT,100000,,update_1,commit_ms,1.0719,7
+journal-size-ladder.svg,Single-row update latency and explicit commit (ms),commit,"1,000,000",full,journal,JIT,1000000,,update_1,commit_ms,1.0665,7
+checkpoint-and-recovery.svg,Journal suffix before and after checkpoint (bytes),before,"1,000",checkpoint,journal,JIT,1000,small,before,journal_bytes,96372,3
+checkpoint-and-recovery.svg,Journal suffix before and after checkpoint (bytes),before,"10,000",checkpoint,journal,JIT,10000,small,before,journal_bytes,781292,3
+checkpoint-and-recovery.svg,Journal suffix before and after checkpoint (bytes),before,"100,000",checkpoint,journal,JIT,100000,small,before,journal_bytes,7719340,3
+checkpoint-and-recovery.svg,Journal suffix before and after checkpoint (bytes),before,"1,000,000",checkpoint,journal,JIT,1000000,small,before,journal_bytes,77998668,3
+checkpoint-and-recovery.svg,Journal suffix before and after checkpoint (bytes),after,"1,000",checkpoint,journal,JIT,1000,small,after,journal_bytes,0,3
+checkpoint-and-recovery.svg,Journal suffix before and after checkpoint (bytes),after,"10,000",checkpoint,journal,JIT,10000,small,after,journal_bytes,0,3
+checkpoint-and-recovery.svg,Journal suffix before and after checkpoint (bytes),after,"100,000",checkpoint,journal,JIT,100000,small,after,journal_bytes,0,3
+checkpoint-and-recovery.svg,Journal suffix before and after checkpoint (bytes),after,"1,000,000",checkpoint,journal,JIT,1000000,small,after,journal_bytes,0,3
+checkpoint-and-recovery.svg,Checkpoint duration and observed writer wait (ms),duration,"1,000",checkpoint,journal,JIT,1000,small,checkpoint,ms,4.5096,3
+checkpoint-and-recovery.svg,Checkpoint duration and observed writer wait (ms),duration,"10,000",checkpoint,journal,JIT,10000,small,checkpoint,ms,8.2598,3
+checkpoint-and-recovery.svg,Checkpoint duration and observed writer wait (ms),duration,"100,000",checkpoint,journal,JIT,100000,small,checkpoint,ms,41.8677,3
+checkpoint-and-recovery.svg,Checkpoint duration and observed writer wait (ms),duration,"1,000,000",checkpoint,journal,JIT,1000000,small,checkpoint,ms,634.0329,3
+checkpoint-and-recovery.svg,Checkpoint duration and observed writer wait (ms),writer wait,"1,000",checkpoint,journal,JIT,1000,small,checkpoint,writer_wait_ms,4.5029,3
+checkpoint-and-recovery.svg,Checkpoint duration and observed writer wait (ms),writer wait,"10,000",checkpoint,journal,JIT,10000,small,checkpoint,writer_wait_ms,8.2569,3
+checkpoint-and-recovery.svg,Checkpoint duration and observed writer wait (ms),writer wait,"100,000",checkpoint,journal,JIT,100000,small,checkpoint,writer_wait_ms,41.8625,3
+checkpoint-and-recovery.svg,Checkpoint duration and observed writer wait (ms),writer wait,"1,000,000",checkpoint,journal,JIT,1000000,small,checkpoint,writer_wait_ms,634.0287,3
+checkpoint-and-recovery.svg,Reopen and replay on matched fixtures (ms),reopen before,"1,000",checkpoint,journal,JIT,1000,small,before,reopen_ms,3.1655,3
+checkpoint-and-recovery.svg,Reopen and replay on matched fixtures (ms),reopen before,"10,000",checkpoint,journal,JIT,10000,small,before,reopen_ms,9.9042,3
+checkpoint-and-recovery.svg,Reopen and replay on matched fixtures (ms),reopen before,"100,000",checkpoint,journal,JIT,100000,small,before,reopen_ms,35.6008,3
+checkpoint-and-recovery.svg,Reopen and replay on matched fixtures (ms),reopen before,"1,000,000",checkpoint,journal,JIT,1000000,small,before,reopen_ms,363.092,3
+checkpoint-and-recovery.svg,Reopen and replay on matched fixtures (ms),reopen after,"1,000",checkpoint,journal,JIT,1000,small,after,reopen_ms,2.8649,3
+checkpoint-and-recovery.svg,Reopen and replay on matched fixtures (ms),reopen after,"10,000",checkpoint,journal,JIT,10000,small,after,reopen_ms,3.7582,3
+checkpoint-and-recovery.svg,Reopen and replay on matched fixtures (ms),reopen after,"100,000",checkpoint,journal,JIT,100000,small,after,reopen_ms,16.5924,3
+checkpoint-and-recovery.svg,Reopen and replay on matched fixtures (ms),reopen after,"1,000,000",checkpoint,journal,JIT,1000000,small,after,reopen_ms,288.1319,3
+checkpoint-and-recovery.svg,Reopen and replay on matched fixtures (ms),replay before,"1,000",checkpoint,journal,JIT,1000,small,before,replay_ms,2.0969,3
+checkpoint-and-recovery.svg,Reopen and replay on matched fixtures (ms),replay before,"10,000",checkpoint,journal,JIT,10000,small,before,replay_ms,8.5312,3
+checkpoint-and-recovery.svg,Reopen and replay on matched fixtures (ms),replay before,"100,000",checkpoint,journal,JIT,100000,small,before,replay_ms,34.4023,3
+checkpoint-and-recovery.svg,Reopen and replay on matched fixtures (ms),replay before,"1,000,000",checkpoint,journal,JIT,1000000,small,before,replay_ms,362.2388,3
+checkpoint-and-recovery.svg,Reopen and replay on matched fixtures (ms),replay after,"1,000",checkpoint,journal,JIT,1000,small,after,replay_ms,1.93,3
+checkpoint-and-recovery.svg,Reopen and replay on matched fixtures (ms),replay after,"10,000",checkpoint,journal,JIT,10000,small,after,replay_ms,1.9128,3
+checkpoint-and-recovery.svg,Reopen and replay on matched fixtures (ms),replay after,"100,000",checkpoint,journal,JIT,100000,small,after,replay_ms,2.0042,3
+checkpoint-and-recovery.svg,Reopen and replay on matched fixtures (ms),replay after,"1,000,000",checkpoint,journal,JIT,1000000,small,after,replay_ms,0.3163,3
+checkpoint-and-recovery.svg,Reopen after journal child-process termination (ms),reopen,Before append,recovery,journal,JIT,1000,,BeforeAppend,reopen_ms,1.1179,7
+checkpoint-and-recovery.svg,Reopen after journal child-process termination (ms),reopen,Partial payload,recovery,journal,JIT,1000,,PartialPayloadWritten,reopen_ms,1.6422,7
+checkpoint-and-recovery.svg,Reopen after journal child-process termination (ms),reopen,Partial marker,recovery,journal,JIT,1000,,PartialCommitMarkerWritten,reopen_ms,1.6184,7
+checkpoint-and-recovery.svg,Reopen after journal child-process termination (ms),reopen,Before flush,recovery,journal,JIT,1000,,BeforeFlush,reopen_ms,1.5328,7
+checkpoint-and-recovery.svg,Reopen after journal child-process termination (ms),reopen,Before publish,recovery,journal,JIT,1000,,BeforePublish,reopen_ms,0.5729,7
+checkpoint-and-recovery.svg,Reopen after journal child-process termination (ms),reopen,After publish,recovery,journal,JIT,1000,,AfterPublication,reopen_ms,0.5638,7
+checkpoint-and-recovery.svg,Reopen after journal child-process termination (ms),repeat,Before append,recovery,journal,JIT,1000,,BeforeAppend,repeat_ms,0.6831,7
+checkpoint-and-recovery.svg,Reopen after journal child-process termination (ms),repeat,Partial payload,recovery,journal,JIT,1000,,PartialPayloadWritten,repeat_ms,4.8947,7
+checkpoint-and-recovery.svg,Reopen after journal child-process termination (ms),repeat,Partial marker,recovery,journal,JIT,1000,,PartialCommitMarkerWritten,repeat_ms,5.3882,7
+checkpoint-and-recovery.svg,Reopen after journal child-process termination (ms),repeat,Before flush,recovery,journal,JIT,1000,,BeforeFlush,repeat_ms,0.5698,7
+checkpoint-and-recovery.svg,Reopen after journal child-process termination (ms),repeat,Before publish,recovery,journal,JIT,1000,,BeforePublish,repeat_ms,0.6094,7
+checkpoint-and-recovery.svg,Reopen after journal child-process termination (ms),repeat,After publish,recovery,journal,JIT,1000,,AfterPublication,repeat_ms,0.5529,7
+checkpoint-and-recovery.svg,Reopen after journal child-process termination (ms),replay,Before append,recovery,journal,JIT,1000,,BeforeAppend,replay_ms,0.7201,7
+checkpoint-and-recovery.svg,Reopen after journal child-process termination (ms),replay,Partial payload,recovery,journal,JIT,1000,,PartialPayloadWritten,replay_ms,1.2758,7
+checkpoint-and-recovery.svg,Reopen after journal child-process termination (ms),replay,Partial marker,recovery,journal,JIT,1000,,PartialCommitMarkerWritten,replay_ms,1.3013,7
+checkpoint-and-recovery.svg,Reopen after journal child-process termination (ms),replay,Before flush,recovery,journal,JIT,1000,,BeforeFlush,replay_ms,1.2041,7
+checkpoint-and-recovery.svg,Reopen after journal child-process termination (ms),replay,Before publish,recovery,journal,JIT,1000,,BeforePublish,replay_ms,0.2334,7
+checkpoint-and-recovery.svg,Reopen after journal child-process termination (ms),replay,After publish,recovery,journal,JIT,1000,,AfterPublication,replay_ms,0.2089,7

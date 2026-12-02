@@ -1,0 +1,6 @@
+  Discovering: Broiler.Mail.Tests
+  Discovered:  Broiler.Mail.Tests
+  Starting:    Broiler.Mail.Tests
+  Finished:    Broiler.Mail.Tests (ID = '1c39c05e224993ce5592328515e19e0422e699b837348d64b20118565a63d09b')
+=== TEST EXECUTION SUMMARY ===
+   Broiler.Mail.Tests  Total: 13, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 1,388s

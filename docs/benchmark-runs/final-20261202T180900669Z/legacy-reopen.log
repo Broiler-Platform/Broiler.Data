@@ -1,0 +1,6 @@
+Reopen Breakdown (median of 7 runs):
+  1. FileKeyValueStore(open+load+SHA256): 0,845 ms | 207.4 KB
+  2. TableDatabase(load schema+keys):     0,060 ms | 129.7 KB
+  3. IndexManager(rebuild 2 indexes):     0,010 ms | 3.3 KB
+  4. Single SELECT query:                 1,246 ms | 197.0 KB
+  5. Close & delete .lock:                0,018 ms
