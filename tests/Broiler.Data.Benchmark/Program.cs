@@ -33,6 +33,42 @@ public static class Program
 
     public static int Main(string[] args)
     {
+        if (args is ["--optimization", string optimizationWork, string optimizationOutput])
+        {
+            return OptimizationProbe.Run(optimizationWork, optimizationOutput);
+        }
+
+        if (args is ["--payload", ..])
+        {
+            return PayloadBenchmark.Run(args[1..]);
+        }
+
+        if (args is ["--checkpoint-matrix", string checkpointWork, string checkpointOutput, string rows, string shape])
+        {
+            return CheckpointProbe.Run(checkpointWork, checkpointOutput,
+                int.Parse(rows, System.Globalization.CultureInfo.InvariantCulture), shape);
+        }
+
+        if (args is ["--recovery-matrix", string child, string report, string directory])
+        {
+            return RecoveryMatrix.Run(child, report, directory);
+        }
+
+        if (args is ["--benchmark-startup", string engine, string startupPath])
+        {
+            return MatrixFixture.Startup(engine, startupPath);
+        }
+
+        if (args is ["--matrix", ..])
+        {
+            return BenchmarkMatrix.Run(args[1..]);
+        }
+
+        if (args is ["--journal-c1", string format, string records])
+        {
+            return JournalBenchmark.Run(format, int.Parse(records, CultureInfo.InvariantCulture));
+        }
+
         int iterations = MeasuredIterations;
         string mode = "both";
         for (int i = 0; i < args.Length; i++)

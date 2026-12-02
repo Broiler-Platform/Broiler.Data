@@ -1,8 +1,8 @@
 # Broiler.Data
 
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://github.com/Broiler-Platform/Broiler.Data/blob/main/LICENSE)
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-purple.svg)](https://dotnet.microsoft.com/)
-[![Status: Preview](https://img.shields.io/badge/Status-Preview_(Unreviewed)-orange.svg)](docs/MVP-4.md)
+[![Status: Preview](https://img.shields.io/badge/Status-Preview_(Unreviewed)-orange.svg)](https://github.com/Broiler-Platform/Broiler.Data/blob/main/docs/MVP-4.md)
 
 **Broiler.Data** is a minimal, modular, fully managed database engine foundation, developed as part of the [Broiler](https://github.com/Broiler-Platform) ecosystem.
 
@@ -32,10 +32,10 @@ Complexity emerges through **composition**, never unnecessary abstraction.
 | `src/Broiler.Data.Memory` | Thread-safe, fully managed in-memory key-value store (`MemoryKeyValueStore`) | `Broiler.Data.Core` |
 | `src/Broiler.Data.File` | Fully managed, persistent, file-backed key-value store (`FileKeyValueStore`) | `Broiler.Data.Core` |
 | `src/Broiler.Data.Tables` | Structured table layer with typed schemas, validation, and records | `Broiler.Data.Core` |
-| `src/Broiler.Data.Indexes` | Single-column secondary indexes with duplicate value, range, and null support | `Broiler.Data.Tables` |
-| `src/Broiler.Data.Query` | Strongly typed query engine with predicates, sorting, projection, and index acceleration | `Broiler.Data.Indexes` |
-| `src/Broiler.Data.Sql` | Minimal SQL parser and execution engine with DDL, DML, DQL, and transactions | `Broiler.Data.Query` |
-| `src/Broiler.Data.AdoNet` | Minimal ADO.NET (System.Data.Common) provider with connections, commands, readers, parameters, and transactions | `Broiler.Data.Sql` |
+| `src/Broiler.Data.Indexes` | Single-column secondary indexes with duplicate value, range, and null support | Core, Tables |
+| `src/Broiler.Data.Query` | Strongly typed query engine with predicates, sorting, projection, and index acceleration | Tables, Indexes |
+| `src/Broiler.Data.Sql` | Minimal SQL parser and execution engine with DDL, DML, DQL, and transactions | Core, Tables, Indexes, Query |
+| `src/Broiler.Data.AdoNet` | Minimal ADO.NET (System.Data.Common) provider with connections, commands, readers, parameters, and transactions | Core, Memory, File, Tables, Indexes, Query, Sql |
 | `tests/Broiler.Data.Tests` | Comprehensive unit test suite covering storage engines, persistence, tables, queries, indexes, transactions, SQL, and ADO.NET | xUnit (`xunit.v3`) |
 | `tests/Broiler.Data.IntegrationTests` | End-to-end integration tests and failure resilience verification | xUnit (`xunit.v3`) |
 | `tests/Broiler.Data.Benchmark` | Reproducible benchmark comparing Broiler.Data vs SQLite baseline | `Microsoft.Data.Sqlite` |
@@ -43,6 +43,12 @@ Complexity emerges through **composition**, never unnecessary abstraction.
 ---
 
 ## Quick Start Examples
+
+The packages target .NET 10. For the ADO.NET provider and its dependencies:
+
+~~~sh
+dotnet add package Broiler.Data.AdoNet --prerelease
+~~~
 
 ### Standard ADO.NET Provider (`Broiler.Data.AdoNet`)
 
@@ -206,17 +212,20 @@ Console.WriteLine(Encoding.UTF8.GetString(retrieved));
 
 ## Documentation
 
-- [ARCHITECTURE.md](ARCHITECTURE.md) - Architectural design, storage engines, memory ownership, thread-safety, tradeoffs, and non-goals.
-- [DESIGN_PRINCIPLES.md](DESIGN_PRINCIPLES.md) - Deep-dive into Broiler's architectural tenets.
-- [ROADMAP.md](ROADMAP.md) - Future milestones (ADO.NET, SQL).
-- [docs/MVP-0.md](docs/MVP-0.md) - MVP-0 specification (In-Memory Engine).
-- [docs/MVP-1.md](docs/MVP-1.md) - MVP-1 specification (File Storage Engine).
-- [docs/MVP-2.md](docs/MVP-2.md) - MVP-2 specification (Tables & Typed Records).
-- [docs/MVP-3.md](docs/MVP-3.md) - MVP-3 specification (Minimal Query Engine).
-- [docs/MVP-4.md](docs/MVP-4.md) - MVP-4 specification (Secondary Indexes, Maintenance, Preview Status).
-- [docs/MVP-5.md](docs/MVP-5.md) - MVP-5 specification (Minimal Transactions, Crash Recovery, Preview Status).
-- [docs/MVP-6.md](docs/MVP-6.md) - MVP-6 specification (Minimal SQL Parser & Execution, Preview Status).
-- [docs/FUTURE_CONSIDERATIONS.md](docs/FUTURE_CONSIDERATIONS.md) - Extension strategies, persistence architectures, and zero-copy options.
+- [Journal checkpoint and maintenance](docs/CHECKPOINT_MAINTENANCE.md) explains the explicit PREVIEW API, limits, and scheduling.
+- [Phase C2 report](docs/C2_COMPLETION_REPORT.md) records format compatibility, recovery evidence, and measured checkpoint costs.
+
+- [ARCHITECTURE.md](https://github.com/Broiler-Platform/Broiler.Data/blob/main/ARCHITECTURE.md) - Architectural design, storage engines, memory ownership, thread-safety, tradeoffs, and non-goals.
+- [DESIGN_PRINCIPLES.md](https://github.com/Broiler-Platform/Broiler.Data/blob/main/DESIGN_PRINCIPLES.md) - Deep-dive into Broiler's architectural tenets.
+- [ROADMAP.md](https://github.com/Broiler-Platform/Broiler.Data/blob/main/ROADMAP.md) - Future milestones (ADO.NET, SQL).
+- [docs/MVP-0.md](https://github.com/Broiler-Platform/Broiler.Data/blob/main/docs/MVP-0.md) - MVP-0 specification (In-Memory Engine).
+- [docs/MVP-1.md](https://github.com/Broiler-Platform/Broiler.Data/blob/main/docs/MVP-1.md) - MVP-1 specification (File Storage Engine).
+- [docs/MVP-2.md](https://github.com/Broiler-Platform/Broiler.Data/blob/main/docs/MVP-2.md) - MVP-2 specification (Tables & Typed Records).
+- [docs/MVP-3.md](https://github.com/Broiler-Platform/Broiler.Data/blob/main/docs/MVP-3.md) - MVP-3 specification (Minimal Query Engine).
+- [docs/MVP-4.md](https://github.com/Broiler-Platform/Broiler.Data/blob/main/docs/MVP-4.md) - MVP-4 specification (Secondary Indexes, Maintenance, Preview Status).
+- [docs/MVP-5.md](https://github.com/Broiler-Platform/Broiler.Data/blob/main/docs/MVP-5.md) - MVP-5 specification (Minimal Transactions, Crash Recovery, Preview Status).
+- [docs/MVP-6.md](https://github.com/Broiler-Platform/Broiler.Data/blob/main/docs/MVP-6.md) - MVP-6 specification (Minimal SQL Parser & Execution, Preview Status).
+- [docs/FUTURE_CONSIDERATIONS.md](https://github.com/Broiler-Platform/Broiler.Data/blob/main/docs/FUTURE_CONSIDERATIONS.md) - Extension strategies, persistence architectures, and zero-copy options.
 
 ---
 
@@ -232,8 +241,10 @@ dotnet build Broiler.Data.slnx
 dotnet test Broiler.Data.slnx
 ```
 
+For performance validation, see the [benchmark commands and methodology](docs/BENCHMARK_METHODOLOGY.md) and [measured results](docs/BENCHMARK_RESULTS.md).
+
 ---
 
 ## License
 
-Licensed under the [Apache License, Version 2.0](LICENSE).
+Licensed under the [Apache License, Version 2.0](https://github.com/Broiler-Platform/Broiler.Data/blob/main/LICENSE).

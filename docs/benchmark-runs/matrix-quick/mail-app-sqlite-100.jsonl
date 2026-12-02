@@ -1,0 +1,10 @@
+{"Backend":"sqlite","Rows":100,"Trial":-1,"Operation":"initialize","Status":"passed","Milliseconds":189.8267,"ManagedBytes":149904,"PeakWorkingSet":31977472,"Error":null}
+{"Backend":"sqlite","Rows":100,"Trial":-1,"Operation":"import","Status":"passed","Milliseconds":204.9766,"ManagedBytes":504744,"PeakWorkingSet":39239680,"Error":null}
+{"Backend":"sqlite","Rows":100,"Trial":-1,"Operation":"inbox_page","Status":"passed","Milliseconds":6.142,"ManagedBytes":18040,"PeakWorkingSet":39444480,"Error":null}
+{"Backend":"sqlite","Rows":100,"Trial":-1,"Operation":"switch_folder","Status":"passed","Milliseconds":1.3496,"ManagedBytes":16168,"PeakWorkingSet":39481344,"Error":null}
+{"Backend":"sqlite","Rows":100,"Trial":-1,"Operation":"save_body","Status":"passed","Milliseconds":22.4975,"ManagedBytes":87568,"PeakWorkingSet":40280064,"Error":null}
+{"Backend":"sqlite","Rows":100,"Trial":-1,"Operation":"retrieve_body","Status":"passed","Milliseconds":12.5972,"ManagedBytes":26984,"PeakWorkingSet":40706048,"Error":null}
+{"Backend":"sqlite","Rows":100,"Trial":-1,"Operation":"mark_read","Status":"passed","Milliseconds":50.4647,"ManagedBytes":109656,"PeakWorkingSet":42594304,"Error":null}
+{"Backend":"sqlite","Rows":100,"Trial":-1,"Operation":"delete","Status":"passed","Milliseconds":17.789,"ManagedBytes":67856,"PeakWorkingSet":42729472,"Error":null}
+{"Backend":"sqlite","Rows":100,"Trial":-1,"Operation":"sync_25","Status":"passed","Milliseconds":8.9025,"ManagedBytes":110680,"PeakWorkingSet":42905600,"Error":null}
+{"Backend":"sqlite","Rows":100,"Trial":-1,"Operation":"reopen_page","Status":"failed","Milliseconds":null,"ManagedBytes":null,"PeakWorkingSet":null,"Error":"Unable to cast object of type \u0027Broiler.Mail.Infrastructure.Persistence.SqliteMailCache\u0027 to type \u0027System.IDisposable\u0027."}

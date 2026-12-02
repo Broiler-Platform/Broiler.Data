@@ -247,13 +247,23 @@ public sealed class Query
         IReadOnlyCollection<long>? candidateIds = null;
         bool exactIndexMatch = false;
 
-        if (indexManager != null && Predicate != null)
+        var transactionTable = table as TransactionalTable;
+        if (indexManager != null && Predicate != null &&
+            (selectiveTable?.IsTransactionalView != true || transactionTable != null))
         {
-            IReadOnlyList<ISecondaryIndex> tableIndexes = indexManager.GetIndexesForTable(table.Name);
+            IReadOnlyList<ISecondaryIndex> tableIndexes = transactionTable == null
+                ? indexManager.GetIndexesForTable(table.Name)
+                : indexManager.GetIndexesForTable(transactionTable.CommittedTable);
             if (tableIndexes.Count > 0 &&
-                TrySelectIndexPlan(Predicate, tableIndexes, out ISecondaryIndex? selectedIndex, out candidateIds, out exactIndexMatch))
+                TrySelectIndexPlan(Predicate, tableIndexes, out ISecondaryIndex? selectedIndex, out candidateIds,
+                    out exactIndexMatch, transactionTable != null))
             {
                 usedIndexName = selectedIndex.Name;
+                if (transactionTable != null)
+                {
+                    // Staged values can enter or leave the committed predicate's candidate set.
+                    candidateIds = transactionTable.MergeIndexCandidates(candidateIds);
+                }
             }
         }
 
@@ -338,19 +348,25 @@ public sealed class Query
             }
             else
             {
+                // Filter staged rows before detaching the values that the query result will expose.
+                Func<Record, bool>? transactionFilter = transactionTable != null && Predicate != null && candidateIds.Count > 0
+                    ? record => Predicate.Evaluate(record, table.Schema)
+                    : null;
                 foreach (long id in candidateIds)
                 {
                     Record? record;
-                    bool found = columnMask != null
-                        ? selectiveTable!.TryGetColumns(id, columnMask, out record)
-                        : table.TryGet(id, out record);
+                    bool found = transactionTable != null
+                        ? transactionTable.TryGetMatchingColumns(id, columnMask, transactionFilter, out record)
+                        : columnMask != null
+                            ? selectiveTable!.TryGetColumns(id, columnMask, out record)
+                            : table.TryGet(id, out record);
 
                     if (!found || record == null)
                     {
                         continue;
                     }
 
-                    if (!canSkipPredicate && Predicate != null && !Predicate.Evaluate(record, table.Schema))
+                    if (transactionTable == null && !canSkipPredicate && Predicate != null && !Predicate.Evaluate(record, table.Schema))
                     {
                         continue;
                     }
@@ -537,8 +553,24 @@ public sealed class Query
         IReadOnlyList<ISecondaryIndex> indexes,
         [NotNullWhen(true)] out ISecondaryIndex? selectedIndex,
         [NotNullWhen(true)] out IReadOnlyCollection<long>? candidateIds,
-        out bool exactMatch)
+        out bool exactMatch,
+        bool preferNarrowEquality = false)
     {
+        if (preferNarrowEquality && predicate is AndPredicate)
+        {
+            int bestCount = int.MaxValue;
+            SecondaryIndex? bestIndex = null;
+            object? bestValue = null;
+            FindNarrowEquality(predicate, indexes, ref bestCount, ref bestIndex, ref bestValue);
+            if (bestIndex != null)
+            {
+                selectedIndex = bestIndex;
+                candidateIds = bestIndex.FindEqual(bestValue);
+                exactMatch = false;
+                return true;
+            }
+        }
+
         // Pass 1: Try to find an equality predicate on an indexed column
         if (TryFindIndex(predicate, indexes, equalityOnly: true, out selectedIndex, out candidateIds, out exactMatch))
         {
@@ -562,6 +594,28 @@ public sealed class Query
         candidateIds = null;
         exactMatch = false;
         return false;
+    }
+
+    private static void FindNarrowEquality(FilterPredicate predicate, IReadOnlyList<ISecondaryIndex> indexes,
+        ref int bestCount, ref SecondaryIndex? bestIndex, ref object? bestValue)
+    {
+        if (bestCount == 0) return;
+        if (predicate is AndPredicate and)
+        {
+            FindNarrowEquality(and.Left, indexes, ref bestCount, ref bestIndex, ref bestValue);
+            FindNarrowEquality(and.Right, indexes, ref bestCount, ref bestIndex, ref bestValue);
+        }
+        else if (predicate is ComparisonPredicate { Operator: ComparisonOperator.Equal } comparison &&
+            FindValidIndex(indexes, comparison.ColumnName) is SecondaryIndex index)
+        {
+            int count = index.CountEqual(comparison.Value);
+            if (bestIndex == null || count < bestCount)
+            {
+                bestCount = count;
+                bestIndex = index;
+                bestValue = comparison.Value;
+            }
+        }
     }
 
     private static bool TryFindCombinedRangeIndex(

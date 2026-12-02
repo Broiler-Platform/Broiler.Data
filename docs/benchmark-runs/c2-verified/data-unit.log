@@ -1,0 +1,6 @@
+  Discovering: Broiler.Data.Tests
+  Discovered:  Broiler.Data.Tests
+  Starting:    Broiler.Data.Tests
+  Finished:    Broiler.Data.Tests (ID = '7de7c1f82fa5238136fe1f7da3c3f371effcf57500b78db9a06c3cf1479cc3ec')
+=== TEST EXECUTION SUMMARY ===
+   Broiler.Data.Tests  Total: 238, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 10,167s

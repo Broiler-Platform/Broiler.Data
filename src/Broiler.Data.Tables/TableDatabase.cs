@@ -25,7 +25,7 @@ public sealed class TableDatabase : IDisposable
         {
             lock (_syncLock)
             {
-                return _activeTransaction != null && _activeTransaction.IsActive;
+                return _activeTransaction != null;
             }
         }
     }
@@ -53,10 +53,7 @@ public sealed class TableDatabase : IDisposable
                 if (_store.TryGet(schemaKey, out byte[]? schemaBytes))
                 {
                     var (schema, nextRecordId, recordIds) = TableMetadataSerializer.DeserializeSchema(tableName, schemaBytes);
-                    var table = new Table(_store, schema, nextRecordId, recordIds)
-                    {
-                        IsTransactionActive = () => IsTransactionActive
-                    };
+                    var table = new Table(this, _store, schema, nextRecordId, recordIds);
                     _tables[tableName] = table;
                 }
             }
@@ -74,31 +71,42 @@ public sealed class TableDatabase : IDisposable
         lock (_syncLock)
         {
             ThrowIfDisposed();
-            if (_activeTransaction != null && _activeTransaction.IsActive)
+            if (_activeTransaction != null)
             {
                 throw new InvalidOperationException("A transaction is already active. Only a single writer transaction is permitted.");
             }
 
-            IStoreTransaction storeTx;
-            if (_store is ITransactionalStore txStore)
-            {
-                storeTx = txStore.BeginTransaction();
-            }
-            else
-            {
-                storeTx = new StagedStoreTransaction(
-                    _store,
-                    onCommit: (puts, deletes) =>
-                    {
-                        foreach (var (k, v) in puts) _store.Put(k, v);
-                        foreach (string k in deletes) _store.Delete(k);
-                    },
-                    onRollback: () => { });
-            }
-
+            IStoreTransaction storeTx = BeginStoreTransaction(_store);
             var tx = new TableTransaction(this, storeTx);
             _activeTransaction = tx;
             return tx;
+        }
+    }
+
+    internal static IStoreTransaction BeginStoreTransaction(IKeyValueStore store)
+    {
+        return store is ITransactionalStore transactional
+            ? transactional.BeginTransaction()
+            : new StagedStoreTransaction(
+                store,
+                onCommit: (puts, deletes) =>
+                {
+                    foreach (var (key, value) in puts) store.Put(key, value);
+                    foreach (string key in deletes) store.Delete(key);
+                },
+                onRollback: () => { });
+    }
+
+    internal ITableTransaction BeginTableMutation(Table table)
+    {
+        lock (_syncLock)
+        {
+            ThrowIfDisposed();
+            if (!_tables.TryGetValue(table.Name, out Table? current) || !ReferenceEquals(current, table))
+            {
+                throw new InvalidOperationException("The table is no longer part of this database.");
+            }
+            return BeginTransaction();
         }
     }
 
@@ -138,14 +146,13 @@ public sealed class TableDatabase : IDisposable
                 throw new InvalidOperationException($"Table '{schema.TableName}' already exists.");
             }
 
-            var table = new Table(_store, schema, nextRecordId: 1L, recordIds: [])
-            {
-                IsTransactionActive = () => IsTransactionActive
-            };
-            table.SaveMetadata();
-
-            _tables[schema.TableName] = table;
-            SaveCatalog();
+            var table = new Table(this, _store, schema, nextRecordId: 1L, recordIds: []);
+            using IStoreTransaction transaction = BeginStoreTransaction(_store);
+            table.StageCreation(transaction);
+            transaction.Put(CatalogKey, TableMetadataSerializer.SerializeCatalog(_tables.Keys.Append(schema.TableName)));
+            _tables.EnsureCapacity(_tables.Count + 1);
+            transaction.Commit();
+            _tables.Add(schema.TableName, table);
 
             return table;
         }
@@ -251,16 +258,18 @@ public sealed class TableDatabase : IDisposable
                 throw new InvalidOperationException("Cannot perform schema modifications while a database transaction is active.");
             }
 
-            if (!_tables.Remove(tableName, out Table? table))
+            if (!_tables.TryGetValue(tableName, out Table? table))
             {
                 return false;
             }
 
-            // 1. Update catalog first so table is no longer discovered
-            SaveCatalog();
-
-            // 2. Delete all records and schema metadata
-            table.DeleteAllRecordsAndMetadata();
+            using IStoreTransaction transaction = BeginStoreTransaction(_store);
+            transaction.Put(CatalogKey, TableMetadataSerializer.SerializeCatalog(
+                _tables.Keys.Where(name => !StringComparer.OrdinalIgnoreCase.Equals(name, tableName))));
+            table.StageDeletion(transaction);
+            transaction.Commit();
+            _tables.Remove(tableName);
+            table.ClearRecords();
 
             return true;
         }
@@ -297,15 +306,10 @@ public sealed class TableDatabase : IDisposable
         return tables;
     }
 
-    private void SaveCatalog()
-    {
-        byte[] catalogBytes = TableMetadataSerializer.SerializeCatalog(_tables.Keys);
-        _store.Put(CatalogKey, catalogBytes);
-    }
-
     /// <inheritdoc />
     public void Dispose()
     {
+        TableTransaction? transaction;
         lock (_syncLock)
         {
             if (_disposed)
@@ -314,14 +318,24 @@ public sealed class TableDatabase : IDisposable
             }
 
             _disposed = true;
-            if (_activeTransaction != null && _activeTransaction.IsActive)
-            {
-                _activeTransaction.Rollback();
-            }
+            transaction = _activeTransaction;
             _activeTransaction = null;
             _tables.Clear();
         }
+        transaction?.Rollback();
     }
 
-    private void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(_disposed, this);
+    internal void ThrowIfStoreUnavailable()
+    {
+        if (_store is IStoreAvailability availability)
+        {
+            availability.ThrowIfUnavailable();
+        }
+    }
+
+    private void ThrowIfDisposed()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        ThrowIfStoreUnavailable();
+    }
 }

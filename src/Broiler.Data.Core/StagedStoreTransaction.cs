@@ -44,12 +44,16 @@ public sealed class StagedStoreTransaction(
         ArgumentNullException.ThrowIfNull(key);
         ArgumentNullException.ThrowIfNull(value);
 
-        byte[] copy = value.Length == 0 ? [] : (byte[])value.Clone();
+        PutOwned(key, value.Length == 0 ? [] : (byte[])value.Clone());
+    }
 
+    // The caller transfers a freshly allocated buffer and must never mutate it after this call.
+    internal void PutOwned(string key, byte[] value)
+    {
         lock (_syncLock)
         {
             ThrowIfNotActive();
-            _stagedPuts[key] = copy;
+            _stagedPuts[key] = value;
             _stagedDeletes.Remove(key);
         }
     }

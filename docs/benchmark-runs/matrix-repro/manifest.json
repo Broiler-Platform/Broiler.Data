@@ -1,0 +1,575 @@
+{
+  "profile": "QUICK",
+  "limits": {
+    "seconds": 360,
+    "mib": 1536
+  },
+  "environment": {
+    "cpu": "AMD Ryzen 7 5800X 8-Core Processor",
+    "ram_bytes": 34276364288,
+    "os": "Windows-10-10.0.26200-SP0",
+    "logical_processors": 16,
+    "filesystem_root": "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7a51b02a-c469-46aa-979c-8cf9b0d8232d}\\Temp",
+    "free_storage_bytes": 50434019328,
+    "dotnet_sdk": "10.0.404"
+  },
+  "runs": {
+    "JIT-journal": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--matrix",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\matrix-repro\\JIT-journal.jsonl",
+        "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7a51b02a-c469-46aa-979c-8cf9b0d8232d}\\Temp\\broiler-matrix-ntwqo9cd",
+        "QUICK",
+        "journal"
+      ],
+      "status": "passed"
+    },
+    "JIT-sqlite-delete": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--matrix",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\matrix-repro\\JIT-sqlite-delete.jsonl",
+        "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{7a51b02a-c469-46aa-979c-8cf9b0d8232d}\\Temp\\broiler-matrix-__v9tig2",
+        "QUICK",
+        "sqlite-delete"
+      ],
+      "status": "passed"
+    },
+    "AOT": {
+      "status": "not executed: no executable supplied"
+    }
+  },
+  "regression_advisories": [
+    {
+      "case": [
+        "QUICK",
+        "journal",
+        "JIT",
+        100,
+        "limit_offset"
+      ],
+      "baseline_ms": 0.1123,
+      "current_ms": 0.1581,
+      "change": 0.4078361531611754
+    },
+    {
+      "case": [
+        "QUICK",
+        "journal",
+        "JIT",
+        100,
+        "empty_transaction"
+      ],
+      "baseline_ms": 0.0053,
+      "current_ms": 0.0067,
+      "change": 0.26415094339622636
+    },
+    {
+      "case": [
+        "QUICK",
+        "journal",
+        "JIT",
+        100,
+        "mixed_read_write"
+      ],
+      "baseline_ms": 0.6497,
+      "current_ms": 2.2512,
+      "change": 2.4649838386947818
+    },
+    {
+      "case": [
+        "QUICK",
+        "journal",
+        "JIT",
+        100,
+        "reopen"
+      ],
+      "baseline_ms": 2.5062,
+      "current_ms": 4.8709,
+      "change": 0.9435400207485434
+    },
+    {
+      "case": [
+        "QUICK",
+        "journal",
+        "JIT",
+        1000,
+        "projection_scan"
+      ],
+      "baseline_ms": 0.7339,
+      "current_ms": 0.96,
+      "change": 0.3080801199073442
+    },
+    {
+      "case": [
+        "QUICK",
+        "journal",
+        "JIT",
+        1000,
+        "sort_limit"
+      ],
+      "baseline_ms": 0.8425,
+      "current_ms": 1.0181,
+      "change": 0.20842729970326412
+    },
+    {
+      "case": [
+        "QUICK",
+        "journal",
+        "JIT",
+        1000,
+        "update_1"
+      ],
+      "baseline_ms": 1.8689,
+      "current_ms": 3.44,
+      "change": 0.840654930707903
+    },
+    {
+      "case": [
+        "QUICK",
+        "journal",
+        "JIT",
+        1000,
+        "empty_transaction"
+      ],
+      "baseline_ms": 0.0055,
+      "current_ms": 0.0074,
+      "change": 0.3454545454545457
+    },
+    {
+      "case": [
+        "QUICK",
+        "journal",
+        "JIT",
+        1000,
+        "reopen"
+      ],
+      "baseline_ms": 3.338,
+      "current_ms": 5.3732,
+      "change": 0.6097064110245656
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        100,
+        "indexed_id_prepared"
+      ],
+      "baseline_ms": 0.0602,
+      "current_ms": 0.253,
+      "change": 3.20265780730897
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        100,
+        "indexed_id_new_command"
+      ],
+      "baseline_ms": 0.0767,
+      "current_ms": 0.2572,
+      "change": 2.3533246414602345
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        100,
+        "random_key"
+      ],
+      "baseline_ms": 0.0596,
+      "current_ms": 0.3375,
+      "change": 4.6627516778523495
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        100,
+        "secondary_equality"
+      ],
+      "baseline_ms": 0.0564,
+      "current_ms": 0.2228,
+      "change": 2.9503546099290783
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        100,
+        "secondary_range"
+      ],
+      "baseline_ms": 0.056,
+      "current_ms": 0.2159,
+      "change": 2.855357142857143
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        100,
+        "combined_range"
+      ],
+      "baseline_ms": 0.0587,
+      "current_ms": 0.2138,
+      "change": 2.642248722316865
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        100,
+        "multi_filter"
+      ],
+      "baseline_ms": 0.0588,
+      "current_ms": 0.2081,
+      "change": 2.539115646258504
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        100,
+        "projection_scan"
+      ],
+      "baseline_ms": 0.1554,
+      "current_ms": 0.3041,
+      "change": 0.9568854568854566
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        100,
+        "select_all"
+      ],
+      "baseline_ms": 0.3437,
+      "current_ms": 0.6299,
+      "change": 0.8327029386092524
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        100,
+        "sort_date"
+      ],
+      "baseline_ms": 0.122,
+      "current_ms": 0.3054,
+      "change": 1.5032786885245901
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        100,
+        "sort_limit"
+      ],
+      "baseline_ms": 0.1044,
+      "current_ms": 0.2689,
+      "change": 1.5756704980842908
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        100,
+        "limit_offset"
+      ],
+      "baseline_ms": 0.0977,
+      "current_ms": 0.2693,
+      "change": 1.7563971340839304
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        100,
+        "count_native"
+      ],
+      "baseline_ms": 0.0498,
+      "current_ms": 0.2159,
+      "change": 3.335341365461848
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        100,
+        "count_filtered_native"
+      ],
+      "baseline_ms": 0.054,
+      "current_ms": 0.2089,
+      "change": 2.8685185185185187
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        100,
+        "delete_1"
+      ],
+      "baseline_ms": 6.8375,
+      "current_ms": 8.2343,
+      "change": 0.20428519195612416
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        100,
+        "delete_10"
+      ],
+      "baseline_ms": 6.9888,
+      "current_ms": 8.4623,
+      "change": 0.21083733974358987
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        100,
+        "empty_transaction"
+      ],
+      "baseline_ms": 0.0832,
+      "current_ms": 0.2522,
+      "change": 2.03125
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        100,
+        "rollback"
+      ],
+      "baseline_ms": 0.7145,
+      "current_ms": 1.2711,
+      "change": 0.7790062981105665
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        100,
+        "reopen"
+      ],
+      "baseline_ms": 0.4838,
+      "current_ms": 0.7444,
+      "change": 0.538652335675899
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        1000,
+        "indexed_id_prepared"
+      ],
+      "baseline_ms": 0.0576,
+      "current_ms": 0.2,
+      "change": 2.4722222222222223
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        1000,
+        "indexed_id_new_command"
+      ],
+      "baseline_ms": 0.0775,
+      "current_ms": 0.2259,
+      "change": 1.914838709677419
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        1000,
+        "random_key"
+      ],
+      "baseline_ms": 0.0569,
+      "current_ms": 0.1981,
+      "change": 2.4815465729349735
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        1000,
+        "secondary_equality"
+      ],
+      "baseline_ms": 0.0693,
+      "current_ms": 0.2181,
+      "change": 2.147186147186147
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        1000,
+        "secondary_range"
+      ],
+      "baseline_ms": 0.0922,
+      "current_ms": 0.2201,
+      "change": 1.3872017353579174
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        1000,
+        "combined_range"
+      ],
+      "baseline_ms": 0.0839,
+      "current_ms": 0.2279,
+      "change": 1.7163289630512515
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        1000,
+        "multi_filter"
+      ],
+      "baseline_ms": 0.0983,
+      "current_ms": 0.2025,
+      "change": 1.0600203458799595
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        1000,
+        "sort_limit"
+      ],
+      "baseline_ms": 0.2555,
+      "current_ms": 0.4269,
+      "change": 0.6708414872798434
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        1000,
+        "limit_offset"
+      ],
+      "baseline_ms": 0.3072,
+      "current_ms": 0.4286,
+      "change": 0.39518229166666674
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        1000,
+        "count_native"
+      ],
+      "baseline_ms": 0.0478,
+      "current_ms": 0.1986,
+      "change": 3.1548117154811717
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        1000,
+        "count_filtered_native"
+      ],
+      "baseline_ms": 0.0501,
+      "current_ms": 0.1985,
+      "change": 2.9620758483033933
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        1000,
+        "update_1"
+      ],
+      "baseline_ms": 5.4009,
+      "current_ms": 7.4374,
+      "change": 0.37706678516543546
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        1000,
+        "update_10"
+      ],
+      "baseline_ms": 6.5573,
+      "current_ms": 8.335,
+      "change": 0.2711024354536167
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        1000,
+        "empty_transaction"
+      ],
+      "baseline_ms": 0.0672,
+      "current_ms": 0.2244,
+      "change": 2.3392857142857144
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        1000,
+        "rollback"
+      ],
+      "baseline_ms": 0.7105,
+      "current_ms": 1.3772,
+      "change": 0.93835327234342
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        1000,
+        "reopen"
+      ],
+      "baseline_ms": 0.4267,
+      "current_ms": 0.7931,
+      "change": 0.8586829153972346
+    }
+  ]
+}

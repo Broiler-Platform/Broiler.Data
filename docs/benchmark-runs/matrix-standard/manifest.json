@@ -1,0 +1,107 @@
+{
+  "profile": "STANDARD",
+  "limits": {
+    "seconds": 360,
+    "mib": 1536
+  },
+  "environment": {
+    "cpu": "AMD Ryzen 7 5800X 8-Core Processor",
+    "ram_bytes": 34276364288,
+    "os": "Windows-10-10.0.26200-SP0",
+    "logical_processors": 16,
+    "filesystem_root": "C:\\Users\\proof\\AppData\\Local\\Temp",
+    "free_storage_bytes": 50442194944,
+    "dotnet_sdk": "10.0.404"
+  },
+  "runs": {
+    "JIT-journal": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--matrix",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\matrix-standard\\JIT-journal.jsonl",
+        "C:\\Users\\proof\\AppData\\Local\\Temp\\broiler-matrix-2ud58fa0",
+        "STANDARD",
+        "journal"
+      ],
+      "status": "passed"
+    },
+    "startup-JIT-journal": {
+      "status": "passed"
+    },
+    "JIT-snapshot": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--matrix",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\matrix-standard\\JIT-snapshot.jsonl",
+        "C:\\Users\\proof\\AppData\\Local\\Temp\\broiler-matrix-nlly8mag",
+        "STANDARD",
+        "snapshot"
+      ],
+      "status": "passed"
+    },
+    "JIT-sqlite-delete": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--matrix",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\matrix-standard\\JIT-sqlite-delete.jsonl",
+        "C:\\Users\\proof\\AppData\\Local\\Temp\\broiler-matrix-f8pyqldd",
+        "STANDARD",
+        "sqlite-delete"
+      ],
+      "status": "passed"
+    },
+    "startup-JIT-sqlite-delete": {
+      "status": "passed"
+    },
+    "JIT-sqlite-wal": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--matrix",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\matrix-standard\\JIT-sqlite-wal.jsonl",
+        "C:\\Users\\proof\\AppData\\Local\\Temp\\broiler-matrix-wlis41qv",
+        "STANDARD",
+        "sqlite-wal"
+      ],
+      "status": "passed"
+    },
+    "AOT": {
+      "status": "not executed: no executable supplied"
+    },
+    "native-c": {
+      "command": [
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.NativeSqliteBenchmark\\bin\\Release\\sqlite_bench.exe",
+        "--iterations",
+        "7",
+        "--variant",
+        "B",
+        "--compile-options"
+      ],
+      "status": "passed"
+    },
+    "native-managed-reference": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--sqlite-variants",
+        "--iterations",
+        "7"
+      ],
+      "status": "passed"
+    },
+    "journal-recovery": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--recovery-matrix",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.CrashTest\\bin\\Release\\net10.0\\Broiler.Data.CrashTest.dll",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\matrix-standard\\recovery.jsonl",
+        "C:\\Users\\proof\\AppData\\Local\\Temp\\broiler-recovery-tci8cr3r"
+      ],
+      "status": "passed"
+    }
+  }
+}

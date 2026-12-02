@@ -122,9 +122,9 @@ public sealed class SqlEngine(TableDatabase database, IndexManager? indexManager
                 CreateTableStatement createTable => ExecuteCreateTable(createTable),
                 CreateIndexStatement createIndex => ExecuteCreateIndex(createIndex),
                 DropIndexStatement dropIndex => ExecuteDropIndex(dropIndex),
-                InsertStatement insert => ExecuteInsert(insert),
-                UpdateStatement update => ExecuteUpdate(update),
-                DeleteStatement delete => ExecuteDelete(delete),
+                InsertStatement insert => ExecuteMutation(insert.TableName, (table, _) => ExecuteInsert(insert, table)),
+                UpdateStatement update => ExecuteMutation(update.TableName, (table, source) => ExecuteUpdate(update, table, source)),
+                DeleteStatement delete => ExecuteMutation(delete.TableName, (table, source) => ExecuteDelete(delete, table, source)),
                 SelectStatement select => ExecuteSelect(select),
                 BeginStatement begin => ExecuteBegin(begin),
                 CommitStatement commit => ExecuteCommit(commit),
@@ -183,9 +183,23 @@ public sealed class SqlEngine(TableDatabase database, IndexManager? indexManager
         throw new KeyNotFoundException($"Index '{stmt.IndexName}' was not found.");
     }
 
-    private SqlResult ExecuteInsert(InsertStatement stmt)
+    private SqlResult ExecuteMutation(string tableName, Func<ITable, ITable, SqlResult> execute)
     {
-        ITable table = GetTargetTable(stmt.TableName);
+        if (_activeTransaction?.IsActive == true)
+        {
+            ITable table = _activeTransaction.GetTable(tableName);
+            return execute(table, table);
+        }
+
+        using ITableTransaction transaction = _database.BeginTransaction();
+        // A new transaction has no staged rows. Committed indexes can select this statement's candidates.
+        SqlResult result = execute(transaction.GetTable(tableName), _database.GetTable(tableName));
+        transaction.Commit();
+        return result;
+    }
+
+    private SqlResult ExecuteInsert(InsertStatement stmt, ITable table)
+    {
         TableSchema schema = table.Schema;
 
         object?[] recordValues = new object?[schema.Columns.Count];
@@ -237,9 +251,8 @@ public sealed class SqlEngine(TableDatabase database, IndexManager? indexManager
         return SqlResult.Mutation(rowsAffected: 1, lastInsertedId: newId);
     }
 
-    private SqlResult ExecuteUpdate(UpdateStatement stmt)
+    private SqlResult ExecuteUpdate(UpdateStatement stmt, ITable table, ITable source)
     {
-        ITable table = GetTargetTable(stmt.TableName);
         TableSchema schema = table.Schema;
 
         // 1. Validate assignment column names
@@ -254,11 +267,11 @@ public sealed class SqlEngine(TableDatabase database, IndexManager? indexManager
         if (stmt.WhereClause != null)
         {
             var query = Query.From(stmt.TableName).Where(stmt.WhereClause);
-            matching = query.Execute(table, indexManager).ToList();
+            matching = query.Execute(source, indexManager).ToList();
         }
         else
         {
-            matching = table.EnumerateRecords().ToList();
+            matching = source.EnumerateRecords().ToList();
         }
 
         // 3. Update records
@@ -278,20 +291,19 @@ public sealed class SqlEngine(TableDatabase database, IndexManager? indexManager
         return SqlResult.Mutation(rowsAffected: matching.Count);
     }
 
-    private SqlResult ExecuteDelete(DeleteStatement stmt)
+    private SqlResult ExecuteDelete(DeleteStatement stmt, ITable table, ITable source)
     {
-        ITable table = GetTargetTable(stmt.TableName);
 
         // 1. Locate matching records (using index acceleration when available)
         List<long> recordIds;
         if (stmt.WhereClause != null)
         {
             var query = Query.From(stmt.TableName).Where(stmt.WhereClause);
-            recordIds = query.Execute(table, indexManager).Select(r => r.Id).ToList();
+            recordIds = query.Execute(source, indexManager).Select(r => r.Id).ToList();
         }
         else
         {
-            recordIds = table.EnumerateRecords().Select(r => r.Id).ToList();
+            recordIds = source.EnumerateRecords().Select(r => r.Id).ToList();
         }
 
         // 2. Delete matching records

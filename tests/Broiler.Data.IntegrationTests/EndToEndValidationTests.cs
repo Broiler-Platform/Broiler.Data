@@ -200,7 +200,7 @@ public class EndToEndValidationTests : IDisposable
         }
 
         // 14. Resource cleanup verification: Lock file should be released
-        Assert.False(File.Exists(lockPath), "Lock file should be deleted on clean connection close.");
+        using (File.Open(lockPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
 
         // ====================================================================
         // Phase B: Session 2 - Reopen, Verify Persisted Data & Indexes
@@ -280,7 +280,7 @@ public class EndToEndValidationTests : IDisposable
         }
 
         // Final cleanup verification
-        Assert.False(File.Exists(lockPath), "Lock file must be released after second session.");
+        using (File.Open(lockPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
         File.Delete(dbPath);
         Assert.False(File.Exists(dbPath), "Database file should be deletable without open handle errors.");
     }

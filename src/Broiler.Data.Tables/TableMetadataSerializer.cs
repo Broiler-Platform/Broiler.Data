@@ -7,12 +7,21 @@ using System.Text;
 internal static class TableMetadataSerializer
 {
     private static ReadOnlySpan<byte> SchemaMagic => "SCH1"u8;
+    private static ReadOnlySpan<byte> DerivedSchemaMagic => "SCH2"u8;
     private static ReadOnlySpan<byte> CatalogMagic => "CAT1"u8;
 
-    public static byte[] SerializeSchema(TableSchema schema, long nextRecordId, IReadOnlyCollection<long> recordIds)
+    public static byte[] SerializeSchema(TableSchema schema, long nextRecordId, IReadOnlyCollection<long>? recordIds)
     {
         var columns = schema.Columns;
-        int totalLength = 4 + 4 + 8 + 4 + (recordIds.Count * 8);
+        int totalLength = 4 + 4 + 8;
+        if (recordIds != null)
+        {
+            totalLength += 4 + (recordIds.Count * 8);
+        }
+        else if (nextRecordId <= 0)
+        {
+            throw new InvalidDataException($"Invalid next record ID for table '{schema.TableName}'.");
+        }
         for (int i = 0; i < columns.Count; i++)
         {
             totalLength += 4 + Encoding.UTF8.GetByteCount(columns[i].Name) + 2;
@@ -22,7 +31,7 @@ internal static class TableMetadataSerializer
         Span<byte> span = buffer;
         int offset = 0;
 
-        SchemaMagic.CopyTo(span.Slice(offset, 4));
+        (recordIds == null ? DerivedSchemaMagic : SchemaMagic).CopyTo(span.Slice(offset, 4));
         offset += 4;
         BinaryPrimitives.WriteInt32LittleEndian(span.Slice(offset, 4), columns.Count);
         offset += 4;
@@ -38,6 +47,8 @@ internal static class TableMetadataSerializer
         }
 
         BinaryPrimitives.WriteInt64LittleEndian(span.Slice(offset, 8), nextRecordId);
+        if (recordIds == null) return buffer;
+
         offset += 8;
         BinaryPrimitives.WriteInt32LittleEndian(span.Slice(offset, 4), recordIds.Count);
         offset += 4;
@@ -51,7 +62,7 @@ internal static class TableMetadataSerializer
         return buffer;
     }
 
-    public static (TableSchema Schema, long NextRecordId, HashSet<long> RecordIds) DeserializeSchema(string tableName, byte[] bytes)
+    public static (TableSchema Schema, long NextRecordId, HashSet<long>? RecordIds) DeserializeSchema(string tableName, byte[] bytes)
     {
         if (bytes.Length < 8)
         {
@@ -61,9 +72,10 @@ internal static class TableMetadataSerializer
         ReadOnlySpan<byte> span = bytes;
         int offset = 0;
 
-        if (!span.Slice(offset, 4).SequenceEqual(SchemaMagic))
+        bool derived = span[..4].SequenceEqual(DerivedSchemaMagic);
+        if (!derived && !span[..4].SequenceEqual(SchemaMagic))
         {
-            throw new InvalidDataException($"Invalid schema magic header for table '{tableName}'. Expected 'SCH1'.");
+            throw new InvalidDataException($"Invalid schema magic header for table '{tableName}'. Expected 'SCH1' or 'SCH2'.");
         }
         offset += 4;
 
@@ -103,13 +115,24 @@ internal static class TableMetadataSerializer
             columns.Add(new ColumnDefinition(colName, dataType, isNullable));
         }
 
-        if (offset + 12 > span.Length)
+        if (offset + (derived ? 8 : 12) > span.Length)
         {
             throw new InvalidDataException($"Schema state is truncated in table '{tableName}'.");
         }
 
         long nextRecordId = BinaryPrimitives.ReadInt64LittleEndian(span.Slice(offset, 8));
         offset += 8;
+        var schema = new TableSchema(tableName, columns);
+        if (derived)
+        {
+            if (nextRecordId <= 0 || offset != span.Length)
+            {
+                throw new InvalidDataException($"Invalid derived membership schema for table '{tableName}'.");
+            }
+
+            return (schema, nextRecordId, null);
+        }
+
         int recordCount = BinaryPrimitives.ReadInt32LittleEndian(span.Slice(offset, 4));
         offset += 4;
 
@@ -125,7 +148,6 @@ internal static class TableMetadataSerializer
             offset += 8;
         }
 
-        var schema = new TableSchema(tableName, columns);
         return (schema, nextRecordId, recordIds);
     }
 

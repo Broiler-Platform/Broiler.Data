@@ -206,7 +206,7 @@ public class FailureAndRecoveryTests : IDisposable
         conn.Dispose();
 
         // Lock file must be cleaned up
-        Assert.False(File.Exists(lockPath), "Lock file must be released on connection dispose.");
+        using (File.Open(lockPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
 
         // Reopen to verify transaction was cleanly rolled back
         using (var conn2 = new BroilerConnection($"Data Source={path};"))

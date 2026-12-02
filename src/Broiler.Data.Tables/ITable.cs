@@ -84,17 +84,18 @@ public interface ITable
     IEnumerable<long> GetRecordIds();
 
     /// <summary>
-    /// Occurs after a new record is inserted into the table.
+    /// Occurs after a new record is committed. Observer exceptions do not affect the commit
+    /// or prevent other observers from being notified.
     /// </summary>
     event Action<Record>? RecordInserted;
 
     /// <summary>
-    /// Occurs after an existing record is updated in the table (oldRecord, newRecord).
+    /// Occurs after an update is committed (oldRecord, newRecord). Observer exceptions are isolated.
     /// </summary>
     event Action<Record, Record>? RecordUpdated;
 
     /// <summary>
-    /// Occurs after an existing record is deleted from the table.
+    /// Occurs after a deletion is committed. Observer exceptions are isolated.
     /// </summary>
     event Action<Record>? RecordDeleted;
 }

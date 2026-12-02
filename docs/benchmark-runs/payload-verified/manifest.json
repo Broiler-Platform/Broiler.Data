@@ -1,0 +1,91 @@
+{
+  "limits": {
+    "input_mib": 24,
+    "managed_heap_mib": 512,
+    "disk_mib": 192,
+    "worker_seconds": 180
+  },
+  "environment": {
+    "cpu": "AMD Ryzen 7 5800X 8-Core Processor",
+    "ram_bytes": 34276364288,
+    "os": "Windows-10-10.0.26200-SP0",
+    "logical_processors": 16,
+    "filesystem_root": "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{db980aa0-1083-4d87-8826-5a653718cd15}\\Temp",
+    "free_storage_bytes": 50418925568,
+    "dotnet_sdk": "10.0.404"
+  },
+  "runs": {
+    "journal": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--payload",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\payload-verified\\journal.jsonl",
+        "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{db980aa0-1083-4d87-8826-5a653718cd15}\\Temp\\broiler-payload-7bco1j2a",
+        "journal",
+        "24"
+      ],
+      "status": "passed"
+    },
+    "snapshot": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--payload",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\payload-verified\\snapshot.jsonl",
+        "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{db980aa0-1083-4d87-8826-5a653718cd15}\\Temp\\broiler-payload-kbht7kog",
+        "snapshot",
+        "24"
+      ],
+      "status": "passed"
+    },
+    "sqlite-delete": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--payload",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\payload-verified\\sqlite-delete.jsonl",
+        "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{db980aa0-1083-4d87-8826-5a653718cd15}\\Temp\\broiler-payload-bnbd6hjf",
+        "sqlite-delete",
+        "24"
+      ],
+      "status": "passed"
+    },
+    "sqlite-wal": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--payload",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\payload-verified\\sqlite-wal.jsonl",
+        "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{db980aa0-1083-4d87-8826-5a653718cd15}\\Temp\\broiler-payload-mvb6verg",
+        "sqlite-wal",
+        "24"
+      ],
+      "status": "passed"
+    },
+    "mail-sqlite": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Mail\\eng\\Broiler.Mail.StorageProbe\\bin\\Release\\net10.0\\Broiler.Mail.StorageProbe.dll",
+        "--payload-mail",
+        "sqlite",
+        "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{db980aa0-1083-4d87-8826-5a653718cd15}\\Temp\\broiler-payload-xzwuoqyl",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\payload-verified\\mail-sqlite.jsonl",
+        "24"
+      ],
+      "status": "passed"
+    },
+    "mail-journal": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Mail\\eng\\Broiler.Mail.StorageProbe\\bin\\Release\\net10.0\\Broiler.Mail.StorageProbe.dll",
+        "--payload-mail",
+        "journal",
+        "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{db980aa0-1083-4d87-8826-5a653718cd15}\\Temp\\broiler-payload-i8k4b6x8",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\payload-verified\\mail-journal.jsonl",
+        "24"
+      ],
+      "status": "passed"
+    }
+  }
+}

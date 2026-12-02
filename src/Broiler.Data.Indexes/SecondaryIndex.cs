@@ -22,8 +22,8 @@ internal sealed class SecondaryIndex : ISecondaryIndex
     private readonly Lock _syncLock = new();
     private readonly int _columnIndex;
     private readonly DataType _dataType;
-    private readonly ITable? _lazyTable;
     private bool _isBuilt;
+    internal Table Table { get; }
 
     public string Name { get; }
     public string TableName { get; }
@@ -31,11 +31,12 @@ internal sealed class SecondaryIndex : ISecondaryIndex
     public bool IsValid { get; private set; } = true;
     internal int ColumnIndex => _columnIndex;
 
-    public SecondaryIndex(string name, TableSchema schema, string columnName, ITable? lazyTable = null)
+    public SecondaryIndex(string name, Table table, string columnName, bool lazy = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
-        ArgumentNullException.ThrowIfNull(schema);
         ArgumentException.ThrowIfNullOrWhiteSpace(columnName);
+        Table = table;
+        TableSchema schema = table.Schema;
 
         Name = name;
         TableName = schema.TableName;
@@ -46,15 +47,15 @@ internal sealed class SecondaryIndex : ISecondaryIndex
         _comparer = new IndexKeyComparer(_dataType);
         _entryComparer = new IndexEntryComparer(_comparer);
         _entries = new SortedSet<IndexEntry>(_entryComparer);
-        _lazyTable = lazyTable;
-        _isBuilt = lazyTable == null;
+        _isBuilt = !lazy;
     }
 
     private void EnsureBuiltLocked()
     {
-        if (!_isBuilt && _lazyTable != null && IsValid)
+        Table.ThrowIfUnavailable();
+        if (!_isBuilt && IsValid)
         {
-            RebuildLocked(_lazyTable);
+            RebuildLocked(Table);
         }
     }
 
@@ -69,19 +70,26 @@ internal sealed class SecondaryIndex : ISecondaryIndex
 
             EnsureBuiltLocked();
 
-            if (value is null)
-            {
-                return _nullRecordIds.Count == 0 ? [] : _nullRecordIds.ToArray();
-            }
-
-            object normalized = NormalizeValue(value);
-            if (_entries.TryGetValue(new IndexEntry(normalized, null), out IndexEntry found) && found.Ids != null)
-            {
-                return found.Ids.Count == 0 ? [] : found.Ids.ToArray();
-            }
-
-            return [];
+            return FindEqualIdsLocked(value)?.ToArray() ?? [];
         }
+    }
+
+    internal int CountEqual(object? value)
+    {
+        lock (_syncLock)
+        {
+            if (!IsValid) return 0;
+            EnsureBuiltLocked();
+            return FindEqualIdsLocked(value)?.Count ?? 0;
+        }
+    }
+
+    private List<long>? FindEqualIdsLocked(object? value)
+    {
+        if (value is null) return _nullRecordIds;
+        return _entries.TryGetValue(new IndexEntry(NormalizeValue(value), null), out IndexEntry found)
+            ? found.Ids
+            : null;
     }
 
     public IReadOnlyCollection<long> FindRange(object? lowerBound, bool includeLower, object? upperBound, bool includeUpper)

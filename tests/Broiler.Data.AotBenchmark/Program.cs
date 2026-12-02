@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using Broiler.Data.AdoNet;
+using Broiler.Data.File;
 
 public static class Program
 {
@@ -11,7 +12,30 @@ public static class Program
 
     public static int Main(string[] args)
     {
+        if (args is ["--checkpoint"])
+        {
+            DirectoryInfo directory = Directory.CreateTempSubdirectory("broiler-aot-checkpoint-");
+            try
+            {
+                string path = Path.Combine(directory.FullName, "data.db");
+                using (var store = new FileKeyValueStore(path, useJournal: true))
+                {
+                    store.Put("one", [1]);
+                    store.Checkpoint();
+                    store.Put("two", [2]);
+                }
+                using var reopened = new FileKeyValueStore(path);
+                if (reopened.Count != 2 || !reopened.Get("one").AsSpan().SequenceEqual(new byte[] { 1 }) ||
+                    !reopened.Get("two").AsSpan().SequenceEqual(new byte[] { 2 }))
+                    return 2;
+                Console.WriteLine("CHECKPOINT_OK");
+                return 0;
+            }
+            finally { directory.Delete(recursive: true); }
+        }
+
         bool coldOnly = args.Contains("--cold");
+        bool journal = args.Contains("--journal");
         int iterations = 7;
         string variant = "B";
         for (int i = 0; i < args.Length - 1; i++)
@@ -59,11 +83,11 @@ public static class Program
         {
             if (variant is "A" or "BOTH")
             {
-                RunVariant("Variant A (New Command Per Query)", tempDir, reusePrepared: false, iterations);
+                RunVariant("Variant A (New Command Per Query)", tempDir, reusePrepared: false, iterations, journal);
             }
             if (variant is "B" or "BOTH")
             {
-                RunVariant("Variant B (Reused Prepared Commands)", tempDir, reusePrepared: true, iterations);
+                RunVariant("Variant B (Reused Prepared Commands)", tempDir, reusePrepared: true, iterations, journal);
             }
             return 0;
         }
@@ -73,10 +97,10 @@ public static class Program
         }
     }
 
-    private static void RunVariant(string label, string tempDir, bool reusePrepared, int iterations)
+    private static void RunVariant(string label, string tempDir, bool reusePrepared, int iterations, bool journal)
     {
         // Warmup
-        _ = RunIteration(Path.Combine(tempDir, $"warm_{reusePrepared}.bdb"), reusePrepared);
+        _ = RunIteration(Path.Combine(tempDir, $"warm_{reusePrepared}.bdb"), reusePrepared, journal);
 
         var createMs = new double[iterations];
         var insertMs = new double[iterations];
@@ -99,7 +123,7 @@ public static class Program
 
         for (int i = 0; i < iterations; i++)
         {
-            var r = RunIteration(Path.Combine(tempDir, $"run_{reusePrepared}_{i}.bdb"), reusePrepared);
+            var r = RunIteration(Path.Combine(tempDir, $"run_{reusePrepared}_{i}.bdb"), reusePrepared, journal);
             createMs[i] = r.CreateMs; createAlloc[i] = r.CreateAlloc;
             insertMs[i] = r.InsertMs; insertAlloc[i] = r.InsertAlloc;
             pointMs[i] = r.PointMs; pointAlloc[i] = r.PointAlloc;
@@ -136,7 +160,7 @@ public static class Program
         long FileSizeBytes,
         long PeakWs);
 
-    private static RunMetrics RunIteration(string dbPath, bool reusePrepared)
+    private static RunMetrics RunIteration(string dbPath, bool reusePrepared, bool journal)
     {
         if (System.IO.File.Exists(dbPath)) System.IO.File.Delete(dbPath);
         GC.Collect();
@@ -145,7 +169,7 @@ public static class Program
 
         long a0 = GC.GetTotalAllocatedBytes(true);
         long t0 = Stopwatch.GetTimestamp();
-        using var conn = new BroilerConnection($"Data Source={dbPath};");
+        using var conn = new BroilerConnection($"Data Source={dbPath};Journal={journal}");
         conn.Open();
         using (var cmd = conn.CreateCommand())
         {

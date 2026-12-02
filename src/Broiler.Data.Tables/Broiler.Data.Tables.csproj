@@ -9,5 +9,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Broiler.Data.Tests" />
+    <InternalsVisibleTo Include="Broiler.Data.Indexes" />
+    <InternalsVisibleTo Include="Broiler.Data.Query" />
   </ItemGroup>
 </Project>

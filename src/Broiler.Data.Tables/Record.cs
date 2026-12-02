@@ -71,4 +71,19 @@ public sealed class Record
     /// Determines whether the value at the specified column index is null.
     /// </summary>
     public bool IsNull(int index) => Values[index] is null;
+
+    internal Record Copy(bool[]? columnMask = null)
+    {
+        var values = new object?[Values.Length];
+        bool useMask = columnMask?.Length == values.Length;
+        for (int i = 0; i < values.Length; i++)
+        {
+            if (!useMask || columnMask![i])
+            {
+                object? value = Values[i];
+                values[i] = value is byte[] blob ? (byte[])blob.Clone() : value;
+            }
+        }
+        return new Record(Id, values);
+    }
 }

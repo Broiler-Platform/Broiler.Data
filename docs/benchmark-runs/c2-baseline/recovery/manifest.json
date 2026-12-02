@@ -1,0 +1,36 @@
+{
+  "profile": "STANDARD",
+  "limits": {
+    "seconds": 360,
+    "mib": 1536
+  },
+  "environment": {
+    "cpu": "AMD Ryzen 7 5800X 8-Core Processor",
+    "ram_bytes": 34276364288,
+    "os": "Windows-10-10.0.26200-SP0",
+    "logical_processors": 16,
+    "filesystem_root": "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{bfbd576f-a991-4a56-99b2-b982ac25e1b2}\\Temp",
+    "free_storage_bytes": 50434076672,
+    "dotnet_sdk": "10.0.404"
+  },
+  "runs": {
+    "AOT": {
+      "status": "not executed: no executable supplied"
+    },
+    "journal-recovery": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--recovery-matrix",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.CrashTest\\bin\\Release\\net10.0\\Broiler.Data.CrashTest.dll",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\c2-baseline\\recovery\\recovery.jsonl",
+        "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{bfbd576f-a991-4a56-99b2-b982ac25e1b2}\\Temp\\broiler-recovery-v63rnthi"
+      ],
+      "status": "passed"
+    }
+  },
+  "data": {
+    "head": "a3cd22106ca595d9d8b86c77caf1ecb710e579a4",
+    "production_source_sha256": "30a19772b5e4cd6bd2faa246513988352f56e3c90ad2941eed5ee2925585fe0b"
+  }
+}

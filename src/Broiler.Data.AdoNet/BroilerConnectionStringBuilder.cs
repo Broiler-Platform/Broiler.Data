@@ -8,6 +8,7 @@ using System.Data.Common;
 public sealed class BroilerConnectionStringBuilder : DbConnectionStringBuilder
 {
     public const string DataSourceKey = "Data Source";
+    public const string JournalKey = "Journal";
     private const string AltDataSourceKey = "DataSource";
     private const string FilenameKey = "Filename";
 
@@ -52,6 +53,16 @@ public sealed class BroilerConnectionStringBuilder : DbConnectionStringBuilder
     /// Gets a value indicating whether this connection string specifies an in-memory database.
     /// </summary>
     public bool IsMemory => string.Equals(DataSource, ":memory:", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Enables the PREVIEW journal for a file-backed database. Existing journal databases
+    /// are automatically recognized, and continue journaling regardless of this setting.
+    /// </summary>
+    public bool UseJournal
+    {
+        get => TryGetValue(JournalKey, out object? value) && Convert.ToBoolean(value, System.Globalization.CultureInfo.InvariantCulture);
+        set => this[JournalKey] = value;
+    }
 
     /// <summary>
     /// Initializes a new instance of the <see cref="BroilerConnectionStringBuilder"/> class.

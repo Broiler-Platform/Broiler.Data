@@ -54,12 +54,12 @@ public sealed class IndexManager : IDisposable
                         {
                             // Register lazily: each index materializes on first query against it,
                             // keeping reopen O(metadata) instead of scanning all records for unused indexes.
-                            var index = new SecondaryIndex(meta.IndexName, table.Schema, meta.ColumnName, lazyTable: table);
+                            var index = new SecondaryIndex(meta.IndexName, (Table)table, meta.ColumnName, lazy: true);
                             _indexes[meta.IndexName] = index;
 
-                            table.RecordInserted += index.OnRecordInserted;
-                            table.RecordUpdated += index.OnRecordUpdated;
-                            table.RecordDeleted += index.OnRecordDeleted;
+                            index.Table.IndexRecordInserted += index.OnRecordInserted;
+                            index.Table.IndexRecordUpdated += index.OnRecordUpdated;
+                            index.Table.IndexRecordDeleted += index.OnRecordDeleted;
                         }
                     }
                     catch
@@ -157,22 +157,24 @@ public sealed class IndexManager : IDisposable
                 throw new InvalidOperationException($"Index '{indexName}' already exists.");
             }
 
-            ITable table = _database.GetTable(tableName);
-            table.Schema.GetColumnIndex(columnName);
+            Table table = _database.GetTableInternal(tableName);
+            using IStoreTransaction transaction = BeginMetadataTransaction();
 
-            var index = new SecondaryIndex(indexName, table.Schema, columnName);
+            var index = new SecondaryIndex(indexName, table, columnName);
             index.Rebuild(table);
 
-            table.RecordInserted += index.OnRecordInserted;
-            table.RecordUpdated += index.OnRecordUpdated;
-            table.RecordDeleted += index.OnRecordDeleted;
-
-            _indexes[indexName] = index;
-            RefreshTableIndexCache();
-
             var meta = new IndexMetadata(indexName, tableName, columnName);
-            _store.Put($"sys.index.{indexName}", IndexMetadataSerializer.SerializeIndex(meta));
-            SaveCatalog();
+            transaction.Put($"sys.index.{indexName}", IndexMetadataSerializer.SerializeIndex(meta));
+            transaction.Put(CatalogKey, IndexMetadataSerializer.SerializeCatalog(_indexes.Keys.Append(indexName)));
+            _indexes.EnsureCapacity(_indexes.Count + 1);
+            transaction.Commit();
+
+            index.Table.IndexRecordInserted += index.OnRecordInserted;
+            index.Table.IndexRecordUpdated += index.OnRecordUpdated;
+            index.Table.IndexRecordDeleted += index.OnRecordDeleted;
+
+            _indexes.Add(indexName, index);
+            RefreshTableIndexCache();
 
             return index;
         }
@@ -231,23 +233,24 @@ public sealed class IndexManager : IDisposable
         lock (_syncLock)
         {
             ThrowIfDisposed();
-            if (!_indexes.Remove(indexName, out SecondaryIndex? idx))
+            if (!_indexes.TryGetValue(indexName, out SecondaryIndex? idx))
             {
                 return false;
             }
 
-            if (_database.TryGetTable(idx.TableName, out ITable? table))
-            {
-                table.RecordInserted -= idx.OnRecordInserted;
-                table.RecordUpdated -= idx.OnRecordUpdated;
-                table.RecordDeleted -= idx.OnRecordDeleted;
-            }
+            using IStoreTransaction transaction = BeginMetadataTransaction();
+            transaction.Delete($"sys.index.{idx.Name}");
+            transaction.Put(CatalogKey, IndexMetadataSerializer.SerializeCatalog(
+                _indexes.Keys.Where(name => !StringComparer.OrdinalIgnoreCase.Equals(name, idx.Name))));
+            transaction.Commit();
+
+            _indexes.Remove(idx.Name);
+            idx.Table.IndexRecordInserted -= idx.OnRecordInserted;
+            idx.Table.IndexRecordUpdated -= idx.OnRecordUpdated;
+            idx.Table.IndexRecordDeleted -= idx.OnRecordDeleted;
 
             idx.Invalidate();
             RefreshTableIndexCache();
-
-            _store.Delete($"sys.index.{indexName}");
-            SaveCatalog();
 
             return true;
         }
@@ -268,6 +271,17 @@ public sealed class IndexManager : IDisposable
                 ? list
                 : Array.Empty<ISecondaryIndex>();
         }
+    }
+
+    internal IReadOnlyList<ISecondaryIndex> GetIndexesForTable(Table table)
+    {
+        IReadOnlyList<ISecondaryIndex> indexes = GetIndexesForTable(table.Name);
+        foreach (SecondaryIndex index in indexes)
+        {
+            if (!ReferenceEquals(index.Table, table)) return [];
+        }
+
+        return indexes;
     }
 
     /// <summary>
@@ -313,10 +327,13 @@ public sealed class IndexManager : IDisposable
         }
     }
 
-    private void SaveCatalog()
+    private IStoreTransaction BeginMetadataTransaction()
     {
-        byte[] catalogBytes = IndexMetadataSerializer.SerializeCatalog(_indexes.Keys);
-        _store.Put(CatalogKey, catalogBytes);
+        if (_database.IsTransactionActive)
+        {
+            throw new InvalidOperationException("Cannot perform schema modifications while a database transaction is active.");
+        }
+        return TableDatabase.BeginStoreTransaction(_store);
     }
 
     /// <inheritdoc />
@@ -329,12 +346,9 @@ public sealed class IndexManager : IDisposable
 
             foreach (SecondaryIndex idx in _indexes.Values)
             {
-                if (_database.TryGetTable(idx.TableName, out ITable? table))
-                {
-                    table.RecordInserted -= idx.OnRecordInserted;
-                    table.RecordUpdated -= idx.OnRecordUpdated;
-                    table.RecordDeleted -= idx.OnRecordDeleted;
-                }
+                idx.Table.IndexRecordInserted -= idx.OnRecordInserted;
+                idx.Table.IndexRecordUpdated -= idx.OnRecordUpdated;
+                idx.Table.IndexRecordDeleted -= idx.OnRecordDeleted;
             }
 
             _indexes.Clear();

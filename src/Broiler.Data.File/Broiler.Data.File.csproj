@@ -2,6 +2,11 @@
   <PropertyGroup>
     <Description>Fully managed file-backed key-value storage engine implementation for Broiler.Data.</Description>
   </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Broiler.Data.Tests" />
+    <InternalsVisibleTo Include="Broiler.Data.CrashTest" />
+    <InternalsVisibleTo Include="Broiler.Data.Benchmark" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Broiler.Data.Core\Broiler.Data.Core.csproj" />

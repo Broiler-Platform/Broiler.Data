@@ -1,0 +1,19 @@
+# Benchmark limitations and validity boundaries
+
+## Unsupported comparisons
+
+- Broiler SQL has no native `COUNT` aggregate or primary-key DDL on this source version. SQLite aggregate results are reported with no Broiler counterpart. Indexed logical IDs compare the same positive-key lookup on both providers. The suite does not exercise SQLite rowid aliasing, uniqueness enforcement, or primary-key constraint costs.
+- The FileKeyValueStore exclusively locks the database pathname for one cooperating owner. ADO.NET schema/index publication has no advertised multiple-connection reader or writer isolation contract. The timed comparison is serial. Cross-process multi-reader, concurrent writer and long-reader benchmarks require a separately defined contract and are excluded. Existing journal correctness tests cover a reader retaining immutable row state across a commit within the supported session.
+- The recovery worker can stop before append, after a partial payload, inside the marker, after writing the marker but before invoking flush, after successful flush before publication, and after publication. It cannot deterministically interrupt an in-progress kernel flush. Recovery results establish the visible prefix after process termination on the tested host. They do not measure storage-controller behavior, OS crashes, or power loss.
+- C1 has no checkpoint or automatic compaction. Journal measurements include growing row-ID lists for inserts and deletes, and journal replay grows with committed history. SQLite WAL can checkpoint under its own default policy. There is no comparable Broiler checkpoint result.
+- Physical write I/O, storage cache warmth and storage-device characteristics were unverified in this run. The report distinguishes file-length growth, V1 replacement image size, and external process time. Cache-flush privileges and kernel trace tooling are required for device-level or cold-cache comparisons.
+- Native C uses the repository's existing small cohort under MSVC. It is not a native implementation of the entire managed matrix. Feature, schema, parameter lifetime, and consumption differences must be checked before inferring provider overhead. Native C has no managed allocation metric.
+- The Mail application cohort covers the common local-cache contract. Metadata search and arbitrary date sorting expose different backend capabilities. The common API retrieves UID-ordered summaries, and moving messages is not a single equivalent local-cache operation. The synthetic legacy SQL cohort covers date sorting and moves without establishing parity at the application layer. No network or UI timings enter either cohort.
+
+## Statistical and operational boundaries
+
+Treat modest median differences as provisional. Seven trials admit an inexpensive correctness and performance screen, with a noisy upper quantile and no confidence interval from this single host. Repeated process launches occur with uncontrolled OS caches, and the first-launch measurement is labeled accordingly. Managed allocations and peak working set are different quantities. Working set includes setup and previous operations within the worker and should not be read as per-operation transient memory.
+
+The database grows in C1 until its configured format limit. Pay particular attention to repeated small inserts and deletes at high row counts. The matrix can schedule 1,000,000 rows; the results inventory records whether a run actually reached that size. The runner's sampled disk limit and bounded process deadline preserve completed samples without converting resource exhaustion into a successful benchmark. Supply independent hardware runs and a longer retained-journal workload before choosing Phase C2 policies.
+
+[Methodology](BENCHMARK_METHODOLOGY.md) · [Measured results and executed inventory](BENCHMARK_RESULTS.md)

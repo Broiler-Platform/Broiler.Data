@@ -1,0 +1,107 @@
+{
+  "profile": "QUICK",
+  "limits": {
+    "seconds": 360,
+    "mib": 1536
+  },
+  "environment": {
+    "cpu": "AMD Ryzen 7 5800X 8-Core Processor",
+    "ram_bytes": 34276364288,
+    "os": "Windows-10-10.0.26200-SP0",
+    "logical_processors": 16,
+    "filesystem_root": "C:\\Users\\proof\\AppData\\Local\\Temp",
+    "free_storage_bytes": 50427944960,
+    "dotnet_sdk": "10.0.404"
+  },
+  "runs": {
+    "JIT-journal": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--matrix",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\matrix-repro-matched\\JIT-journal.jsonl",
+        "C:\\Users\\proof\\AppData\\Local\\Temp\\broiler-matrix-rs41hi5h",
+        "QUICK",
+        "journal"
+      ],
+      "status": "passed"
+    },
+    "JIT-sqlite-delete": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--matrix",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\matrix-repro-matched\\JIT-sqlite-delete.jsonl",
+        "C:\\Users\\proof\\AppData\\Local\\Temp\\broiler-matrix-wez6__g3",
+        "QUICK",
+        "sqlite-delete"
+      ],
+      "status": "passed"
+    },
+    "AOT": {
+      "status": "not executed: no executable supplied"
+    }
+  },
+  "regression_advisories": [
+    {
+      "case": [
+        "QUICK",
+        "journal",
+        "JIT",
+        100,
+        "mixed_read_write"
+      ],
+      "baseline_ms": 0.6497,
+      "current_ms": 2.0226,
+      "change": 2.1131291365245497
+    },
+    {
+      "case": [
+        "QUICK",
+        "journal",
+        "JIT",
+        1000,
+        "indexed_id_new_command"
+      ],
+      "baseline_ms": 0.0087,
+      "current_ms": 0.0106,
+      "change": 0.21839080459770122
+    },
+    {
+      "case": [
+        "QUICK",
+        "journal",
+        "JIT",
+        1000,
+        "update_1"
+      ],
+      "baseline_ms": 1.8689,
+      "current_ms": 3.3744,
+      "change": 0.8055540692385896
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        100,
+        "random_key"
+      ],
+      "baseline_ms": 0.0596,
+      "current_ms": 0.0843,
+      "change": 0.4144295302013423
+    },
+    {
+      "case": [
+        "QUICK",
+        "sqlite-delete",
+        "JIT",
+        1000,
+        "update_1"
+      ],
+      "baseline_ms": 5.4009,
+      "current_ms": 6.9547,
+      "change": 0.28769279194208375
+    }
+  ]
+}

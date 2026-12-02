@@ -25,6 +25,11 @@ internal sealed class TransactionalTable(TableTransaction transaction, Table tab
     /// <inheritdoc />
     public bool IsTransactionalView => true;
 
+    internal Table CommittedTable => _table;
+
+    internal IReadOnlyCollection<long> MergeIndexCandidates(IReadOnlyCollection<long> committedIds) =>
+        _transaction.MergeIndexCandidates(Name, committedIds);
+
     /// <inheritdoc />
     public event Action<Record>? RecordInserted
     {
@@ -62,6 +67,10 @@ internal sealed class TransactionalTable(TableTransaction transaction, Table tab
     /// <inheritdoc />
     public bool TryGetColumns(long recordId, bool[]? columnMask, [NotNullWhen(true)] out Record? record) =>
         _transaction.TryGetColumns(Name, recordId, columnMask, out record);
+
+    internal bool TryGetMatchingColumns(long recordId, bool[]? columnMask, Func<Record, bool>? filter,
+        [NotNullWhen(true)] out Record? record) =>
+        _transaction.TryGetColumns(Name, recordId, columnMask, out record, filter);
 
     /// <inheritdoc />
     public bool TryGetProjected(long recordId, int[] projectionIndices, [NotNullWhen(true)] out Record? record)

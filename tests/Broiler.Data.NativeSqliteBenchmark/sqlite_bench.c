@@ -425,6 +425,12 @@ static void run_variant(const char *label, const char *temp_dir, int reuse_prepa
         file_size = r.file_size_bytes;
         if (r.sqlite_mem_highwater > max_sqlite_hw) max_sqlite_hw = r.sqlite_mem_highwater;
         if (r.peak_working_set > max_ws) max_ws = r.peak_working_set;
+        printf("RAW_NATIVE {\"variant\":\"%s\",\"trial\":%d,\"create_ms\":%.6f,\"insert_ms\":%.6f,"
+               "\"point_ms\":%.6f,\"indexed_ms\":%.6f,\"update_ms\":%.6f,\"delete_ms\":%.6f,"
+               "\"reopen_ms\":%.6f,\"file_bytes\":%lld,\"sqlite_heap\":%lld,\"peak_ws\":%llu}\n",
+               reuse_prepared ? "B" : "A", i, r.create_ms, r.insert_ms, r.point_ms, r.indexed_ms,
+               r.update_ms, r.delete_ms, r.reopen_ms, (long long)r.file_size_bytes,
+               (long long)r.sqlite_mem_highwater, (unsigned long long)r.peak_working_set);
     }
 
     printf("\n=== Native SQLite C API — %s (median of %d runs) ===\n", label, iters);
@@ -549,6 +555,9 @@ int main(int argc, char **argv) {
     printf("Native SQLite C API Benchmark (e_sqlite3.dll)\n");
     printf("============================================================================\n");
     printf("SQLite Version: %s\n", sqlite3_libversion());
+#ifdef _MSC_FULL_VER
+    printf("MSVC Compiler: %d\n", _MSC_FULL_VER);
+#endif
     printf("Durability: PRAGMA synchronous=FULL, journal_mode=DELETE | Records: %d\n", RECORD_COUNT);
 
     if (print_opts) {

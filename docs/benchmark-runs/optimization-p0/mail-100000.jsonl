@@ -1,0 +1,1 @@
+{"Engine":"journal","Rows":100000,"BodyBytes":0,"InlineBytes":0,"Phase":"fixture","Status":"observed","Error":null,"Ms":34.1476,"LogicalInputBytes":7923300,"AllocatedBytes":21878096,"PeakWorkingSet":55795712,"FileBytes":1435,"Transactions":null,"SerializedRows":null,"MembershipBytes":null,"Operations":null,"GcCollections":null,"JournalBytes":null}

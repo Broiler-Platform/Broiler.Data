@@ -1,0 +1,21 @@
+  Wiederherzustellende Projekte werden ermittelt...
+  "D:\Broiler\Broiler.Data\src\Broiler.Data.Query\Broiler.Data.Query.csproj" wiederhergestellt (in 193 ms.).
+  "D:\Broiler\Broiler.Data\src\Broiler.Data.Core\Broiler.Data.Core.csproj" wiederhergestellt (in 193 ms.).
+  "D:\Broiler\Broiler.Data\src\Broiler.Data.Memory\Broiler.Data.Memory.csproj" wiederhergestellt (in 193 ms.).
+  "D:\Broiler\Broiler.Data\src\Broiler.Data.Indexes\Broiler.Data.Indexes.csproj" wiederhergestellt (in 193 ms.).
+  "D:\Broiler\Broiler.Data\src\Broiler.Data.Tables\Broiler.Data.Tables.csproj" wiederhergestellt (in 193 ms.).
+  "D:\Broiler\Broiler.Data\src\Broiler.Data.File\Broiler.Data.File.csproj" wiederhergestellt (in 193 ms.).
+  "D:\Broiler\Broiler.Data\src\Broiler.Data.Sql\Broiler.Data.Sql.csproj" wiederhergestellt (in 193 ms.).
+  "D:\Broiler\Broiler.Data\src\Broiler.Data.AdoNet\Broiler.Data.AdoNet.csproj" wiederhergestellt (in 193 ms.).
+  1 von 9 Projekten sind für die Wiederherstellung auf dem neuesten Stand.
+  Broiler.Data.Core -> D:\Broiler\Broiler.Data\src\Broiler.Data.Core\bin\Release\net10.0\Broiler.Data.Core.dll
+  Broiler.Data.Memory -> D:\Broiler\Broiler.Data\src\Broiler.Data.Memory\bin\Release\net10.0\Broiler.Data.Memory.dll
+  Broiler.Data.File -> D:\Broiler\Broiler.Data\src\Broiler.Data.File\bin\Release\net10.0\Broiler.Data.File.dll
+  Broiler.Data.Tables -> D:\Broiler\Broiler.Data\src\Broiler.Data.Tables\bin\Release\net10.0\Broiler.Data.Tables.dll
+  Broiler.Data.Indexes -> D:\Broiler\Broiler.Data\src\Broiler.Data.Indexes\bin\Release\net10.0\Broiler.Data.Indexes.dll
+  Broiler.Data.Query -> D:\Broiler\Broiler.Data\src\Broiler.Data.Query\bin\Release\net10.0\Broiler.Data.Query.dll
+  Broiler.Data.Sql -> D:\Broiler\Broiler.Data\src\Broiler.Data.Sql\bin\Release\net10.0\Broiler.Data.Sql.dll
+  Broiler.Data.AdoNet -> D:\Broiler\Broiler.Data\src\Broiler.Data.AdoNet\bin\Release\net10.0\Broiler.Data.AdoNet.dll
+  Broiler.Data.AotBenchmark -> D:\Broiler\Broiler.Data\tests\Broiler.Data.AotBenchmark\bin\Release\net10.0\win-x64\Broiler.Data.AotBenchmark.dll
+  Generating native code
+  Broiler.Data.AotBenchmark -> D:\Broiler\Broiler.Data\tests\Broiler.Data.AotBenchmark\bin\Release\net10.0\win-x64\publish\

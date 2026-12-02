@@ -1,6 +1,7 @@
 namespace Broiler.Data.Tables;
 
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using Broiler.Data.Core;
 
 internal sealed class Table : IColumnSelectiveTable
@@ -10,16 +11,24 @@ internal sealed class Table : IColumnSelectiveTable
     private readonly IImmutablePayloadStore? _immutableStore;
     private readonly string _recordKeyPrefix;
     private readonly object _syncLock = new();
-    private readonly Dictionary<long, string> _recordKeys;
+    private Dictionary<long, string> _recordKeys;
+    private readonly TableDatabase _database;
     private long _nextRecordId;
 
     public string Name => Schema.TableName;
     public TableSchema Schema { get; }
     public bool IsTransactionalView => false;
+    internal void ThrowIfUnavailable() => _database.ThrowIfStoreUnavailable();
+    internal bool HasDerivedMembership { get; private set; }
+    internal bool CanDeriveMembership => _store is IDerivedTableMembershipStore { SupportsDerivedTableMembership: true };
 
     public event Action<Record>? RecordInserted;
     public event Action<Record, Record>? RecordUpdated;
     public event Action<Record>? RecordDeleted;
+
+    internal event Action<Record>? IndexRecordInserted;
+    internal event Action<Record, Record>? IndexRecordUpdated;
+    internal event Action<Record>? IndexRecordDeleted;
 
     public long Count
     {
@@ -27,13 +36,15 @@ internal sealed class Table : IColumnSelectiveTable
         {
             lock (_syncLock)
             {
+                _database.ThrowIfStoreUnavailable();
                 return _recordKeys.Count;
             }
         }
     }
 
-    public Table(IKeyValueStore store, TableSchema schema, long nextRecordId, HashSet<long> recordIds)
+    public Table(TableDatabase database, IKeyValueStore store, TableSchema schema, long nextRecordId, HashSet<long>? recordIds)
     {
+        _database = database;
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _spanStore = store as ISpanReadableStore;
         _immutableStore = store as IImmutablePayloadStore;
@@ -41,7 +52,12 @@ internal sealed class Table : IColumnSelectiveTable
         _recordKeyPrefix = $"data.{schema.TableName}.rec.";
         _nextRecordId = nextRecordId;
 
-        if (recordIds != null && recordIds.Count > 0)
+        if (recordIds == null)
+        {
+            HasDerivedMembership = true;
+            _recordKeys = ReadDerivedRecords();
+        }
+        else
         {
             _recordKeys = new Dictionary<long, string>(recordIds.Count);
             foreach (long id in recordIds)
@@ -49,13 +65,7 @@ internal sealed class Table : IColumnSelectiveTable
                 _recordKeys[id] = string.Concat(_recordKeyPrefix, id);
             }
         }
-        else
-        {
-            _recordKeys = [];
-        }
     }
-
-    internal Func<bool>? IsTransactionActive { get; set; }
 
     internal long NextRecordId
     {
@@ -81,47 +91,64 @@ internal sealed class Table : IColumnSelectiveTable
         return string.Concat(_recordKeyPrefix, recordId);
     }
 
-    internal void ApplyCommitted(long nextRecordId, HashSet<long> recordIds)
+    internal Dictionary<long, string> PrepareCommittedRecords(HashSet<long> recordIds)
+    {
+        lock (_syncLock)
+        {
+            var keys = new Dictionary<long, string>(recordIds.Count);
+            foreach (long id in recordIds)
+            {
+                keys[id] = _recordKeys.TryGetValue(id, out string? key) ? key : string.Concat(_recordKeyPrefix, id);
+            }
+            return keys;
+        }
+    }
+
+    internal void ApplyCommitted(long nextRecordId, Dictionary<long, string> recordKeys, bool derived)
     {
         lock (_syncLock)
         {
             _nextRecordId = nextRecordId;
-
-            // Remove deleted IDs
-            if (_recordKeys.Count > 0)
-            {
-                List<long>? toRemove = null;
-                foreach (long existingId in _recordKeys.Keys)
-                {
-                    if (!recordIds.Contains(existingId))
-                    {
-                        toRemove ??= [];
-                        toRemove.Add(existingId);
-                    }
-                }
-                if (toRemove != null)
-                {
-                    foreach (long id in toRemove)
-                    {
-                        _recordKeys.Remove(id);
-                    }
-                }
-            }
-
-            // Add newly inserted IDs without reallocating keys for unchanged records
-            foreach (long id in recordIds)
-            {
-                if (!_recordKeys.ContainsKey(id))
-                {
-                    _recordKeys[id] = string.Concat(_recordKeyPrefix, id);
-                }
-            }
+            _recordKeys = recordKeys;
+            HasDerivedMembership = derived;
         }
     }
 
-    internal void FireInserted(Record record) => RecordInserted?.Invoke(record);
-    internal void FireUpdated(Record oldRecord, Record newRecord) => RecordUpdated?.Invoke(oldRecord, newRecord);
-    internal void FireDeleted(Record record) => RecordDeleted?.Invoke(record);
+    internal void IndexInserted(Record record) => IndexRecordInserted?.Invoke(record);
+    internal void IndexUpdated(Record oldRecord, Record newRecord) => IndexRecordUpdated?.Invoke(oldRecord, newRecord);
+    internal void IndexDeleted(Record record) => IndexRecordDeleted?.Invoke(record);
+
+    // Observers receive detached records and cannot alter the outcome or an index key.
+    internal void FireInserted(Record record) => Notify(RecordInserted, record);
+    internal void FireUpdated(Record oldRecord, Record newRecord)
+    {
+        foreach (Action<Record, Record> observer in Delegate.EnumerateInvocationList(RecordUpdated))
+        {
+            try
+            {
+                RecordObserverScope.Enter();
+                try { observer(oldRecord.Copy(), newRecord.Copy()); }
+                finally { RecordObserverScope.Exit(); }
+            }
+            catch (Exception) { }
+        }
+    }
+
+    internal void FireDeleted(Record record) => Notify(RecordDeleted, record);
+
+    private static void Notify(Action<Record>? observers, Record record)
+    {
+        foreach (Action<Record> observer in Delegate.EnumerateInvocationList(observers))
+        {
+            try
+            {
+                RecordObserverScope.Enter();
+                try { observer(record.Copy()); }
+                finally { RecordObserverScope.Exit(); }
+            }
+            catch (Exception) { }
+        }
+    }
 
     public static string RecordKey(string tableName, long recordId) =>
         $"data.{tableName}.rec.{recordId}";
@@ -131,31 +158,10 @@ internal sealed class Table : IColumnSelectiveTable
 
     public long Insert(Record record)
     {
-        if (IsTransactionActive?.Invoke() == true)
-        {
-            throw new InvalidOperationException("Cannot perform direct table mutation while a transaction is active on the database.");
-        }
-
-        Record validated = SchemaValidator.ValidateAndClone(record, Schema);
-        byte[] payload = RecordSerializer.Serialize(validated, Schema);
-
-        lock (_syncLock)
-        {
-            long newId = _nextRecordId++;
-            validated.Id = newId;
-            string key = string.Concat(_recordKeyPrefix, newId);
-
-            // 1. Write record payload first
-            _store.Put(key, payload);
-
-            // 2. Update table metadata second
-            _recordKeys[newId] = key;
-            SaveMetadata();
-
-            RecordInserted?.Invoke(validated);
-
-            return newId;
-        }
+        using ITableTransaction transaction = _database.BeginTableMutation(this);
+        long id = transaction.Insert(Name, record);
+        transaction.Commit();
+        return id;
     }
 
     public Record Get(long recordId)
@@ -175,6 +181,7 @@ internal sealed class Table : IColumnSelectiveTable
     {
         lock (_syncLock)
         {
+            ThrowIfUnavailable();
             if (!_recordKeys.TryGetValue(recordId, out string? key))
             {
                 record = null;
@@ -213,6 +220,7 @@ internal sealed class Table : IColumnSelectiveTable
     {
         lock (_syncLock)
         {
+            ThrowIfUnavailable();
             if (!_recordKeys.TryGetValue(recordId, out string? key))
             {
                 record = null;
@@ -253,6 +261,7 @@ internal sealed class Table : IColumnSelectiveTable
 
         lock (_syncLock)
         {
+            ThrowIfUnavailable();
             if (!_recordKeys.TryGetValue(recordId, out string? key))
             {
                 payload = null;
@@ -265,113 +274,32 @@ internal sealed class Table : IColumnSelectiveTable
 
     public bool Update(long recordId, Record record)
     {
-        if (IsTransactionActive?.Invoke() == true)
-        {
-            throw new InvalidOperationException("Cannot perform direct table mutation while a transaction is active on the database.");
-        }
-
-        Record validated = SchemaValidator.ValidateAndClone(record, Schema);
-        validated.Id = recordId;
-        byte[] payload = RecordSerializer.Serialize(validated, Schema);
-
-        Record? oldRecord = null;
-        lock (_syncLock)
-        {
-            if (!_recordKeys.TryGetValue(recordId, out string? key))
-            {
-                return false;
-            }
-
-            if (RecordUpdated != null)
-            {
-                if (_spanStore != null)
-                {
-                    _spanStore.TryRead(
-                        key,
-                        (recordId, Schema),
-                        static (data, state) => RecordSerializer.Deserialize(data, state.recordId, state.Schema),
-                        out oldRecord);
-                }
-                else if (_store.TryGet(key, out byte[]? oldBytes))
-                {
-                    oldRecord = RecordSerializer.Deserialize(oldBytes, recordId, Schema);
-                }
-            }
-
-            _store.Put(key, payload);
-        }
-
-        if (oldRecord != null)
-        {
-            RecordUpdated?.Invoke(oldRecord, validated);
-        }
-
-        return true;
+        using ITableTransaction transaction = _database.BeginTableMutation(this);
+        bool updated = transaction.Update(Name, recordId, record);
+        transaction.Commit();
+        return updated;
     }
 
     public bool Delete(long recordId)
     {
-        if (IsTransactionActive?.Invoke() == true)
-        {
-            throw new InvalidOperationException("Cannot perform direct table mutation while a transaction is active on the database.");
-        }
-
-        Record? oldRecord = null;
-        lock (_syncLock)
-        {
-            if (!_recordKeys.Remove(recordId, out string? key))
-            {
-                return false;
-            }
-
-            if (RecordDeleted != null)
-            {
-                if (_spanStore != null)
-                {
-                    _spanStore.TryRead(
-                        key,
-                        (recordId, Schema),
-                        static (data, state) => RecordSerializer.Deserialize(data, state.recordId, state.Schema),
-                        out oldRecord);
-                }
-                else if (_store.TryGet(key, out byte[]? oldBytes))
-                {
-                    oldRecord = RecordSerializer.Deserialize(oldBytes, recordId, Schema);
-                }
-            }
-
-            // 1. Update metadata first so record is removed from active IDs
-            SaveMetadata();
-
-            // 2. Remove record payload second
-            _store.Delete(key);
-        }
-
-        if (oldRecord != null)
-        {
-            RecordDeleted?.Invoke(oldRecord);
-        }
-
-        return true;
+        using ITableTransaction transaction = _database.BeginTableMutation(this);
+        bool deleted = transaction.Delete(Name, recordId);
+        transaction.Commit();
+        return deleted;
     }
 
     public bool Contains(long recordId)
     {
         lock (_syncLock)
         {
+            _database.ThrowIfStoreUnavailable();
             return _recordKeys.ContainsKey(recordId);
         }
     }
 
     public IEnumerable<Record> EnumerateRecords()
     {
-        long[] ids;
-        lock (_syncLock)
-        {
-            ids = [.. _recordKeys.Keys];
-        }
-
-        foreach (long id in ids)
+        foreach (long id in GetRecordIds())
         {
             if (TryGet(id, out Record? record))
             {
@@ -384,26 +312,90 @@ internal sealed class Table : IColumnSelectiveTable
     {
         lock (_syncLock)
         {
+            _database.ThrowIfStoreUnavailable();
             return [.. _recordKeys.Keys];
         }
     }
 
-    internal void SaveMetadata()
+    internal void StageCreation(IStoreTransaction transaction)
     {
-        byte[] schemaBytes = TableMetadataSerializer.SerializeSchema(Schema, _nextRecordId, _recordKeys.Keys);
-        _store.Put(SchemaKey(Name), schemaBytes);
+        HasDerivedMembership = CanDeriveMembership;
+        if (HasDerivedMembership) StageMembershipMigration(transaction, _nextRecordId, []);
+        byte[] schemaBytes = TableMetadataSerializer.SerializeSchema(
+            Schema, _nextRecordId, HasDerivedMembership ? null : _recordKeys.Keys);
+        transaction.Put(SchemaKey(Name), schemaBytes);
     }
 
-    internal void DeleteAllRecordsAndMetadata()
+    internal void StageMembershipMigration(IStoreTransaction transaction, long nextRecordId, HashSet<long> finalIds)
+    {
+        // A legacy schema was authoritative. Unlisted payloads must not become visible after migration.
+        foreach (var (id, key) in GetPhysicalRecords())
+        {
+            if (!finalIds.Contains(id)) transaction.Delete(key);
+        }
+
+        foreach (long id in finalIds)
+        {
+            if (id <= 0 || id >= nextRecordId ||
+                (_recordKeys.TryGetValue(id, out string? key) && !_store.Contains(key)))
+            {
+                throw new InvalidDataException($"Invalid legacy membership for record {id} in table '{Name}'.");
+            }
+        }
+    }
+
+    private Dictionary<long, string> ReadDerivedRecords()
+    {
+        var records = new Dictionary<long, string>();
+        foreach (var (id, key) in GetPhysicalRecords().OrderBy(record => record.Id))
+        {
+            if (id >= _nextRecordId)
+            {
+                throw new InvalidDataException($"Record {id} in table '{Name}' is beyond the allocated ID range.");
+            }
+
+            records.Add(id, key);
+        }
+        return records;
+    }
+
+    private IEnumerable<(long Id, string Key)> GetPhysicalRecords()
+    {
+        if (_store is not IDerivedTableMembershipStore { SupportsDerivedTableMembership: true } store)
+        {
+            throw new InvalidDataException($"Derived membership for table '{Name}' requires a journal store.");
+        }
+
+        foreach (string key in store.GetCommittedKeys(_recordKeyPrefix))
+        {
+            ReadOnlySpan<char> suffix = key.AsSpan(_recordKeyPrefix.Length);
+            // Exclude noncanonical keys and record keys from table names sharing this prefix.
+            if (!suffix.IsEmpty && suffix[0] is >= '1' and <= '9' &&
+                long.TryParse(suffix, NumberStyles.None, CultureInfo.InvariantCulture, out long id) &&
+                suffix.IndexOfAnyExceptInRange('0', '9') < 0)
+            {
+                yield return (id, key);
+            }
+        }
+    }
+
+    internal void StageDeletion(IStoreTransaction transaction)
     {
         lock (_syncLock)
         {
             foreach (string key in _recordKeys.Values)
             {
-                _store.Delete(key);
+                transaction.Delete(key);
             }
+            transaction.Delete(SchemaKey(Name));
+        }
+    }
+
+    internal void ClearRecords()
+    {
+        lock (_syncLock)
+        {
             _recordKeys.Clear();
-            _store.Delete(SchemaKey(Name));
         }
     }
 }

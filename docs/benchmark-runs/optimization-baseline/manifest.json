@@ -1,0 +1,109 @@
+{
+  "data": {
+    "head": "a3cd22106ca595d9d8b86c77caf1ecb710e579a4",
+    "production_source_sha256": "8263aaeb5dde83934d76735e8eef980953034159508df71f7ed8eaf83f9a366a"
+  },
+  "mail": {
+    "head": "22650e0ab0e137be6a177dcbb48acdf113e7699f",
+    "production_source_sha256": "d45f89b51145dce1406f75449f84c9068221ba52d704becfac44948100061ecd"
+  },
+  "environment": {
+    "cpu": "AMD Ryzen 7 5800X 8-Core Processor",
+    "ram_bytes": 34276364288,
+    "os": "Windows-10-10.0.26200-SP0",
+    "logical_processors": 16,
+    "filesystem_root": "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{e3879424-b635-4334-9138-102241d4c5a6}\\Temp",
+    "free_storage_bytes": 50465443840,
+    "dotnet_sdk": "10.0.404"
+  },
+  "runs": {
+    "queries-membership": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--optimization",
+        "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{e3879424-b635-4334-9138-102241d4c5a6}\\Temp\\broiler-opt-9y6kwsti",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\optimization-baseline\\queries-membership.jsonl"
+      ],
+      "seconds": 120,
+      "status": "passed"
+    },
+    "mail-10000-1": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Mail\\eng\\Broiler.Mail.StorageProbe\\bin\\Release\\net10.0\\Broiler.Mail.StorageProbe.dll",
+        "--optimization-mail",
+        "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{e3879424-b635-4334-9138-102241d4c5a6}\\Temp\\broiler-opt-7vu2uwuh",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\optimization-baseline\\mail-10000-1.jsonl",
+        "10000"
+      ],
+      "seconds": 120,
+      "status": "passed"
+    },
+    "payload-1": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--payload",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\optimization-baseline\\payload-1.jsonl",
+        "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{e3879424-b635-4334-9138-102241d4c5a6}\\Temp\\broiler-opt-_sn1q37b",
+        "journal",
+        "24"
+      ],
+      "seconds": 120,
+      "status": "passed"
+    },
+    "mail-10000-2": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Mail\\eng\\Broiler.Mail.StorageProbe\\bin\\Release\\net10.0\\Broiler.Mail.StorageProbe.dll",
+        "--optimization-mail",
+        "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{e3879424-b635-4334-9138-102241d4c5a6}\\Temp\\broiler-opt-oee6k89f",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\optimization-baseline\\mail-10000-2.jsonl",
+        "10000"
+      ],
+      "seconds": 120,
+      "status": "passed"
+    },
+    "payload-2": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--payload",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\optimization-baseline\\payload-2.jsonl",
+        "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{e3879424-b635-4334-9138-102241d4c5a6}\\Temp\\broiler-opt-s1uq2ich",
+        "journal",
+        "24"
+      ],
+      "seconds": 120,
+      "status": "passed"
+    },
+    "mail-10000-3": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Mail\\eng\\Broiler.Mail.StorageProbe\\bin\\Release\\net10.0\\Broiler.Mail.StorageProbe.dll",
+        "--optimization-mail",
+        "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{e3879424-b635-4334-9138-102241d4c5a6}\\Temp\\broiler-opt-at7odf3h",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\optimization-baseline\\mail-10000-3.jsonl",
+        "10000"
+      ],
+      "seconds": 120,
+      "status": "passed"
+    },
+    "payload-3": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--payload",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\optimization-baseline\\payload-3.jsonl",
+        "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{e3879424-b635-4334-9138-102241d4c5a6}\\Temp\\broiler-opt-cokx8zrs",
+        "journal",
+        "24"
+      ],
+      "seconds": 120,
+      "status": "passed"
+    }
+  },
+  "managed_heap_mib": 512,
+  "disk_mib": 192
+}

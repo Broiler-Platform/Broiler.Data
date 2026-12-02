@@ -2,4 +2,9 @@
   <PropertyGroup>
     <Description>Core interfaces and contracts for the Broiler.Data storage engine ecosystem.</Description>
   </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Broiler.Data.File" />
+    <InternalsVisibleTo Include="Broiler.Data.Tables" />
+    <InternalsVisibleTo Include="Broiler.Data.Tests" />
+  </ItemGroup>
 </Project>

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="Microsoft.Diagnostics.Tracing.TraceEvent" HintPath="$(TraceToolDir)/Microsoft.Diagnostics.Tracing.TraceEvent.dll" />
+    <Reference Include="Microsoft.Diagnostics.FastSerialization" HintPath="$(TraceToolDir)/Microsoft.Diagnostics.FastSerialization.dll" />
+  </ItemGroup>
+  <Target Name="RequireTraceEvent" BeforeTargets="ResolveReferences" Condition="!Exists('$(TraceToolDir)/Microsoft.Diagnostics.Tracing.TraceEvent.dll')">
+    <Error Text="Set TraceToolDir to the directory containing the TraceEvent assemblies from dotnet-trace." />
+  </Target>
+</Project>

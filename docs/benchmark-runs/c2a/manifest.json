@@ -1,0 +1,142 @@
+{
+  "data": {
+    "head": "a3cd22106ca595d9d8b86c77caf1ecb710e579a4",
+    "production_source_sha256": "d31d4c6058482e623f76e30c1afdf133f1e3aa556f0e2b43d2b8ba8d34c55889"
+  },
+  "environment": {
+    "cpu": "AMD Ryzen 7 5800X 8-Core Processor",
+    "ram_bytes": 34276364288,
+    "os": "Windows-10-10.0.26200-SP0",
+    "logical_processors": 16,
+    "filesystem_root": "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{d8082a23-ea3e-4eb8-84fe-d73794a9aa2a}\\Temp",
+    "free_storage_bytes": 50425266176,
+    "dotnet_sdk": "10.0.404"
+  },
+  "limits": {
+    "managed_heap_mib": 768,
+    "sampled_disk_mib": 384,
+    "worker_seconds": 150
+  },
+  "runs": {
+    "1000-small": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--checkpoint-matrix",
+        "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{d8082a23-ea3e-4eb8-84fe-d73794a9aa2a}\\Temp\\broiler-c2-vvfxl55w",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\c2a\\1000-small.jsonl",
+        "1000",
+        "small"
+      ],
+      "status": "passed"
+    },
+    "1000-mixed": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--checkpoint-matrix",
+        "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{d8082a23-ea3e-4eb8-84fe-d73794a9aa2a}\\Temp\\broiler-c2-wytm5di7",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\c2a\\1000-mixed.jsonl",
+        "1000",
+        "mixed"
+      ],
+      "status": "passed"
+    },
+    "1000-blob": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--checkpoint-matrix",
+        "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{d8082a23-ea3e-4eb8-84fe-d73794a9aa2a}\\Temp\\broiler-c2-v6ebl0m4",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\c2a\\1000-blob.jsonl",
+        "1000",
+        "blob"
+      ],
+      "status": "passed"
+    },
+    "10000-small": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--checkpoint-matrix",
+        "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{d8082a23-ea3e-4eb8-84fe-d73794a9aa2a}\\Temp\\broiler-c2-i3ae5wzr",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\c2a\\10000-small.jsonl",
+        "10000",
+        "small"
+      ],
+      "status": "passed"
+    },
+    "10000-mixed": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--checkpoint-matrix",
+        "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{d8082a23-ea3e-4eb8-84fe-d73794a9aa2a}\\Temp\\broiler-c2-m4ap9cxz",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\c2a\\10000-mixed.jsonl",
+        "10000",
+        "mixed"
+      ],
+      "status": "passed"
+    },
+    "10000-blob": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--checkpoint-matrix",
+        "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{d8082a23-ea3e-4eb8-84fe-d73794a9aa2a}\\Temp\\broiler-c2-we3wrwi7",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\c2a\\10000-blob.jsonl",
+        "10000",
+        "blob"
+      ],
+      "status": "passed"
+    },
+    "100000-small": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--checkpoint-matrix",
+        "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{d8082a23-ea3e-4eb8-84fe-d73794a9aa2a}\\Temp\\broiler-c2-tjw8hx_3",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\c2a\\100000-small.jsonl",
+        "100000",
+        "small"
+      ],
+      "status": "passed"
+    },
+    "100000-mixed": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--checkpoint-matrix",
+        "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{d8082a23-ea3e-4eb8-84fe-d73794a9aa2a}\\Temp\\broiler-c2-_v7m243o",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\c2a\\100000-mixed.jsonl",
+        "100000",
+        "mixed"
+      ],
+      "status": "passed"
+    },
+    "100000-blob": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--checkpoint-matrix",
+        "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{d8082a23-ea3e-4eb8-84fe-d73794a9aa2a}\\Temp\\broiler-c2-r2pzxk9b",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\c2a\\100000-blob.jsonl",
+        "100000",
+        "blob"
+      ],
+      "status": "passed"
+    },
+    "1000000-small": {
+      "command": [
+        "dotnet",
+        "D:\\Broiler\\Broiler.Data\\tests\\Broiler.Data.Benchmark\\bin\\Release\\net10.0\\Broiler.Data.Benchmark.dll",
+        "--checkpoint-matrix",
+        "C:\\Users\\proof\\AppData\\Local\\Packages\\openai.codex_2p2nqsd0c76g0\\AC\\#!sandbox.{d8082a23-ea3e-4eb8-84fe-d73794a9aa2a}\\Temp\\broiler-c2-a60hvyyr",
+        "D:\\Broiler\\Broiler.Data\\docs\\benchmark-runs\\c2a\\1000000-small.jsonl",
+        "1000000",
+        "small"
+      ],
+      "status": "passed"
+    }
+  }
+}

@@ -93,8 +93,7 @@ public sealed class TableTransaction : ITableTransaction
             long newId = staging.NextRecordId++;
             validated.Id = newId;
 
-            byte[] payload = RecordSerializer.Serialize(validated, staging.Table.Schema);
-            _storeTx.Put(staging.Table.GetKeyForRecord(newId), payload);
+            StageRecord(staging.Table, validated);
 
             staging.AddedIds.Add(newId);
             staging.RemovedIds.Remove(newId);
@@ -125,13 +124,26 @@ public sealed class TableTransaction : ITableTransaction
             Record validated = SchemaValidator.ValidateAndClone(record, staging.Table.Schema);
             validated.Id = recordId;
 
-            byte[] payload = RecordSerializer.Serialize(validated, staging.Table.Schema);
-            _storeTx.Put(staging.Table.GetKeyForRecord(recordId), payload);
+            StageRecord(staging.Table, validated);
 
             staging.StagedRecords[recordId] = validated;
             staging.MutationEvents.Add(new UpdateEvent(oldRecord, validated));
 
             return true;
+        }
+    }
+
+    private void StageRecord(Table table, Record record)
+    {
+        string key = table.GetKeyForRecord(record.Id);
+        byte[] payload = RecordSerializer.Serialize(record, table.Schema);
+        if (_storeTx is StagedStoreTransaction staged)
+        {
+            staged.PutOwned(key, payload);
+        }
+        else
+        {
+            _storeTx.Put(key, payload);
         }
     }
 
@@ -177,7 +189,8 @@ public sealed class TableTransaction : ITableTransaction
     public bool TryGet(string tableName, long recordId, [NotNullWhen(true)] out Record? record) =>
         TryGetColumns(tableName, recordId, columnMask: null, out record);
 
-    internal bool TryGetColumns(string tableName, long recordId, bool[]? columnMask, [NotNullWhen(true)] out Record? record)
+    internal bool TryGetColumns(string tableName, long recordId, bool[]? columnMask, [NotNullWhen(true)] out Record? record,
+        Func<Record, bool>? filter = null)
     {
         ThrowIfInactive();
         ArgumentException.ThrowIfNullOrWhiteSpace(tableName);
@@ -186,7 +199,7 @@ public sealed class TableTransaction : ITableTransaction
         {
             ThrowIfInactive();
             TableStagingState? staging = _stagedTables.GetValueOrDefault(tableName);
-            return TryGetInternal(tableName, recordId, staging, columnMask, out record);
+            return TryGetInternal(tableName, recordId, staging, columnMask, out record, detachStaged: true, filter: filter);
         }
     }
 
@@ -246,6 +259,24 @@ public sealed class TableTransaction : ITableTransaction
         }
     }
 
+    internal IReadOnlyCollection<long> MergeIndexCandidates(string tableName, IReadOnlyCollection<long> committedIds)
+    {
+        lock (_syncLock)
+        {
+            ThrowIfInactive();
+            if (!_stagedTables.TryGetValue(tableName, out TableStagingState? staging))
+            {
+                return committedIds.Count <= 1 ? committedIds : committedIds.Order().ToArray();
+            }
+
+            var ids = new HashSet<long>(committedIds);
+            ids.UnionWith(staging.StagedRecords.Keys);
+            ids.ExceptWith(staging.RemovedIds);
+            // Match transaction scan order, including queries with an unordered LIMIT or OFFSET.
+            return ids.Order().ToArray();
+        }
+    }
+
     /// <summary>
     /// Gets the number of active records for the specified table within this transaction.
     /// </summary>
@@ -270,10 +301,10 @@ public sealed class TableTransaction : ITableTransaction
 
             _completed = true;
 
+            bool storeCommitStarted = false;
             try
             {
-                // 1. Stage updated table schema metadata for all modified tables (compute finalIds once per table)
-                List<(TableStagingState Staging, HashSet<long>? FinalIds)> stagedCommits = new(_stagedTables.Count);
+                var stagedCommits = new List<(TableStagingState Staging, Dictionary<long, string> RecordKeys, bool Derived)>(_stagedTables.Count);
                 foreach (TableStagingState staging in _stagedTables.Values)
                 {
                     bool idsChanged = staging.AddedIds.Count > 0 || staging.RemovedIds.Count > 0;
@@ -283,51 +314,65 @@ public sealed class TableTransaction : ITableTransaction
                         finalIds.UnionWith(staging.AddedIds);
                         finalIds.ExceptWith(staging.RemovedIds);
 
-                        byte[] schemaBytes = TableMetadataSerializer.SerializeSchema(
-                            staging.Table.Schema,
-                            staging.NextRecordId,
-                            finalIds);
+                        Table table = staging.Table;
+                        bool derived = table.CanDeriveMembership;
+                        bool migrating = derived && !table.HasDerivedMembership;
+                        if (migrating) table.StageMembershipMigration(_storeTx, staging.NextRecordId, finalIds);
+                        if (!derived || migrating || staging.NextRecordId != table.NextRecordId)
+                        {
+                            byte[] schemaBytes = TableMetadataSerializer.SerializeSchema(
+                                table.Schema, staging.NextRecordId, derived ? null : finalIds);
+                            _storeTx.Put(Table.SchemaKey(table.Name), schemaBytes);
+                        }
 
-                        _storeTx.Put(Table.SchemaKey(staging.Table.Name), schemaBytes);
-                        stagedCommits.Add((staging, finalIds));
-                    }
-                    else
-                    {
-                        stagedCommits.Add((staging, null));
+                        stagedCommits.Add((staging, table.PrepareCommittedRecords(finalIds), derived));
                     }
                 }
 
-                // 2. Commit store transaction atomically
+                storeCommitStarted = true;
                 _storeTx.Commit();
 
-                // 3. Update table in-memory state and replay events to update secondary indexes
-                foreach (var (staging, finalIds) in stagedCommits)
+                foreach (var (staging, recordKeys, derived) in stagedCommits)
                 {
-                    if (finalIds != null)
-                    {
-                        staging.Table.ApplyCommitted(staging.NextRecordId, finalIds);
-                    }
-
-                    foreach (MutationEvent ev in staging.MutationEvents)
-                    {
-                        switch (ev)
-                        {
-                            case InsertEvent ins:
-                                staging.Table.FireInserted(ins.Record);
-                                break;
-                            case UpdateEvent upd:
-                                staging.Table.FireUpdated(upd.OldRecord, upd.NewRecord);
-                                break;
-                            case DeleteEvent del:
-                                staging.Table.FireDeleted(del.OldRecord);
-                                break;
-                        }
-                    }
+                    staging.Table.ApplyCommitted(staging.NextRecordId, recordKeys, derived);
                 }
+                NotifyMutations(indexes: true);
+            }
+            catch when (!storeCommitStarted)
+            {
+                _storeTx.Rollback();
+                throw;
             }
             finally
             {
                 _database.OnTransactionCompleted(this);
+            }
+        }
+
+        NotifyMutations(indexes: false);
+    }
+
+    private void NotifyMutations(bool indexes)
+    {
+        foreach (TableStagingState staging in _stagedTables.Values)
+        {
+            foreach (MutationEvent mutation in staging.MutationEvents)
+            {
+                switch (mutation)
+                {
+                    case InsertEvent insert:
+                        if (indexes) staging.Table.IndexInserted(insert.Record);
+                        else staging.Table.FireInserted(insert.Record);
+                        break;
+                    case UpdateEvent update:
+                        if (indexes) staging.Table.IndexUpdated(update.OldRecord, update.NewRecord);
+                        else staging.Table.FireUpdated(update.OldRecord, update.NewRecord);
+                        break;
+                    case DeleteEvent delete:
+                        if (indexes) staging.Table.IndexDeleted(delete.OldRecord);
+                        else staging.Table.FireDeleted(delete.OldRecord);
+                        break;
+                }
             }
         }
     }
@@ -394,7 +439,9 @@ public sealed class TableTransaction : ITableTransaction
         long recordId,
         TableStagingState? staging,
         bool[]? columnMask,
-        [NotNullWhen(true)] out Record? record)
+        [NotNullWhen(true)] out Record? record,
+        bool detachStaged = false,
+        Func<Record, bool>? filter = null)
     {
         if (staging != null)
         {
@@ -406,12 +453,20 @@ public sealed class TableTransaction : ITableTransaction
 
             if (staging.StagedRecords.TryGetValue(recordId, out record))
             {
+                if (filter != null && !filter(record))
+                {
+                    record = null;
+                    return false;
+                }
+                if (detachStaged) record = record.Copy(columnMask);
                 return true;
             }
         }
 
         Table table = _database.GetTableInternal(tableName);
-        return table.TryGetColumns(recordId, columnMask, out record);
+        if (table.TryGetColumns(recordId, columnMask, out record) && (filter == null || filter(record))) return true;
+        record = null;
+        return false;
     }
 
     private Record GetInternal(string tableName, long recordId, TableStagingState staging)

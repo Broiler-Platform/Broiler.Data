@@ -65,7 +65,7 @@ jobs:
               -o artifacts
           done
 
-      - name: Verify consumer restore from nuget.org (dry run)
+      - name: Verify package contents and consumer restore
         if: matrix.os == 'ubuntu-24.04'
         shell: pwsh
         run: ./eng/verify-feed.ps1
@@ -75,5 +75,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: nuget-packages
-          path: artifacts/*.nupkg
+          path: |
+            artifacts/*.nupkg
+            artifacts/*.snupkg
           if-no-files-found: error

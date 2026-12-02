@@ -159,13 +159,27 @@ public sealed class BroilerConnection : DbConnection
                 }
                 else
                 {
-                    _store = new FileKeyValueStore(builder.DataSource);
+                    _store = new FileKeyValueStore(builder.DataSource, builder.UseJournal);
                 }
                 _ownsStore = true;
             }
 
-            _database = new TableDatabase(_store!);
-            _indexManager = new IndexManager(_database, _store!);
+            try
+            {
+                _database = new TableDatabase(_store!);
+                _indexManager = new IndexManager(_database, _store!);
+            }
+            catch
+            {
+                _database?.Dispose();
+                _database = null;
+                if (_ownsStore)
+                {
+                    _store?.Dispose();
+                    _store = null;
+                }
+                throw;
+            }
         }
 
         if (_indexManager == null && _store != null)
@@ -210,6 +224,20 @@ public sealed class BroilerConnection : DbConnection
         }
 
         _state = ConnectionState.Closed;
+    }
+
+    /// <summary>
+    /// Checkpoints an open journal-backed file database between transactions.
+    /// </summary>
+    /// <param name="minimumJournalBytes">Minimum existing journal suffix size before a checkpoint is performed.</param>
+    /// <param name="maximumTemporaryBytes">Maximum logical length of the temporary checkpoint candidate.</param>
+    /// <returns>True if the checkpoint was installed, otherwise false when the journal is below the threshold or empty.</returns>
+    public bool Checkpoint(long minimumJournalBytes = 1, long maximumTemporaryBytes = long.MaxValue)
+    {
+        ThrowIfNotOpen();
+        if (_store is not FileKeyValueStore fileStore)
+            throw new InvalidOperationException("Checkpoint requires a file-backed connection with journaling enabled.");
+        return fileStore.Checkpoint(minimumJournalBytes, maximumTemporaryBytes);
     }
 
     /// <summary>
