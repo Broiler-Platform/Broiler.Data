@@ -1,0 +1,114 @@
+name: Publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      version-suffix:
+        description: 'Optional preview.N (unused and at least the next preview). Empty selects automatically.'
+        type: string
+        default: ''
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: Resolve preview version
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          # Release tags are half of the cumulative version baseline, so the
+          # resolver needs the full tag list rather than a shallow checkout.
+          fetch-depth: 0
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - name: Require a NuGet.org API key
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_TOKEN }}
+        run: |
+          if [ -z "$NUGET_API_KEY" ]; then
+            echo "::error::Publishing to nuget.org needs the NUGET_TOKEN repository secret."
+            exit 1
+          fi
+      - name: Resolve version
+        id: version
+        env:
+          VERSION_SUFFIX: ${{ inputs.version-suffix }}
+        run: node eng/resolve-preview-version.mjs
+
+  validate:
+    name: Validate and pack
+    needs: version
+    uses: ./.github/workflows/ci.yml
+    with:
+      package-version: ${{ needs.version.outputs.version }}
+
+  publish:
+    name: Publish to nuget.org
+    needs: [version, validate]
+    runs-on: ubuntu-24.04
+    permissions:
+      # Recording the published preview as a tag is what keeps the next run's
+      # version baseline cumulative even if the package is later unlisted.
+      contents: write
+    env:
+      PACKAGE_VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+      - name: Check out
+        uses: actions/checkout@v7
+      - name: Download validated packages
+        uses: actions/download-artifact@v8
+        with:
+          name: nuget-packages
+          path: artifacts
+      - name: Verify consumer restore
+        shell: pwsh
+        run: ./eng/verify-feed.ps1
+      - name: Push to NuGet.org
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_TOKEN }}
+        run: >
+          dotnet nuget push 'artifacts/*.nupkg'
+          --source https://api.nuget.org/v3/index.json
+          --api-key "$NUGET_API_KEY"
+      # Pushed with the default GITHUB_TOKEN, which by design does not start a new
+      # workflow run - so this tag does not re-trigger the `push: tags` path above
+      # and try to publish the same version a second time. A PAT would.
+      - name: Record the published preview as a tag
+        if: github.event_name != 'push'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git tag -a "v$PACKAGE_VERSION" -m "Broiler.Data $PACKAGE_VERSION"
+          git push origin "v$PACKAGE_VERSION"
+      - name: Summary
+        run: |
+          {
+            echo "### Broiler.Data $PACKAGE_VERSION"
+            echo
+            echo 'Published to nuget.org.'
+            echo
+            echo '```'
+            ls -1 artifacts
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

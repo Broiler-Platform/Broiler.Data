@@ -236,7 +236,7 @@ public sealed class BroilerCommand : DbCommand
 
     /// <inheritdoc />
     protected override DbDataReader ExecuteDbDataReader(CommandBehavior behavior) =>
-        ExecuteReader(behavior);
+        ExecuteReader();
 
     private IReadOnlyList<SqlStatement> GetOrParseStatements()
     {

@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      package-version:
+        description: Resolved preview version for a publish run
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+env:
+  BroilerDataVersion: ${{ inputs.package-version }}
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.os }} / Release
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Test preview version selection
+        run: node --test eng/resolve-preview-version.test.mjs
+
+      - name: Build
+        run: dotnet build Broiler.Data.slnx -c Release --nologo
+
+      - name: Test
+        run: dotnet test Broiler.Data.slnx -c Release --no-build --nologo
+
+      - name: Pack libraries
+        if: matrix.os == 'ubuntu-24.04'
+        run: |
+          set -e
+          for project in src/*/*.csproj; do
+            dotnet pack "$project" -c Release --no-build --nologo \
+              -o artifacts
+          done
+
+      - name: Verify consumer restore from nuget.org (dry run)
+        if: matrix.os == 'ubuntu-24.04'
+        shell: pwsh
+        run: ./eng/verify-feed.ps1
+
+      - name: Upload packages
+        if: matrix.os == 'ubuntu-24.04'
+        uses: actions/upload-artifact@v7
+        with:
+          name: nuget-packages
+          path: artifacts/*.nupkg
+          if-no-files-found: error
