@@ -5,6 +5,7 @@ using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
 using Broiler.Data.Core;
+using Microsoft.Win32.SafeHandles;
 using File = System.IO.File;
 
 internal enum CheckpointStage
@@ -31,6 +32,7 @@ public sealed partial class FileKeyValueStore
 {
     private const int CheckpointBufferSize = 64 * 1024;
     private const string CheckpointSuffix = ".checkpoint.tmp";
+    private bool _checkpointActive;
 
     internal static string GetCheckpointCandidatePath(string path, JournalHeader header) =>
         path + "." + Convert.ToHexString(header.Generation) + CheckpointSuffix;
@@ -40,7 +42,7 @@ public sealed partial class FileKeyValueStore
     /// </summary>
     /// <param name="minimumJournalBytes">Only checkpoint when the existing journal suffix reaches this size.</param>
     /// <param name="maximumTemporaryBytes">Maximum logical length of the checkpoint candidate, including its header.</param>
-    /// <returns>True when a checkpoint is installed. False when the journal suffix is empty or below the threshold.</returns>
+    /// <returns>True when a checkpoint is installed. False if maintenance is unnecessary or the captured generation becomes stale.</returns>
     /// <exception cref="InvalidOperationException">The journal is disabled, a transaction is active, or the call is reentrant.</exception>
     /// <exception cref="IOException">A candidate exceeds the temporary byte limit or maintenance encounters an I/O failure.</exception>
     public bool Checkpoint(long minimumJournalBytes = 1, long maximumTemporaryBytes = long.MaxValue) =>
@@ -54,6 +56,12 @@ public sealed partial class FileKeyValueStore
         if (RecordObserverScope.IsActive || _syncLock.IsHeldByCurrentThread)
             throw new InvalidOperationException("Checkpoint cannot run inside a record observer or a store operation.");
 
+        bool large;
+        lock (_syncLock)
+            large = _journal?.Header.Large == true;
+        if (large)
+            return CheckpointLarge(fault, minimumJournalBytes, maximumTemporaryBytes);
+
         lock (_syncLock)
         {
             ThrowIfUnavailable();
@@ -65,8 +73,9 @@ public sealed partial class FileKeyValueStore
                 return false;
 
             fault?.Invoke(CheckpointStage.Requested);
-            int snapshotLength = MeasureCheckpointSnapshot();
+            long snapshotLength = MeasureCheckpointSnapshot();
             long temporaryBytes = (long)TransactionJournal.CheckpointHeaderSize + snapshotLength;
+            CheckFileBudget(temporaryBytes);
             if (temporaryBytes > maximumTemporaryBytes)
                 throw new IOException($"Checkpoint requires {temporaryBytes} temporary bytes, above the limit of {maximumTemporaryBytes}.");
 
@@ -111,6 +120,109 @@ public sealed partial class FileKeyValueStore
                 }
             }
             return true;
+        }
+    }
+
+    private bool CheckpointLarge(Action<CheckpointStage>? fault, long minimumJournalBytes, long maximumTemporaryBytes)
+    {
+        TransactionJournal current;
+        Dictionary<string, StoredValue> captured;
+        FileStream source;
+        ulong cut;
+        long fileBudget;
+        lock (_syncLock)
+        {
+            ThrowIfUnavailable();
+            if (_activeTransaction != null)
+                throw new InvalidOperationException("Checkpoint requires a store with no active transaction.");
+            current = _journal!;
+            if (_checkpointActive || current.Sequence == current.Header.CheckpointSequence ||
+                current.JournalBytes < minimumJournalBytes)
+                return false;
+
+            fault?.Invoke(CheckpointStage.Requested);
+            cut = current.Sequence;
+            fileBudget = _maximumFileBytes;
+            captured = new Dictionary<string, StoredValue>(_entries, StringComparer.Ordinal);
+            source = new FileStream(_filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete,
+                bufferSize: 1);
+            _checkpointActive = true;
+        }
+
+        string? temporary = null;
+        bool ownsCandidate = false;
+        TransactionJournal? candidate = null;
+        try
+        {
+            var relocated = new Dictionary<string, StoredValue>(captured.Count, StringComparer.Ordinal);
+            long snapshotLength;
+            long temporaryBytes;
+            using (source)
+            {
+                snapshotLength = MeasureCheckpointSnapshot(captured, large: true);
+                temporaryBytes = TransactionJournal.CheckpointHeaderSize + snapshotLength;
+                long limit = Math.Min(fileBudget, maximumTemporaryBytes);
+                if (temporaryBytes > limit)
+                    throw new IOException($"Checkpoint requires {temporaryBytes} bytes, above the limit of {limit}.");
+
+                temporary = GetCheckpointCandidatePath(_filePath, current.Header);
+                fault?.Invoke(CheckpointStage.RemovingOrphan);
+                File.Delete(temporary);
+                fault?.Invoke(CheckpointStage.OrphanRemoved);
+                using var destination = new FileStream(temporary, FileMode.CreateNew, FileAccess.ReadWrite,
+                    FileShare.None, CheckpointBufferSize);
+                ownsCandidate = true;
+                fault?.Invoke(CheckpointStage.SnapshotCreated);
+                _beforeSnapshotWrite?.Invoke(destination);
+                destination.Position = TransactionJournal.CheckpointHeaderSize;
+                byte[] hash = WriteCheckpointSnapshot(destination, fault, relocated: relocated, entries: captured,
+                    sourceHandle: source.SafeFileHandle);
+                destination.Position = 0;
+                TransactionJournal.WriteHeader(destination, snapshotLength, hash, cut, large: true);
+                fault?.Invoke(CheckpointStage.SnapshotWritten);
+                _flushSnapshot(destination);
+                fault?.Invoke(CheckpointStage.SnapshotFlushed);
+            }
+
+            candidate = OpenVerifiedCheckpoint(temporary, cut);
+            fault?.Invoke(CheckpointStage.CandidateVerified);
+            fault?.Invoke(CheckpointStage.BeforeInstall);
+            lock (_syncLock)
+            {
+                ThrowIfUnavailable();
+                if (_activeTransaction != null || !ReferenceEquals(_journal, current) || current.Sequence != cut)
+                    return false;
+
+                CheckFileBudget(temporaryBytes);
+                PublishCheckpoint(current, candidate, temporary, fault);
+                _entries = relocated;
+                candidate = null; // Ownership transferred to the store.
+                fault?.Invoke(CheckpointStage.Transitioned);
+            }
+            return true;
+        }
+        finally
+        {
+            try
+            {
+                // Also closes the capture if allocation failed before entering the using block.
+                source.Dispose();
+                candidate?.Dispose();
+                if (ownsCandidate && !_faulted)
+                {
+                    fault?.Invoke(CheckpointStage.Cleanup);
+                    try { File.Delete(temporary!); }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+                }
+            }
+            finally
+            {
+                lock (_syncLock)
+                {
+                    _checkpointActive = false;
+                    if (_disposed) _lockStream.Dispose();
+                }
+            }
         }
     }
 
@@ -193,24 +305,31 @@ public sealed partial class FileKeyValueStore
         }
     }
 
-    private int MeasureCheckpointSnapshot()
+    private long MeasureCheckpointSnapshot() => MeasureCheckpointSnapshot(_entries, _journal?.Header.Large == true);
+
+    private static long MeasureCheckpointSnapshot(Dictionary<string, StoredValue> entries, bool large)
     {
         long length = MinimumValidFileSize;
-        foreach (var (key, value) in _entries)
+        foreach (var (key, value) in entries)
             length += 8L + Encoding.UTF8.GetByteCount(key) + value.Length;
-        if (length > Array.MaxLength)
+        if (!large && length > Array.MaxLength)
             throw new IOException("Checkpoint snapshot exceeds the maximum image size the current reader can load.");
-        return (int)length;
+        if (large && length > TransactionJournal.MaxLargeFileLength - TransactionJournal.CheckpointHeaderSize)
+            throw new IOException("The snapshot exceeds the large journal format limit.");
+        return length;
     }
 
-    private byte[] WriteCheckpointSnapshot(FileStream destination, Action<CheckpointStage>? fault)
+    private byte[] WriteCheckpointSnapshot(FileStream destination, Action<CheckpointStage>? fault,
+        CancellationToken cancellationToken = default, Dictionary<string, StoredValue>? relocated = null,
+        Dictionary<string, StoredValue>? entries = null, SafeFileHandle? sourceHandle = null)
     {
+        entries ??= _entries;
         using var checksum = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         Span<byte> header = stackalloc byte[16];
         header.Clear();
         MagicHeader.CopyTo(header);
         BinaryPrimitives.WriteUInt32LittleEndian(header[4..], CurrentFormatVersion);
-        BinaryPrimitives.WriteInt32LittleEndian(header[8..], _entries.Count);
+        BinaryPrimitives.WriteInt32LittleEndian(header[8..], entries.Count);
         fault?.Invoke(CheckpointStage.SnapshotSerializing);
         Write(header);
         if (fault != null)
@@ -221,10 +340,13 @@ public sealed partial class FileKeyValueStore
 
         Span<byte> number = stackalloc byte[4];
         byte[] keyBuffer = ArrayPool<byte>.Shared.Rent(CheckpointBufferSize);
+        byte[]? valueBuffer = sourceHandle != null || _journal?.Header.Large == true
+            ? ArrayPool<byte>.Shared.Rent(CheckpointBufferSize) : null;
         try
         {
-            foreach (var (key, value) in _entries)
+            foreach (var (key, value) in entries)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 int keyLength = Encoding.UTF8.GetByteCount(key);
                 if (keyLength > keyBuffer.Length)
                 {
@@ -238,13 +360,32 @@ public sealed partial class FileKeyValueStore
                 Write(keyBuffer.AsSpan(0, keyLength));
                 BinaryPrimitives.WriteInt32LittleEndian(number, value.Length);
                 Write(number);
-                Write(value);
+                relocated?.Add(key, new StoredValue(destination.Position, value.Length));
+                if (value.Bytes is { } bytes)
+                {
+                    Write(bytes);
+                }
+                else
+                {
+                    for (int offset = 0; offset < value.Length;)
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                        Span<byte> block = valueBuffer.AsSpan(0, Math.Min(CheckpointBufferSize, value.Length - offset));
+                        if (sourceHandle != null)
+                            TransactionJournal.ReadValue(sourceHandle, value.Offset + offset, block);
+                        else
+                            _journal!.ReadValue(value.Offset + offset, block);
+                        Write(block);
+                        offset += block.Length;
+                    }
+                }
             }
             Write(EndMarker);
         }
         finally
         {
             ArrayPool<byte>.Shared.Return(keyBuffer);
+            if (valueBuffer != null) ArrayPool<byte>.Shared.Return(valueBuffer);
         }
         byte[] hash = checksum.GetHashAndReset();
         destination.Write(hash);
@@ -269,27 +410,7 @@ public sealed partial class FileKeyValueStore
                 header.CheckpointSequence != cut || source.Length != source.Position + header.SnapshotLength)
                 throw new InvalidDataException("The checkpoint candidate has an invalid sequence or length.");
 
-            using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-            int remaining = header.SnapshotLength - 32;
-            byte[] rented = ArrayPool<byte>.Shared.Rent(CheckpointBufferSize);
-            try
-            {
-                while (remaining > 0)
-                {
-                    Span<byte> block = rented.AsSpan(0, Math.Min(remaining, CheckpointBufferSize));
-                    source.ReadExactly(block);
-                    digest.AppendData(block);
-                    remaining -= block.Length;
-                }
-            }
-            finally
-            {
-                ArrayPool<byte>.Shared.Return(rented);
-            }
-            Span<byte> trailer = stackalloc byte[32];
-            source.ReadExactly(trailer);
-            if (!trailer.SequenceEqual(header.SnapshotHash) || !trailer.SequenceEqual(digest.GetHashAndReset()))
-                throw new InvalidDataException("The checkpoint candidate snapshot checksum is invalid.");
+            VerifySnapshotBytes(source, header.SnapshotLength, header.SnapshotHash);
 
             return new TransactionJournal(source, header, _journalFault);
         }
@@ -298,5 +419,36 @@ public sealed partial class FileKeyValueStore
             source.Dispose();
             throw;
         }
+    }
+
+    private static void VerifySnapshotBytes(FileStream source, long length, byte[] expectedChecksum,
+        CancellationToken cancellationToken = default, bool requireExactLength = true)
+    {
+        long remainingFileBytes = source.Length - source.Position;
+        if (remainingFileBytes < length || (requireExactLength && remainingFileBytes != length))
+            throw new InvalidDataException("The snapshot candidate has an invalid length.");
+
+        using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        long remaining = length - 32;
+        byte[] rented = ArrayPool<byte>.Shared.Rent(CheckpointBufferSize);
+        try
+        {
+            while (remaining > 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                Span<byte> block = rented.AsSpan(0, (int)Math.Min(remaining, CheckpointBufferSize));
+                source.ReadExactly(block);
+                digest.AppendData(block);
+                remaining -= block.Length;
+            }
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(rented);
+        }
+        Span<byte> trailer = stackalloc byte[32];
+        source.ReadExactly(trailer);
+        if (!trailer.SequenceEqual(expectedChecksum) || !trailer.SequenceEqual(digest.GetHashAndReset()))
+            throw new InvalidDataException("Checksum mismatch in the snapshot.");
     }
 }

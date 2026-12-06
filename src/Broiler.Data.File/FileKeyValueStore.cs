@@ -22,7 +22,7 @@ public sealed partial class FileKeyValueStore : ITransactionalStore, IImmutableP
     private readonly string _filePath;
     private readonly string _lockFilePath;
     private readonly FileStream _lockStream;
-    private Dictionary<string, byte[]> _entries = new(StringComparer.Ordinal);
+    private Dictionary<string, StoredValue> _entries = new(StringComparer.Ordinal);
     private byte[]? _snapshotHash;
     private TransactionJournal? _journal;
     private readonly Action<FileStream>? _beforeSnapshotWrite;
@@ -113,13 +113,20 @@ public sealed partial class FileKeyValueStore : ITransactionalStore, IImmutableP
     {
     }
 
+    /// <summary>Opens a database and explicitly selects the large journal format when enabling journaling.</summary>
+    public FileKeyValueStore(string filePath, bool useJournal, bool useLargeJournal) :
+        this(filePath, null, useJournal: useJournal, useLargeJournal: useLargeJournal)
+    {
+    }
+
     internal FileKeyValueStore(
         string filePath,
         Action<FileStream>? beforeSnapshotWrite,
         Action<string, string, bool>? replaceSnapshot = null,
         Action<FileStream>? flushSnapshot = null,
         bool useJournal = false,
-        Action<JournalStage>? journalFault = null)
+        Action<JournalStage>? journalFault = null,
+        bool useLargeJournal = false)
     {
         _beforeSnapshotWrite = beforeSnapshotWrite;
         _replaceSnapshot = replaceSnapshot ?? File.Move;
@@ -163,9 +170,9 @@ public sealed partial class FileKeyValueStore : ITransactionalStore, IImmutableP
                 PersistSnapshot(_entries, overwrite: false);
             }
 
-            if (useJournal)
+            if (useJournal || useLargeJournal)
             {
-                TransactionJournal.Create(_filePath, _snapshotHash!, journalFault);
+                TransactionJournal.Create(_filePath, _snapshotHash!, journalFault, useLargeJournal);
                 OpenJournal();
             }
         }
@@ -190,7 +197,7 @@ public sealed partial class FileKeyValueStore : ITransactionalStore, IImmutableP
         try
         {
             JournalHeader header = TransactionJournal.ReadHeader(stream);
-            var recovered = ReadSnapshot(stream, header.SnapshotLength, out byte[] hash);
+            var recovered = ReadSnapshot(stream, header.SnapshotLength, out byte[] hash, header.Large);
             if (!hash.AsSpan().SequenceEqual(header.SnapshotHash))
                 throw new InvalidDataException("Journal snapshot identity does not match the embedded snapshot.");
 
@@ -236,9 +243,9 @@ public sealed partial class FileKeyValueStore : ITransactionalStore, IImmutableP
         lock (_syncLock)
         {
             ThrowIfUnavailable();
-            if (_entries.TryGetValue(key, out byte[]? stored))
+            if (_entries.TryGetValue(key, out StoredValue stored))
             {
-                return stored.Length == 0 ? [] : (byte[])stored.Clone();
+                return stored.Bytes is { } bytes ? (byte[])bytes.Clone() : stored.Read(_journal);
             }
         }
 
@@ -254,9 +261,9 @@ public sealed partial class FileKeyValueStore : ITransactionalStore, IImmutableP
         lock (_syncLock)
         {
             ThrowIfUnavailable();
-            if (_entries.TryGetValue(key, out byte[]? stored))
+            if (_entries.TryGetValue(key, out StoredValue stored))
             {
-                value = stored.Length == 0 ? [] : (byte[])stored.Clone();
+                value = stored.Bytes is { } bytes ? (byte[])bytes.Clone() : stored.Read(_journal);
                 return true;
             }
         }
@@ -279,9 +286,9 @@ public sealed partial class FileKeyValueStore : ITransactionalStore, IImmutableP
         lock (_syncLock)
         {
             ThrowIfUnavailable();
-            if (_entries.TryGetValue(key, out byte[]? stored))
+            if (_entries.TryGetValue(key, out StoredValue stored))
             {
-                result = reader(stored, state);
+                result = reader(stored.Read(_journal), state);
                 return true;
             }
         }
@@ -299,7 +306,13 @@ public sealed partial class FileKeyValueStore : ITransactionalStore, IImmutableP
         lock (_syncLock)
         {
             ThrowIfUnavailable();
-            return _entries.TryGetValue(key, out payload);
+            if (_entries.TryGetValue(key, out StoredValue stored))
+            {
+                payload = stored.Read(_journal);
+                return true;
+            }
+            payload = null;
+            return false;
         }
     }
 
@@ -369,12 +382,15 @@ public sealed partial class FileKeyValueStore : ITransactionalStore, IImmutableP
             transaction = _activeTransaction;
             _activeTransaction = null;
             _entries.Clear();
+            try { _journal?.Dispose(); }
+            finally
+            {
+                // A staged checkpoint keeps the path leased until its candidate is cleaned up.
+                if (!_checkpointActive) _lockStream.Dispose();
+            }
         }
 
         transaction?.Rollback();
-
-        try { _journal?.Dispose(); }
-        finally { _lockStream.Dispose(); }
     }
 
     private static readonly Dictionary<string, byte[]> NoPuts = new(StringComparer.Ordinal);
@@ -384,18 +400,19 @@ public sealed partial class FileKeyValueStore : ITransactionalStore, IImmutableP
     {
         if (_journal == null)
         {
-            var candidate = new Dictionary<string, byte[]>(_entries, StringComparer.Ordinal);
+            var candidate = new Dictionary<string, StoredValue>(_entries, StringComparer.Ordinal);
             ApplyChanges(candidate, puts, deletes);
             PersistSnapshot(candidate);
             return;
         }
 
-        byte[] frame = _journal.Prepare(puts, deletes);
+        byte[] frame = _journal.Prepare(puts, deletes, _maximumFileBytes);
         _entries.EnsureCapacity(checked(_entries.Count + puts.Count));
         try
         {
+            long payloadOffset = _journal.Length + TransactionJournal.FrameHeaderSize;
             _journal.Append(frame);
-            ApplyChanges(_entries, puts, deletes);
+            ApplyChanges(_entries, puts, deletes, _journal.Header.Large ? payloadOffset : null);
         }
         catch (Exception ex)
         {
@@ -404,22 +421,34 @@ public sealed partial class FileKeyValueStore : ITransactionalStore, IImmutableP
         }
     }
 
-    private static void ApplyChanges(Dictionary<string, byte[]> entries, IReadOnlyDictionary<string, byte[]> puts, IReadOnlySet<string> deletes)
+    private static void ApplyChanges(Dictionary<string, StoredValue> entries, IReadOnlyDictionary<string, byte[]> puts,
+        IReadOnlySet<string> deletes, long? payloadOffset = null)
     {
         foreach (var (key, value) in puts)
-            entries[key] = value;
+        {
+            if (payloadOffset is long offset)
+            {
+                long bodyOffset = offset + TransactionJournal.MeasureKey(key);
+                entries[key] = new StoredValue(bodyOffset, value.Length);
+                payloadOffset = bodyOffset + value.Length;
+            }
+            else
+            {
+                entries[key] = new StoredValue(value);
+            }
+        }
         foreach (string key in deletes)
             entries.Remove(key);
     }
 
-    private void PersistSnapshot(Dictionary<string, byte[]> candidate, bool overwrite = true)
+    private void PersistSnapshot(Dictionary<string, StoredValue> candidate, bool overwrite = true)
     {
         byte[] hash = SaveToFile(candidate, overwrite);
         _entries = candidate;
         _snapshotHash = hash;
     }
 
-    private byte[] SaveToFile(Dictionary<string, byte[]> entries, bool overwrite)
+    private byte[] SaveToFile(Dictionary<string, StoredValue> entries, bool overwrite)
     {
         // Pass 1: Compute exact payload byte length (16-byte header + entries + 4-byte end marker)
         long payloadLengthLong = 16L + 4L;
@@ -428,6 +457,7 @@ public sealed partial class FileKeyValueStore : ITransactionalStore, IImmutableP
             payloadLengthLong += 4L + Encoding.UTF8.GetByteCount(k) + 4L + v.Length;
         }
 
+        CheckFileBudget(payloadLengthLong + 32);
         int payloadLength = checked((int)payloadLengthLong);
         int totalLength = checked(payloadLength + 32);
 
@@ -457,7 +487,7 @@ public sealed partial class FileKeyValueStore : ITransactionalStore, IImmutableP
 
                 BinaryPrimitives.WriteInt32LittleEndian(span.Slice(offset, 4), v.Length);
                 offset += 4;
-                v.AsSpan().CopyTo(span.Slice(offset, v.Length));
+                v.Read(null).AsSpan().CopyTo(span.Slice(offset, v.Length));
                 offset += v.Length;
             }
 
@@ -529,127 +559,98 @@ public sealed partial class FileKeyValueStore : ITransactionalStore, IImmutableP
         }
     }
 
-    private Dictionary<string, byte[]> ReadSnapshot(out byte[] hash)
+    private Dictionary<string, StoredValue> ReadSnapshot(out byte[] hash)
     {
         using var source = new FileStream(_filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
         return ReadSnapshot(source, checked((int)source.Length), out hash);
     }
 
-    private Dictionary<string, byte[]> ReadSnapshot(FileStream source, int fileLength, out byte[] hash)
+    private Dictionary<string, StoredValue> ReadSnapshot(FileStream source, long fileLength, out byte[] hash,
+        bool diskBacked = false)
     {
         if (fileLength < MinimumValidFileSize)
         {
             throw new InvalidDataException($"File '{_filePath}' is truncated: length is {fileLength} bytes, minimum required is {MinimumValidFileSize} bytes.");
         }
 
-        byte[] rented = ArrayPool<byte>.Shared.Rent(fileLength);
-        try
+        long start = source.Position;
+        long end = start + fileLength;
+        if (end > source.Length)
+            throw new InvalidDataException($"File '{_filePath}' contains a truncated snapshot.");
+
+        source.Position = end - 32;
+        hash = new byte[32];
+        source.ReadExactly(hash);
+        source.Position = start;
+        VerifySnapshotBytes(source, fileLength, hash, requireExactLength: false);
+        source.Position = start;
+
+        Span<byte> header = stackalloc byte[16];
+        source.ReadExactly(header);
+        if (!header[..4].SequenceEqual(MagicHeader))
+            throw new InvalidDataException($"Invalid magic header in '{_filePath}'. Expected 'BRDF'.");
+
+        uint version = BinaryPrimitives.ReadUInt32LittleEndian(header[4..]);
+        if (version != CurrentFormatVersion)
+            throw new InvalidDataException($"Unsupported file format version {version} in '{_filePath}'.");
+
+        int count = BinaryPrimitives.ReadInt32LittleEndian(header[8..]);
+        long entriesEnd = end - 36;
+        if (count < 0 || count > (entriesEnd - source.Position) / 8)
+            throw new InvalidDataException($"Invalid entry count {count} in '{_filePath}'.");
+        if (BinaryPrimitives.ReadUInt32LittleEndian(header[12..]) != 0)
+            throw new InvalidDataException($"Non-zero reserved field in header of '{_filePath}'.");
+
+        var entries = new Dictionary<string, StoredValue>(Math.Min(count, 4096), StringComparer.Ordinal);
+        Span<byte> number = stackalloc byte[4];
+        for (int i = 0; i < count; i++)
         {
-            source.ReadExactly(rented.AsSpan(0, fileLength));
-            ReadOnlySpan<byte> span = rented.AsSpan(0, fileLength);
-
-            // Verify SHA-256 Checksum over all bytes preceding the checksum (last 32 bytes)
-            int contentPayloadLength = fileLength - 32;
-            Span<byte> computedHash = stackalloc byte[32];
-            SHA256.HashData(span.Slice(0, contentPayloadLength), computedHash);
-            ReadOnlySpan<byte> storedHash = span.Slice(contentPayloadLength, 32);
-
-            if (!computedHash.SequenceEqual(storedHash))
+            int keyLength = ReadLength(source, number, entriesEnd);
+            byte[] keyBytes = ArrayPool<byte>.Shared.Rent(keyLength);
+            string key;
+            try
             {
-                throw new InvalidDataException($"Checksum mismatch in '{_filePath}': file has been corrupted or tampered with.");
+                source.ReadExactly(keyBytes.AsSpan(0, keyLength));
+                key = Encoding.UTF8.GetString(keyBytes, 0, keyLength);
+            }
+            finally
+            {
+                ArrayPool<byte>.Shared.Return(keyBytes);
             }
 
-            int offset = 0;
-
-            // 1. Read Header (16 bytes)
-            if (!span.Slice(offset, 4).SequenceEqual(MagicHeader))
+            int valueLength = ReadLength(source, number, entriesEnd);
+            if (diskBacked)
             {
-                throw new InvalidDataException($"Invalid magic header in '{_filePath}'. Expected 'BRDF'.");
+                entries[key] = new StoredValue(source.Position, valueLength);
+                source.Position += valueLength;
             }
-            offset += 4;
-
-            uint version = BinaryPrimitives.ReadUInt32LittleEndian(span.Slice(offset, 4));
-            offset += 4;
-            if (version != CurrentFormatVersion)
+            else
             {
-                throw new InvalidDataException($"Unsupported file format version {version} in '{_filePath}'. Expected version {CurrentFormatVersion}.");
+                byte[] value = new byte[valueLength];
+                source.ReadExactly(value);
+                entries[key] = new StoredValue(value);
             }
-
-            int entryCount = BinaryPrimitives.ReadInt32LittleEndian(span.Slice(offset, 4));
-            offset += 4;
-            if (entryCount < 0)
-            {
-                throw new InvalidDataException($"Negative entry count {entryCount} in '{_filePath}'.");
-            }
-
-            uint reserved = BinaryPrimitives.ReadUInt32LittleEndian(span.Slice(offset, 4));
-            offset += 4;
-            if (reserved != 0)
-            {
-                throw new InvalidDataException($"Non-zero reserved field in header of '{_filePath}'.");
-            }
-
-            int endLimit = contentPayloadLength - 4;
-            if (entryCount > (endLimit - offset) / 8)
-            {
-                throw new InvalidDataException($"Entry count {entryCount} exceeds the snapshot length in '{_filePath}'.");
-            }
-            var entries = new Dictionary<string, byte[]>(entryCount, StringComparer.Ordinal);
-
-            // 2. Read Entries directly from span (zero per-key byte[] allocations)
-            for (int i = 0; i < entryCount; i++)
-            {
-                if (endLimit - offset < 4)
-                {
-                    throw new InvalidDataException($"Truncated entry in '{_filePath}' at entry index {i}.");
-                }
-
-                int keyLength = BinaryPrimitives.ReadInt32LittleEndian(span.Slice(offset, 4));
-                offset += 4;
-                if (keyLength < 0 || keyLength > endLimit - offset)
-                {
-                    throw new InvalidDataException($"Invalid or truncated key length {keyLength} in '{_filePath}' at index {i}.");
-                }
-
-                string key = keyLength == 0 ? string.Empty : Encoding.UTF8.GetString(span.Slice(offset, keyLength));
-                offset += keyLength;
-
-                if (endLimit - offset < 4)
-                {
-                    throw new InvalidDataException($"Truncated value length header in '{_filePath}' at index {i}.");
-                }
-
-                int valueLength = BinaryPrimitives.ReadInt32LittleEndian(span.Slice(offset, 4));
-                offset += 4;
-                if (valueLength < 0 || valueLength > endLimit - offset)
-                {
-                    throw new InvalidDataException($"Invalid or truncated value length {valueLength} in '{_filePath}' at index {i}.");
-                }
-
-                byte[] valueBytes = valueLength == 0 ? [] : span.Slice(offset, valueLength).ToArray();
-                offset += valueLength;
-
-                entries[key] = valueBytes;
-            }
-
-            // 3. Read End Marker (4 bytes)
-            if (!span.Slice(offset, 4).SequenceEqual(EndMarker))
-            {
-                throw new InvalidDataException($"Invalid end marker in '{_filePath}'. Expected 'ENDF'.");
-            }
-            offset += 4;
-
-            if (offset != contentPayloadLength)
-            {
-                throw new InvalidDataException($"Unexpected data between end marker and checksum in '{_filePath}'.");
-            }
-
-            hash = computedHash.ToArray();
-            return entries;
         }
-        finally
+
+        if (source.Position != entriesEnd)
+            throw new InvalidDataException($"Unexpected entries before the end marker of '{_filePath}'.");
+        source.ReadExactly(number);
+        if (!number.SequenceEqual(EndMarker))
+            throw new InvalidDataException($"Invalid end marker in '{_filePath}'. Expected 'ENDF'.");
+
+        source.Position = end;
+        return entries;
+
+        int ReadLength(FileStream file, Span<byte> lengthBytes, long limit)
         {
-            ArrayPool<byte>.Shared.Return(rented);
+            if (limit - file.Position < lengthBytes.Length)
+                throw new InvalidDataException($"Truncated entry in '{_filePath}'.");
+
+            file.ReadExactly(lengthBytes);
+            int length = BinaryPrimitives.ReadInt32LittleEndian(lengthBytes);
+            if (length < 0 || length > limit - file.Position)
+                throw new InvalidDataException($"Invalid entry length {length} in '{_filePath}'.");
+            return length;
         }
     }
 

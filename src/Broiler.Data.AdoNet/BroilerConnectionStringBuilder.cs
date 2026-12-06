@@ -9,6 +9,7 @@ public sealed class BroilerConnectionStringBuilder : DbConnectionStringBuilder
 {
     public const string DataSourceKey = "Data Source";
     public const string JournalKey = "Journal";
+    public const string LargeJournalKey = "Large Journal";
     private const string AltDataSourceKey = "DataSource";
     private const string FilenameKey = "Filename";
 
@@ -62,6 +63,13 @@ public sealed class BroilerConnectionStringBuilder : DbConnectionStringBuilder
     {
         get => TryGetValue(JournalKey, out object? value) && Convert.ToBoolean(value, System.Globalization.CultureInfo.InvariantCulture);
         set => this[JournalKey] = value;
+    }
+
+    /// <summary>Enables the preview 16 GiB journal format when creating a journal. Existing journals retain their format.</summary>
+    public bool UseLargeJournal
+    {
+        get => TryGetValue(LargeJournalKey, out object? value) && Convert.ToBoolean(value, System.Globalization.CultureInfo.InvariantCulture);
+        set => this[LargeJournalKey] = value;
     }
 
     /// <summary>

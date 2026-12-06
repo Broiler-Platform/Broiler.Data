@@ -43,13 +43,15 @@ public sealed class CheckpointTests : IDisposable
     [InlineData("Transitioning", true)]
     [InlineData("Transitioned", true)]
     [InlineData("Cleanup", true)]
-    public async Task ProcessTerminationPreservesCommittedStateAtEveryBoundary(string boundary, bool installed)
+    [InlineData("SnapshotFlushed", false, true)]
+    [InlineData("Installed", true, true)]
+    public async Task ProcessTerminationPreservesCommittedStateAtEveryBoundary(string boundary, bool installed, bool large = false)
     {
-        Seed();
+        Seed(large);
         if (boundary is "RemovingOrphan" or "OrphanRemoved") File.WriteAllBytes(CandidatePath, [1, 2, 3]);
         byte[] before = LogicalChecksum();
         await KillAt(boundary);
-        Assert.Equal(installed ? 2u : 1u, ReadVersion());
+        Assert.Equal(large ? 3u : installed ? 2u : 1u, ReadVersion());
         Assert.Equal(before, LogicalChecksum());
         Assert.Equal(before, LogicalChecksum());
         using (var store = new FileKeyValueStore(DatabasePath))
@@ -482,7 +484,7 @@ public sealed class CheckpointTests : IDisposable
         }
     }
 
-    private void Seed()
+    private void Seed(bool large = false)
     {
         using (var snapshot = new FileKeyValueStore(DatabasePath))
         using (var db = new TableDatabase(snapshot))
@@ -490,7 +492,7 @@ public sealed class CheckpointTests : IDisposable
             db.CreateTable(Schema("Legacy")).Insert(new Record("legacy"));
             db.CreateTable(Schema("Rows")).Insert(new Record("delete"));
         }
-        using var store = new FileKeyValueStore(DatabasePath, useJournal: true);
+        using var store = new FileKeyValueStore(DatabasePath, useJournal: true, useLargeJournal: large);
         using var tables = new TableDatabase(store);
         using var indexes = new IndexManager(tables, store);
         var rows = tables.GetTable("Rows");

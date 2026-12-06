@@ -4,6 +4,7 @@ using System.Buffers;
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.Win32.SafeHandles;
 using File = System.IO.File;
 
 internal enum JournalStage
@@ -34,6 +35,7 @@ internal sealed class TransactionJournal(FileStream stream, JournalHeader header
     private const int MaxKey = 64 * 1024;
     private const int MaxOperations = 1_000_000;
     private const long MaxFileLength = 4L * 1024 * 1024 * 1024;
+    internal const long MaxLargeFileLength = 16L * 1024 * 1024 * 1024;
     private static readonly UTF8Encoding Utf8 = new(false, true);
 
     private ulong _sequence = lastSequence ?? header.CheckpointSequence;
@@ -45,7 +47,7 @@ internal sealed class TransactionJournal(FileStream stream, JournalHeader header
 
     internal static bool HasMagic(ReadOnlySpan<byte> prefix) => prefix.SequenceEqual("BRDJ"u8);
 
-    internal static void Create(string path, byte[] snapshotHash, Action<JournalStage>? fault)
+    internal static void Create(string path, byte[] snapshotHash, Action<JournalStage>? fault, bool large = false)
     {
         string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
@@ -54,7 +56,7 @@ internal sealed class TransactionJournal(FileStream stream, JournalHeader header
             using (var snapshot = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
             using (var destination = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1))
             {
-                WriteHeader(destination, checked((int)snapshot.Length), snapshotHash, checkpointSequence: null);
+                WriteHeader(destination, snapshot.Length, snapshotHash, large ? 0UL : null, large);
                 fault?.Invoke(JournalStage.HeaderWritten);
                 snapshot.CopyTo(destination);
                 destination.Flush(flushToDisk: true);
@@ -69,11 +71,12 @@ internal sealed class TransactionJournal(FileStream stream, JournalHeader header
         }
     }
 
-    internal static void WriteHeader(FileStream target, int snapshotLength, byte[] snapshotHash, ulong? checkpointSequence)
+    internal static void WriteHeader(FileStream target, long snapshotLength, byte[] snapshotHash, ulong? checkpointSequence,
+        bool large = false)
     {
         Span<byte> header = stackalloc byte[CheckpointHeaderSize];
         "BRDJ"u8.CopyTo(header);
-        BinaryPrimitives.WriteUInt32LittleEndian(header[4..], checkpointSequence.HasValue ? 2u : 1u);
+        BinaryPrimitives.WriteUInt32LittleEndian(header[4..], large ? 3u : checkpointSequence.HasValue ? 2u : 1u);
         BinaryPrimitives.WriteInt64LittleEndian(header[8..], snapshotLength);
         snapshotHash.CopyTo(header[16..48]);
         RandomNumberGenerator.Fill(header[48..64]);
@@ -90,12 +93,15 @@ internal sealed class TransactionJournal(FileStream stream, JournalHeader header
     internal static JournalHeader ReadHeader(FileStream source)
     {
         Span<byte> header = stackalloc byte[CheckpointHeaderSize];
-        if (source.Length < HeaderSize || source.Length > MaxFileLength)
+        if (source.Length < HeaderSize)
             throw Invalid("Invalid journal container length.");
         source.ReadExactly(header[..8]);
         uint version = BinaryPrimitives.ReadUInt32LittleEndian(header[4..]);
-        if (!HasMagic(header[..4]) || version is not (1 or 2))
+        if (!HasMagic(header[..4]) || version is not (1 or 2 or 3))
             throw Invalid("Unsupported journal format.");
+        bool large = version == 3;
+        if (source.Length > (large ? MaxLargeFileLength : MaxFileLength))
+            throw Invalid("Invalid journal container length.");
         int headerSize = version == 1 ? HeaderSize : CheckpointHeaderSize;
         int contentLength = headerSize - 32;
         if (source.Length < headerSize)
@@ -105,13 +111,14 @@ internal sealed class TransactionJournal(FileStream stream, JournalHeader header
             throw Invalid("Invalid journal header checksum.");
 
         long length = BinaryPrimitives.ReadInt64LittleEndian(header[8..]);
-        if (length < 52 || length > int.MaxValue || length > source.Length - headerSize)
+        if (length < 52 || (!large && length > int.MaxValue) || length > source.Length - headerSize)
             throw Invalid("Invalid journal snapshot length.");
         ulong checkpointSequence = version == 1 ? 0 : BinaryPrimitives.ReadUInt64LittleEndian(header[64..]);
-        return new JournalHeader(headerSize, (int)length, header[16..48].ToArray(), header[48..64].ToArray(), checkpointSequence);
+        return new JournalHeader(headerSize, length, header[16..48].ToArray(), header[48..64].ToArray(), checkpointSequence, large);
     }
 
-    internal byte[] Prepare(IReadOnlyDictionary<string, byte[]> puts, IReadOnlySet<string> deletes)
+    internal byte[] Prepare(IReadOnlyDictionary<string, byte[]> puts, IReadOnlySet<string> deletes,
+        long maximumFileBytes = long.MaxValue)
     {
         long count = (long)puts.Count + deletes.Count;
         if (count is <= 0 or > MaxOperations || _sequence == ulong.MaxValue)
@@ -128,8 +135,11 @@ internal sealed class TransactionJournal(FileStream stream, JournalHeader header
         {
             length += MeasureKey(key);
         }
-        if (length > MaxPayload || stream.Length + FrameHeaderSize + length + FooterSize > MaxFileLength)
+        long finalLength = stream.Length + FrameHeaderSize + length + FooterSize;
+        if (length > MaxPayload || finalLength > (header.Large ? MaxLargeFileLength : MaxFileLength))
             throw new InvalidOperationException("Journal transaction or database file size limit exceeded.");
+        if (finalLength > maximumFileBytes)
+            throw new IOException($"The journal would require {finalLength} bytes, above the limit of {maximumFileBytes}.");
 
         byte[] frame = new byte[FrameHeaderSize + (int)length + FooterSize];
         Span<byte> bytes = frame;
@@ -176,7 +186,7 @@ internal sealed class TransactionJournal(FileStream stream, JournalHeader header
         _sequence++;
     }
 
-    internal void Replay(Dictionary<string, byte[]> entries)
+    internal void Replay(Dictionary<string, StoredValue> entries)
     {
         fault?.Invoke(JournalStage.ReplayStarted);
         Span<byte> header = stackalloc byte[FrameHeaderSize];
@@ -220,12 +230,13 @@ internal sealed class TransactionJournal(FileStream stream, JournalHeader header
             try
             {
                 Span<byte> payload = rented.AsSpan(0, length);
+                long payloadOffset = stream.Position;
                 stream.ReadExactly(payload);
                 int footerRead = stream.ReadAtLeast(expectedFooter, FooterSize, false);
                 ValidateFooter(checksum, header, payload, expectedFooter[..footerRead]);
 
                 // Validate every operation before treating even a full payload with a partial footer as recoverable.
-                var operations = ReadOperations(payload, count);
+                var operations = ReadOperations(payload, count, Header.Large ? payloadOffset : null);
                 if (footerRead != FooterSize)
                 {
                     RepairTail(start);
@@ -236,7 +247,7 @@ internal sealed class TransactionJournal(FileStream stream, JournalHeader header
                 foreach (var (key, value) in operations)
                 {
                     if (value == null) entries.Remove(key);
-                    else entries[key] = value;
+                    else entries[key] = value.Value;
                 }
                 _sequence++;
             }
@@ -308,9 +319,10 @@ internal sealed class TransactionJournal(FileStream stream, JournalHeader header
         checksum.GetHashAndReset(destination);
     }
 
-    private static Dictionary<string, byte[]?> ReadOperations(ReadOnlySpan<byte> payload, int count)
+    private static Dictionary<string, StoredValue?> ReadOperations(ReadOnlySpan<byte> payload, int count, long? payloadOffset)
     {
-        var operations = new Dictionary<string, byte[]?>(count, StringComparer.Ordinal);
+        var operations = new Dictionary<string, StoredValue?>(count, StringComparer.Ordinal);
+        int payloadLength = payload.Length;
         try
         {
             for (int i = 0; i < count; i++)
@@ -325,7 +337,9 @@ internal sealed class TransactionJournal(FileStream stream, JournalHeader header
                     throw Invalid("Invalid journal operation length.");
                 string key = Utf8.GetString(payload[..keyLength]);
                 payload = payload[keyLength..];
-                byte[]? value = valueLength < 0 ? null : payload[..valueLength].ToArray();
+                StoredValue? value = valueLength < 0 ? null : payloadOffset is long offset
+                    ? new StoredValue(offset + payloadLength - payload.Length, valueLength)
+                    : new StoredValue(payload[..valueLength].ToArray());
                 if (!operations.TryAdd(key, value))
                     throw Invalid("Repeated key in journal frame.");
                 if (valueLength >= 0)
@@ -341,7 +355,7 @@ internal sealed class TransactionJournal(FileStream stream, JournalHeader header
         return operations;
     }
 
-    private static int MeasureKey(string key)
+    internal static int MeasureKey(string key)
     {
         int length = Utf8.GetByteCount(key);
         if (length > MaxKey)
@@ -373,13 +387,33 @@ internal sealed class TransactionJournal(FileStream stream, JournalHeader header
 
     private static InvalidDataException Invalid(string message) => new(message);
 
+    internal byte[] ReadValue(long offset, int length)
+    {
+        byte[] value = new byte[length];
+        ReadValue(offset, value);
+        return value;
+    }
+
+    internal void ReadValue(long offset, Span<byte> value) => ReadValue(stream.SafeFileHandle, offset, value);
+
+    internal static void ReadValue(SafeFileHandle handle, long offset, Span<byte> value)
+    {
+        while (!value.IsEmpty)
+        {
+            int count = RandomAccess.Read(handle, value, offset);
+            if (count == 0) throw Invalid("The journal value is truncated.");
+            offset += count;
+            value = value[count..];
+        }
+    }
+
     public void Dispose() => stream.Dispose();
 }
 
-internal readonly record struct JournalHeader(int HeaderLength, int SnapshotLength, byte[] SnapshotHash, byte[] Generation,
-    ulong CheckpointSequence)
+internal readonly record struct JournalHeader(int HeaderLength, long SnapshotLength, byte[] SnapshotHash, byte[] Generation,
+    ulong CheckpointSequence, bool Large)
 {
     internal bool Matches(JournalHeader other) =>
-        HeaderLength == other.HeaderLength && SnapshotLength == other.SnapshotLength && CheckpointSequence == other.CheckpointSequence &&
+        Large == other.Large && HeaderLength == other.HeaderLength && SnapshotLength == other.SnapshotLength && CheckpointSequence == other.CheckpointSequence &&
         SnapshotHash.AsSpan().SequenceEqual(other.SnapshotHash) && Generation.AsSpan().SequenceEqual(other.Generation);
 }

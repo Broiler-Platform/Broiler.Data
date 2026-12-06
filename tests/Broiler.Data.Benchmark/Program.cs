@@ -43,6 +43,16 @@ public static class Program
             return PayloadBenchmark.Run(args[1..]);
         }
 
+        if (args is ["--large-journal-capacity", string recordsText])
+        {
+            return LargeJournalCapacityProbe.Run(int.Parse(recordsText, CultureInfo.InvariantCulture));
+        }
+
+        if (args is ["--large-checkpoint-pause", string pauseWork])
+        {
+            return LargeCheckpointPauseProbe.Run(pauseWork);
+        }
+
         if (args is ["--checkpoint-matrix", string checkpointWork, string checkpointOutput, string rows, string shape])
         {
             return CheckpointProbe.Run(checkpointWork, checkpointOutput,
@@ -1424,7 +1434,7 @@ public static class Program
         }
         double idxEqMs = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
 
-        // 4. Tail Range Query: WHERE Id > N - 20 (returns 20 rows near max key — exposes O(N) scan!)
+        // 4. Tail Range Query: WHERE Id > N - 20 (returns 20 rows near max key â€” exposes O(N) scan!)
         t0 = Stopwatch.GetTimestamp();
         using (var cmd = conn.CreateCommand())
         {
@@ -1507,7 +1517,7 @@ public static class Program
                 string ver = (string)vc.ExecuteScalar()!;
                 vc.CommandText = "SELECT count(*) FROM pragma_compile_options;";
                 long optCount = (long)vc.ExecuteScalar()!;
-                Console.WriteLine($"Microsoft.Data.Sqlite — SQLite Version: {ver} | Compile Options Count: {optCount}");
+                Console.WriteLine($"Microsoft.Data.Sqlite â€” SQLite Version: {ver} | Compile Options Count: {optCount}");
             }
 
             RunSqliteVariant("Variant A (New Command Per Query)", tempDir, reusePrepared: false, iterations);
@@ -1532,7 +1542,7 @@ public static class Program
 
         BenchmarkResult m = ComputeMedian("Microsoft.Data.Sqlite", runs);
         Console.WriteLine();
-        Console.WriteLine($"=== Microsoft.Data.Sqlite (.NET 10 Release) — {label} (median of {iterations} runs) ===");
+        Console.WriteLine($"=== Microsoft.Data.Sqlite (.NET 10 Release) â€” {label} (median of {iterations} runs) ===");
         Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "Create (DDL + Index):   {0,8:F3} ms | {1}", m.CreateMs, FormatBytes(m.CreateAllocBytes)));
         Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "Batch Insert (1000):    {0,8:F3} ms | {1}", m.InsertMs, FormatBytes(m.InsertAllocBytes)));
         Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "Point Lookups (1000):   {0,8:F3} ms | {1}", m.PointLookupMs, FormatBytes(m.PointLookupAllocBytes)));

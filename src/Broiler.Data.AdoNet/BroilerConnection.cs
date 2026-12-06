@@ -159,7 +159,7 @@ public sealed class BroilerConnection : DbConnection
                 }
                 else
                 {
-                    _store = new FileKeyValueStore(builder.DataSource, builder.UseJournal);
+                    _store = new FileKeyValueStore(builder.DataSource, builder.UseJournal, builder.UseLargeJournal);
                 }
                 _ownsStore = true;
             }
@@ -238,6 +238,25 @@ public sealed class BroilerConnection : DbConnection
         if (_store is not FileKeyValueStore fileStore)
             throw new InvalidOperationException("Checkpoint requires a file-backed connection with journaling enabled.");
         return fileStore.Checkpoint(minimumJournalBytes, maximumTemporaryBytes);
+    }
+
+    /// <summary>Sets the committed file size limit for the current open file-backed database.</summary>
+    public void SetMaximumFileBytes(long maximumFileBytes)
+    {
+        ThrowIfNotOpen();
+        if (_store is not FileKeyValueStore fileStore)
+            throw new InvalidOperationException("A file size limit requires a file-backed connection.");
+        fileStore.MaximumFileBytes = maximumFileBytes;
+    }
+
+    /// <summary>Exports a verified copy of committed data from the current file-backed database.</summary>
+    public void ExportSnapshot(string destinationPath, long maximumBytes = long.MaxValue,
+        CancellationToken cancellationToken = default)
+    {
+        ThrowIfNotOpen();
+        if (_store is not FileKeyValueStore fileStore)
+            throw new InvalidOperationException("Snapshot export requires a file-backed connection.");
+        fileStore.ExportSnapshot(destinationPath, maximumBytes, cancellationToken);
     }
 
     /// <summary>
