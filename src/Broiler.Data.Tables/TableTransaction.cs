@@ -18,7 +18,7 @@ public sealed class TableTransaction : ITableTransaction
     {
         public Table Table { get; } = table;
         public long NextRecordId { get; set; } = table.NextRecordId;
-        public HashSet<long> AddedIds { get; } = [];
+        public Dictionary<long, string> AddedKeys { get; } = [];
         public HashSet<long> RemovedIds { get; } = [];
         public Dictionary<long, Record> StagedRecords { get; } = [];
         public List<MutationEvent> MutationEvents { get; } = [];
@@ -93,9 +93,7 @@ public sealed class TableTransaction : ITableTransaction
             long newId = staging.NextRecordId++;
             validated.Id = newId;
 
-            StageRecord(staging.Table, validated);
-
-            staging.AddedIds.Add(newId);
+            staging.AddedKeys[newId] = StageRecord(staging.Table, validated);
             staging.RemovedIds.Remove(newId);
             staging.StagedRecords[newId] = validated;
             staging.MutationEvents.Add(new InsertEvent(validated));
@@ -133,7 +131,7 @@ public sealed class TableTransaction : ITableTransaction
         }
     }
 
-    private void StageRecord(Table table, Record record)
+    private string StageRecord(Table table, Record record)
     {
         string key = table.GetKeyForRecord(record.Id);
         byte[] payload = RecordSerializer.Serialize(record, table.Schema);
@@ -145,6 +143,7 @@ public sealed class TableTransaction : ITableTransaction
         {
             _storeTx.Put(key, payload);
         }
+        return key;
     }
 
     /// <inheritdoc />
@@ -166,7 +165,7 @@ public sealed class TableTransaction : ITableTransaction
             _storeTx.Delete(staging.Table.GetKeyForRecord(recordId));
 
             staging.RemovedIds.Add(recordId);
-            staging.AddedIds.Remove(recordId);
+            staging.AddedKeys.Remove(recordId);
             staging.StagedRecords.Remove(recordId);
             staging.MutationEvents.Add(new DeleteEvent(oldRecord));
 
@@ -251,7 +250,7 @@ public sealed class TableTransaction : ITableTransaction
 
             if (_stagedTables.TryGetValue(tableName, out TableStagingState? staging))
             {
-                ids.UnionWith(staging.AddedIds);
+                ids.UnionWith(staging.AddedKeys.Keys);
                 ids.ExceptWith(staging.RemovedIds);
             }
 
@@ -305,13 +304,22 @@ public sealed class TableTransaction : ITableTransaction
             try
             {
                 var stagedCommits = new List<(TableStagingState Staging, Dictionary<long, string> RecordKeys, bool Derived)>(_stagedTables.Count);
+                var additions = new List<TableStagingState>();
                 foreach (TableStagingState staging in _stagedTables.Values)
                 {
-                    bool idsChanged = staging.AddedIds.Count > 0 || staging.RemovedIds.Count > 0;
-                    if (idsChanged)
+                    bool idsChanged = staging.AddedKeys.Count > 0 || staging.RemovedIds.Count > 0;
+                    if (idsChanged && staging.RemovedIds.Count == 0 && staging.Table.HasDerivedMembership)
+                    {
+                        // Insert-only commits append their own rows instead of rebuilding the whole membership.
+                        _storeTx.Put(Table.SchemaKey(staging.Table.Name), TableMetadataSerializer.SerializeSchema(
+                            staging.Table.Schema, staging.NextRecordId, recordIds: null));
+                        staging.Table.ReserveAdditions(staging.AddedKeys.Count);
+                        additions.Add(staging);
+                    }
+                    else if (idsChanged)
                     {
                         var finalIds = new HashSet<long>(staging.Table.GetRecordIds());
-                        finalIds.UnionWith(staging.AddedIds);
+                        finalIds.UnionWith(staging.AddedKeys.Keys);
                         finalIds.ExceptWith(staging.RemovedIds);
 
                         Table table = staging.Table;
@@ -325,7 +333,7 @@ public sealed class TableTransaction : ITableTransaction
                             _storeTx.Put(Table.SchemaKey(table.Name), schemaBytes);
                         }
 
-                        stagedCommits.Add((staging, table.PrepareCommittedRecords(finalIds), derived));
+                        stagedCommits.Add((staging, table.PrepareCommittedRecords(finalIds, staging.AddedKeys), derived));
                     }
                 }
 
@@ -335,6 +343,10 @@ public sealed class TableTransaction : ITableTransaction
                 foreach (var (staging, recordKeys, derived) in stagedCommits)
                 {
                     staging.Table.ApplyCommitted(staging.NextRecordId, recordKeys, derived);
+                }
+                foreach (TableStagingState staging in additions)
+                {
+                    staging.Table.ApplyAdditions(staging.NextRecordId, staging.AddedKeys);
                 }
                 NotifyMutations(indexes: true);
             }
@@ -488,7 +500,7 @@ public sealed class TableTransaction : ITableTransaction
                 return false;
             }
 
-            if (staging.AddedIds.Contains(recordId) || staging.StagedRecords.ContainsKey(recordId))
+            if (staging.AddedKeys.ContainsKey(recordId) || staging.StagedRecords.ContainsKey(recordId))
             {
                 return true;
             }

@@ -4,7 +4,6 @@ using System.Buffers;
 using System.Buffers.Binary;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
-using System.Security.Cryptography;
 using System.Text;
 using Broiler.Data.Core;
 using File = System.IO.File;
@@ -450,60 +449,15 @@ public sealed partial class FileKeyValueStore : ITransactionalStore, IImmutableP
 
     private byte[] SaveToFile(Dictionary<string, StoredValue> entries, bool overwrite)
     {
-        // Pass 1: Compute exact payload byte length (16-byte header + entries + 4-byte end marker)
-        long payloadLengthLong = 16L + 4L;
-        foreach (var (k, v) in entries)
-        {
-            payloadLengthLong += 4L + Encoding.UTF8.GetByteCount(k) + 4L + v.Length;
-        }
-
-        CheckFileBudget(payloadLengthLong + 32);
-        int payloadLength = checked((int)payloadLengthLong);
-        int totalLength = checked(payloadLength + 32);
-
-        byte[] rented = ArrayPool<byte>.Shared.Rent(totalLength);
+        CheckFileBudget(MeasureCheckpointSnapshot(entries, large: false));
         string tempFilePath = _filePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
         {
-            Span<byte> span = rented.AsSpan(0, totalLength);
-            int offset = 0;
-
-            // 1. Header (16 bytes)
-            MagicHeader.CopyTo(span.Slice(offset, 4));
-            offset += 4;
-            BinaryPrimitives.WriteUInt32LittleEndian(span.Slice(offset, 4), CurrentFormatVersion);
-            offset += 4;
-            BinaryPrimitives.WriteInt32LittleEndian(span.Slice(offset, 4), entries.Count);
-            offset += 4;
-            BinaryPrimitives.WriteUInt32LittleEndian(span.Slice(offset, 4), 0u);
-            offset += 4;
-
-            // 2. Entries (zero per-key byte[] allocations)
-            foreach (var (k, v) in entries)
-            {
-                int keyLen = Encoding.UTF8.GetBytes(k, span[(offset + 4)..]);
-                BinaryPrimitives.WriteInt32LittleEndian(span.Slice(offset, 4), keyLen);
-                offset += 4 + keyLen;
-
-                BinaryPrimitives.WriteInt32LittleEndian(span.Slice(offset, 4), v.Length);
-                offset += 4;
-                v.Read(null).AsSpan().CopyTo(span.Slice(offset, v.Length));
-                offset += v.Length;
-            }
-
-            // 3. End Marker (4 bytes)
-            EndMarker.CopyTo(span.Slice(offset, 4));
-            offset += 4;
-
-            // 4. Compute SHA-256 in memory directly into trailing 32 bytes (no file seek or re-read)
-            byte[] hash = SHA256.HashData(span[..payloadLength]);
-            hash.CopyTo(span[payloadLength..]);
-
-            // 5. Write entire file in a single sequential write + durable flush
-            using (var fs = new FileStream(tempFilePath, FileMode.CreateNew, FileAccess.Write, FileShare.None, bufferSize: 1))
+            byte[] hash;
+            using (var fs = new FileStream(tempFilePath, FileMode.CreateNew, FileAccess.Write, FileShare.None, CheckpointBufferSize))
             {
                 _beforeSnapshotWrite?.Invoke(fs);
-                fs.Write(span);
+                hash = WriteCheckpointSnapshot(fs, fault: null, entries: entries);
                 _flushSnapshot(fs);
             }
 
@@ -531,7 +485,6 @@ public sealed partial class FileKeyValueStore : ITransactionalStore, IImmutableP
         }
         finally
         {
-            ArrayPool<byte>.Shared.Return(rented);
             if (File.Exists(tempFilePath))
             {
                 try

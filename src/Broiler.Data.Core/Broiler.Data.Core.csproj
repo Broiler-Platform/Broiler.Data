@@ -4,6 +4,7 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Broiler.Data.File" />
+    <InternalsVisibleTo Include="Broiler.Data.Memory" />
     <InternalsVisibleTo Include="Broiler.Data.Tables" />
     <InternalsVisibleTo Include="Broiler.Data.Tests" />
   </ItemGroup>

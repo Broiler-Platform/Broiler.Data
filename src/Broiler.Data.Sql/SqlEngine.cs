@@ -303,7 +303,7 @@ public sealed class SqlEngine(TableDatabase database, IndexManager? indexManager
         }
         else
         {
-            recordIds = source.EnumerateRecords().Select(r => r.Id).ToList();
+            recordIds = source.GetRecordIds().ToList();
         }
 
         // 2. Delete matching records
@@ -364,7 +364,13 @@ public sealed class SqlEngine(TableDatabase database, IndexManager? indexManager
 
                 int offset = stmt.Offset ?? 0;
                 int? limit = stmt.Limit;
-                IEnumerable<long> idSource = candidateIds ?? table.GetRecordIds();
+                IEnumerable<long> idSource = limit switch
+                {
+                    0 => [],
+                    int count when candidateIds == null && table is Table committed =>
+                        committed.GetRecordIds((int)Math.Min((long)offset + count, int.MaxValue)),
+                    _ => candidateIds ?? table.GetRecordIds()
+                };
                 int capacity = candidateIds != null
                     ? (limit.HasValue ? Math.Min(candidateIds.Count, limit.Value) : candidateIds.Count)
                     : (limit.HasValue ? Math.Min(limit.Value, 64) : 16);

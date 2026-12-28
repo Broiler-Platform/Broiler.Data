@@ -91,14 +91,14 @@ internal sealed class Table : IColumnSelectiveTable
         return string.Concat(_recordKeyPrefix, recordId);
     }
 
-    internal Dictionary<long, string> PrepareCommittedRecords(HashSet<long> recordIds)
+    internal Dictionary<long, string> PrepareCommittedRecords(HashSet<long> recordIds, Dictionary<long, string> addedKeys)
     {
         lock (_syncLock)
         {
             var keys = new Dictionary<long, string>(recordIds.Count);
             foreach (long id in recordIds)
             {
-                keys[id] = _recordKeys.TryGetValue(id, out string? key) ? key : string.Concat(_recordKeyPrefix, id);
+                keys[id] = _recordKeys.TryGetValue(id, out string? key) ? key : addedKeys[id];
             }
             return keys;
         }
@@ -111,6 +111,33 @@ internal sealed class Table : IColumnSelectiveTable
             _nextRecordId = nextRecordId;
             _recordKeys = recordKeys;
             HasDerivedMembership = derived;
+        }
+    }
+
+    // Reserving before the store commit keeps ApplyAdditions free of allocation failures.
+    internal void ReserveAdditions(int count)
+    {
+        lock (_syncLock)
+        {
+            int required = checked(_recordKeys.Count + count);
+            if (required > _recordKeys.Capacity)
+            {
+                // Grow geometrically. EnsureCapacity alone can grow by a single slot for very large tables.
+                _recordKeys.EnsureCapacity((int)Math.Min(Math.Max(required, _recordKeys.Count * 2L), Array.MaxLength));
+            }
+        }
+    }
+
+    // Only valid without removals: a freed dictionary slot would be reused and change the scan order.
+    internal void ApplyAdditions(long nextRecordId, Dictionary<long, string> addedKeys)
+    {
+        lock (_syncLock)
+        {
+            _nextRecordId = nextRecordId;
+            foreach (var (id, key) in addedKeys)
+            {
+                _recordKeys.Add(id, key);
+            }
         }
     }
 
@@ -314,6 +341,16 @@ internal sealed class Table : IColumnSelectiveTable
         {
             _database.ThrowIfStoreUnavailable();
             return [.. _recordKeys.Keys];
+        }
+    }
+
+    // Copies only the first IDs in scan order, so a bounded scan does not copy the whole table's IDs.
+    internal IEnumerable<long> GetRecordIds(int maximum)
+    {
+        lock (_syncLock)
+        {
+            _database.ThrowIfStoreUnavailable();
+            return _recordKeys.Keys.Take(maximum).ToArray();
         }
     }
 

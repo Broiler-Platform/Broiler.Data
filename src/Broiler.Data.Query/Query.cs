@@ -267,6 +267,11 @@ public sealed class Query
             }
         }
 
+        if (LimitCount == 0)
+        {
+            return new QueryResult(resultSchema, new List<Record>(), usedIndexName);
+        }
+
         bool needsSort = _orderings.Count > 0;
         int offset = OffsetCount ?? 0;
         int? limit = LimitCount;
@@ -319,6 +324,10 @@ public sealed class Query
         var results = candidateIds != null
             ? new List<Record>(limit.HasValue && !needsSort ? Math.Min(candidateIds.Count, limit.Value) : candidateIds.Count)
             : new List<Record>();
+
+        QueryRecordComparer? sortComparer = needsSort ? new QueryRecordComparer(_orderings, table.Schema) : null;
+        long keep = limit.HasValue ? (long)offset + limit.Value : long.MaxValue;
+        long trimAt = keep <= int.MaxValue / 2 ? Math.Max(256, keep * 2) : long.MaxValue;
 
         if (candidateIds != null)
         {
@@ -387,7 +396,7 @@ public sealed class Query
                     }
                     else
                     {
-                        results.Add(record);
+                        AddSortCandidate(record);
                     }
                 }
             }
@@ -444,7 +453,7 @@ public sealed class Query
                 }
                 else
                 {
-                    results.Add(record);
+                    AddSortCandidate(record);
                 }
             }
         }
@@ -474,15 +483,14 @@ public sealed class Query
                 }
                 else
                 {
-                    results.Add(record);
+                    AddSortCandidate(record);
                 }
             }
         }
 
         if (needsSort)
         {
-            var comparer = new QueryRecordComparer(_orderings, table.Schema);
-            results.Sort(comparer);
+            results.Sort(sortComparer);
 
             int start = Math.Min(offset, results.Count);
             int count = limit.HasValue ? Math.Min(limit.Value, results.Count - start) : results.Count - start;
@@ -512,6 +520,17 @@ public sealed class Query
         }
 
         return new QueryResult(resultSchema, results, usedIndexName);
+
+        // ORDER BY ... LIMIT K keeps only the best rows. The comparer breaks ties by ID, so trimming is exact.
+        void AddSortCandidate(Record candidate)
+        {
+            results.Add(candidate);
+            if (results.Count >= trimAt)
+            {
+                results.Sort(sortComparer);
+                results.RemoveRange((int)keep, results.Count - (int)keep);
+            }
+        }
     }
 
     /// <summary>
