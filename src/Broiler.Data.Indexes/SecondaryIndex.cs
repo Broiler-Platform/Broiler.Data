@@ -10,12 +10,11 @@ internal sealed class SecondaryIndex : ISecondaryIndex
         public List<long>? Ids { get; } = ids;
     }
 
-    private sealed class IndexEntryComparer(IndexKeyComparer keyComparer) : IComparer<IndexEntry>
+    private sealed class IndexEntryComparer(DataType dataType) : IComparer<IndexEntry>
     {
-        public int Compare(IndexEntry x, IndexEntry y) => keyComparer.Compare(x.Key, y.Key);
+        public int Compare(IndexEntry x, IndexEntry y) => ValueComparer.Compare(x.Key, y.Key, dataType);
     }
 
-    private readonly IndexKeyComparer _comparer;
     private readonly IndexEntryComparer _entryComparer;
     private readonly SortedSet<IndexEntry> _entries;
     private readonly List<long> _nullRecordIds = [];
@@ -44,8 +43,7 @@ internal sealed class SecondaryIndex : ISecondaryIndex
 
         _columnIndex = schema.GetColumnIndex(columnName);
         _dataType = schema.Columns[_columnIndex].DataType;
-        _comparer = new IndexKeyComparer(_dataType);
-        _entryComparer = new IndexEntryComparer(_comparer);
+        _entryComparer = new IndexEntryComparer(_dataType);
         _entries = new SortedSet<IndexEntry>(_entryComparer);
         _isBuilt = !lazy;
     }
@@ -129,12 +127,12 @@ internal sealed class SecondaryIndex : ISecondaryIndex
             var result = new List<long>();
             foreach (IndexEntry entry in _entries.GetViewBetween(minEntry, maxEntry))
             {
-                if (normLower != null && !includeLower && _comparer.Compare(entry.Key, normLower) == 0)
+                if (normLower != null && !includeLower && ValueComparer.Compare(entry.Key, normLower, _dataType) == 0)
                 {
                     continue;
                 }
 
-                if (normUpper != null && !includeUpper && _comparer.Compare(entry.Key, normUpper) == 0)
+                if (normUpper != null && !includeUpper && ValueComparer.Compare(entry.Key, normUpper, _dataType) == 0)
                 {
                     break;
                 }
@@ -285,7 +283,7 @@ internal sealed class SecondaryIndex : ISecondaryIndex
                 {
                     object normOld = NormalizeValue(oldVal);
                     object normNew = NormalizeValue(newVal);
-                    if (_comparer.Compare(normOld, normNew) == 0)
+                    if (ValueComparer.Compare(normOld, normNew, _dataType) == 0)
                     {
                         return;
                     }

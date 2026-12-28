@@ -13,7 +13,12 @@ public abstract class FilterPredicate
     /// <param name="record">The record being evaluated.</param>
     /// <param name="schema">The table schema.</param>
     /// <returns>true if the record satisfies the predicate; otherwise, false.</returns>
-    public abstract bool Evaluate(Record record, TableSchema schema);
+    public bool Evaluate(Record record, TableSchema schema) => Bind(schema)(record);
+
+    /// <summary>
+    /// Resolves the referenced columns once and returns a filter to apply to many records of that schema.
+    /// </summary>
+    internal abstract Func<Record, bool> Bind(TableSchema schema);
 
     /// <summary>
     /// Validates that all columns referenced by this predicate exist in the schema and have compatible types.
@@ -193,64 +198,28 @@ public sealed class ComparisonPredicate : FilterPredicate
 
     internal override void CollectColumns(TableSchema schema, bool[] columnMask) => columnMask[schema.GetColumnIndex(ColumnName)] = true;
 
-    public override bool Evaluate(Record record, TableSchema schema)
+    internal override Func<Record, bool> Bind(TableSchema schema)
     {
-        int colIndex = schema.GetColumnIndex(ColumnName);
-        ColumnDefinition col = schema.Columns[colIndex];
-        object? colVal = record.Values[colIndex];
+        int index = schema.GetColumnIndex(ColumnName);
+        DataType dataType = schema.Columns[index].DataType;
+        return record => Matches(record.Values[index], dataType);
+    }
 
-        // Null handling
-        if (colVal is null || Value is null)
+    private bool Matches(object? columnValue, DataType dataType)
+    {
+        if (columnValue is null || Value is null)
         {
-            if (Operator == ComparisonOperator.Equal)
+            bool bothNull = columnValue is null && Value is null;
+            return Operator switch
             {
-                return colVal is null && Value is null;
-            }
-            if (Operator == ComparisonOperator.NotEqual)
-            {
-                return !(colVal is null && Value is null);
-            }
-            // In three-valued logic, relative comparisons with null yield false
-            return false;
+                ComparisonOperator.Equal => bothNull,
+                ComparisonOperator.NotEqual => !bothNull,
+                // In three-valued logic, relative comparisons with null yield false
+                _ => false
+            };
         }
 
-        int cmp;
-        switch (col.DataType)
-        {
-            case DataType.Integer:
-                long longVal = colVal is long lv ? lv : Convert.ToInt64(colVal);
-                long targetLong = Value is long tv ? tv : Convert.ToInt64(Value);
-                cmp = longVal.CompareTo(targetLong);
-                break;
-
-            case DataType.Real:
-                double dblVal = colVal is double dv ? dv : Convert.ToDouble(colVal);
-                double targetDbl = Value is double td ? td : Convert.ToDouble(Value);
-                cmp = dblVal.CompareTo(targetDbl);
-                break;
-
-            case DataType.Text:
-                string strVal = (string)colVal;
-                string targetStr = (string)Value;
-                cmp = string.CompareOrdinal(strVal, targetStr);
-                break;
-
-            case DataType.Blob:
-                byte[] blobVal = (byte[])colVal;
-                byte[] targetBlob = (byte[])Value;
-                cmp = blobVal.AsSpan().SequenceCompareTo(targetBlob.AsSpan());
-                break;
-
-            case DataType.Boolean:
-                bool boolVal = (bool)colVal;
-                bool targetBool = (bool)Value;
-                cmp = boolVal.CompareTo(targetBool);
-                break;
-
-            default:
-                throw new InvalidOperationException($"Unsupported data type {col.DataType}.");
-        }
-
+        int cmp = ValueComparer.Compare(columnValue, Value, dataType);
         return Operator switch
         {
             ComparisonOperator.Equal => cmp == 0,
@@ -283,11 +252,10 @@ public sealed class NullPredicate : FilterPredicate
 
     internal override void CollectColumns(TableSchema schema, bool[] columnMask) => columnMask[schema.GetColumnIndex(ColumnName)] = true;
 
-    public override bool Evaluate(Record record, TableSchema schema)
+    internal override Func<Record, bool> Bind(TableSchema schema)
     {
         int index = schema.GetColumnIndex(ColumnName);
-        bool isNull = record.Values[index] is null;
-        return isNull == ExpectNull;
+        return record => record.Values[index] is null == ExpectNull;
     }
 }
 
@@ -319,8 +287,12 @@ public sealed class AndPredicate : FilterPredicate
         Right.CollectColumns(schema, columnMask);
     }
 
-    public override bool Evaluate(Record record, TableSchema schema) =>
-        Left.Evaluate(record, schema) && Right.Evaluate(record, schema);
+    internal override Func<Record, bool> Bind(TableSchema schema)
+    {
+        Func<Record, bool> left = Left.Bind(schema);
+        Func<Record, bool> right = Right.Bind(schema);
+        return record => left(record) && right(record);
+    }
 }
 
 /// <summary>
@@ -351,8 +323,12 @@ public sealed class OrPredicate : FilterPredicate
         Right.CollectColumns(schema, columnMask);
     }
 
-    public override bool Evaluate(Record record, TableSchema schema) =>
-        Left.Evaluate(record, schema) || Right.Evaluate(record, schema);
+    internal override Func<Record, bool> Bind(TableSchema schema)
+    {
+        Func<Record, bool> left = Left.Bind(schema);
+        Func<Record, bool> right = Right.Bind(schema);
+        return record => left(record) || right(record);
+    }
 }
 
 /// <summary>
@@ -372,6 +348,9 @@ public sealed class NotPredicate : FilterPredicate
 
     internal override void CollectColumns(TableSchema schema, bool[] columnMask) => Inner.CollectColumns(schema, columnMask);
 
-    public override bool Evaluate(Record record, TableSchema schema) =>
-        !Inner.Evaluate(record, schema);
+    internal override Func<Record, bool> Bind(TableSchema schema)
+    {
+        Func<Record, bool> inner = Inner.Bind(schema);
+        return record => !inner(record);
+    }
 }

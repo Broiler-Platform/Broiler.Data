@@ -15,7 +15,15 @@ public sealed class IndexManager : IDisposable
     private readonly Dictionary<string, SecondaryIndex> _indexes;
     private readonly Dictionary<string, IReadOnlyList<ISecondaryIndex>> _indexesByTable;
     private readonly Lock _syncLock = new();
+    private readonly List<string> _loadProblems = [];
     private bool _disposed;
+
+    /// <summary>
+    /// Describes each index that could not be loaded from its stored metadata, or is empty when all loaded.
+    /// Skipped indexes are not used by queries. The next index creation or removal drops them from the stored
+    /// catalog, so recreate an index that is still needed.
+    /// </summary>
+    public IReadOnlyList<string> LoadProblems => _loadProblems.AsReadOnly();
 
     /// <summary>
     /// Initializes a new instance of the <see cref="IndexManager"/> class.
@@ -29,52 +37,75 @@ public sealed class IndexManager : IDisposable
         _indexes = new Dictionary<string, SecondaryIndex>(StringComparer.OrdinalIgnoreCase);
         _indexesByTable = new Dictionary<string, IReadOnlyList<ISecondaryIndex>>(StringComparer.OrdinalIgnoreCase);
 
-        LoadCatalogAndRebuild();
+        LoadCatalog();
     }
 
-    private void LoadCatalogAndRebuild()
+    private void LoadCatalog()
     {
         if (!_store.TryGet(CatalogKey, out byte[]? catalogBytes))
         {
             return;
         }
 
+        List<string> indexNames;
         try
         {
-            List<string> indexNames = IndexMetadataSerializer.DeserializeCatalog(catalogBytes);
-            foreach (string indexName in indexNames)
-            {
-                string metaKey = $"sys.index.{indexName}";
-                if (_store.TryGet(metaKey, out byte[]? metaBytes))
-                {
-                    try
-                    {
-                        var meta = IndexMetadataSerializer.DeserializeIndex(metaBytes);
-                        if (_database.TryGetTable(meta.TableName, out ITable? table))
-                        {
-                            // Register lazily: each index materializes on first query against it,
-                            // keeping reopen O(metadata) instead of scanning all records for unused indexes.
-                            var index = new SecondaryIndex(meta.IndexName, (Table)table, meta.ColumnName, lazy: true);
-                            _indexes[meta.IndexName] = index;
+            indexNames = IndexMetadataSerializer.DeserializeCatalog(catalogBytes);
+        }
+        catch (Exception ex)
+        {
+            // Indexes are derived data: without them, queries fall back to full scans.
+            _loadProblems.Add($"The index catalog is unreadable: {ex.Message}");
+            return;
+        }
 
-                            index.Table.IndexRecordInserted += index.OnRecordInserted;
-                            index.Table.IndexRecordUpdated += index.OnRecordUpdated;
-                            index.Table.IndexRecordDeleted += index.OnRecordDeleted;
-                        }
-                    }
-                    catch
-                    {
-                        // In case of corrupt index metadata, omit corrupt index
-                    }
-                }
+        foreach (string indexName in indexNames)
+        {
+            // Store failures are not index damage, so they are not caught here.
+            if (!_store.TryGet($"sys.index.{indexName}", out byte[]? metaBytes))
+            {
+                _loadProblems.Add($"Index '{indexName}' has no stored metadata.");
+                continue;
             }
 
-            RefreshTableIndexCache();
+            SecondaryIndex index;
+            try
+            {
+                IndexMetadata meta = IndexMetadataSerializer.DeserializeIndex(metaBytes);
+                if (!_database.TryGetTable(meta.TableName, out ITable? table))
+                {
+                    continue; // The table was dropped.
+                }
+
+                // Register lazily: each index materializes on first query against it,
+                // keeping reopen O(metadata) instead of scanning all records for unused indexes.
+                index = new SecondaryIndex(meta.IndexName, (Table)table, meta.ColumnName, lazy: true);
+            }
+            catch (Exception ex)
+            {
+                _loadProblems.Add($"Index '{indexName}' is unreadable: {ex.Message}");
+                continue;
+            }
+
+            _indexes[index.Name] = index;
+            Attach(index);
         }
-        catch
-        {
-            // In case of corrupt catalog, omit
-        }
+
+        RefreshTableIndexCache();
+    }
+
+    private static void Attach(SecondaryIndex index)
+    {
+        index.Table.IndexRecordInserted += index.OnRecordInserted;
+        index.Table.IndexRecordUpdated += index.OnRecordUpdated;
+        index.Table.IndexRecordDeleted += index.OnRecordDeleted;
+    }
+
+    private static void Detach(SecondaryIndex index)
+    {
+        index.Table.IndexRecordInserted -= index.OnRecordInserted;
+        index.Table.IndexRecordUpdated -= index.OnRecordUpdated;
+        index.Table.IndexRecordDeleted -= index.OnRecordDeleted;
     }
 
     private static void RebuildTableIndexesSinglePass(ITable table, List<SecondaryIndex> indexes)
@@ -169,9 +200,7 @@ public sealed class IndexManager : IDisposable
             _indexes.EnsureCapacity(_indexes.Count + 1);
             transaction.Commit();
 
-            index.Table.IndexRecordInserted += index.OnRecordInserted;
-            index.Table.IndexRecordUpdated += index.OnRecordUpdated;
-            index.Table.IndexRecordDeleted += index.OnRecordDeleted;
+            Attach(index);
 
             _indexes.Add(indexName, index);
             RefreshTableIndexCache();
@@ -245,9 +274,7 @@ public sealed class IndexManager : IDisposable
             transaction.Commit();
 
             _indexes.Remove(idx.Name);
-            idx.Table.IndexRecordInserted -= idx.OnRecordInserted;
-            idx.Table.IndexRecordUpdated -= idx.OnRecordUpdated;
-            idx.Table.IndexRecordDeleted -= idx.OnRecordDeleted;
+            Detach(idx);
 
             idx.Invalidate();
             RefreshTableIndexCache();
@@ -346,9 +373,7 @@ public sealed class IndexManager : IDisposable
 
             foreach (SecondaryIndex idx in _indexes.Values)
             {
-                idx.Table.IndexRecordInserted -= idx.OnRecordInserted;
-                idx.Table.IndexRecordUpdated -= idx.OnRecordUpdated;
-                idx.Table.IndexRecordDeleted -= idx.OnRecordDeleted;
+                Detach(idx);
             }
 
             _indexes.Clear();

@@ -11,5 +11,6 @@
     <InternalsVisibleTo Include="Broiler.Data.Tests" />
     <InternalsVisibleTo Include="Broiler.Data.Indexes" />
     <InternalsVisibleTo Include="Broiler.Data.Query" />
+    <InternalsVisibleTo Include="Broiler.Data.Sql" />
   </ItemGroup>
 </Project>

@@ -7,7 +7,7 @@ using Broiler.Data.Core;
 /// <summary>
 /// A fully managed, thread-safe, in-memory implementation of <see cref="ITransactionalStore"/>.
 /// </summary>
-public sealed class MemoryKeyValueStore : ITransactionalStore, IImmutablePayloadStore
+public sealed class MemoryKeyValueStore : ITransactionalStore, IImmutablePayloadStore, IDerivedTableMembershipStore
 {
     private readonly ConcurrentDictionary<string, byte[]> _entries;
     private readonly Lock _txLock = new();
@@ -210,6 +210,14 @@ public sealed class MemoryKeyValueStore : ITransactionalStore, IImmutablePayload
             _activeTransaction = null;
             _entries.Clear();
         }
+    }
+
+    bool IDerivedTableMembershipStore.SupportsDerivedTableMembership => true;
+
+    IReadOnlyList<string> IDerivedTableMembershipStore.GetCommittedKeys(string prefix)
+    {
+        ThrowIfDisposed();
+        return _entries.Keys.Where(key => key.StartsWith(prefix, StringComparison.Ordinal)).ToArray();
     }
 
     private void ThrowIfDisposed() => ObjectDisposedException.ThrowIf(_disposed, this);

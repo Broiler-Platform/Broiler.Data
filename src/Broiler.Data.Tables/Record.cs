@@ -86,4 +86,14 @@ public sealed class Record
         }
         return new Record(Id, values);
     }
+
+    internal Record Project(int[] indices)
+    {
+        var values = new object?[indices.Length];
+        for (int i = 0; i < indices.Length; i++)
+        {
+            values[i] = Values[indices[i]];
+        }
+        return new Record(Id, values);
+    }
 }
