@@ -10,132 +10,60 @@ using System.Text;
 /// </summary>
 public static class RecordPayloadReader
 {
-    private static ReadOnlySpan<byte> RecordMagic => "REC1"u8;
-
     /// <summary>
     /// Validates the 'REC1' header and null-bitmap presence of a serialized record payload.
     /// </summary>
-    public static void ValidateHeader(ReadOnlySpan<byte> bytes, TableSchema schema)
-    {
-        int bitmapLength = (schema.Columns.Count + 7) >> 3;
-        if (bytes.Length < 4 + bitmapLength)
-        {
-            throw new InvalidDataException("Record payload is truncated.");
-        }
-
-        if (!bytes.Slice(0, 4).SequenceEqual(RecordMagic))
-        {
-            throw new InvalidDataException("Invalid record magic header. Expected 'REC1'.");
-        }
-    }
+    public static void ValidateHeader(ReadOnlySpan<byte> bytes, TableSchema schema) => RecordSerializer.ReadHeader(bytes, schema);
 
     /// <summary>
     /// Checks whether the column at <paramref name="schemaColIndex"/> is NULL in <paramref name="bytes"/>.
     /// </summary>
-    public static bool IsNull(ReadOnlySpan<byte> bytes, TableSchema schema, int schemaColIndex)
-    {
-        int byteIdx = 4 + (schemaColIndex >> 3);
-        return (bytes[byteIdx] & (1 << (schemaColIndex & 7))) != 0;
-    }
+    public static bool IsNull(ReadOnlySpan<byte> bytes, TableSchema schema, int schemaColIndex) =>
+        RecordSerializer.IsNull(bytes, schemaColIndex);
 
     /// <summary>
     /// Reads a non-null 64-bit integer directly from <paramref name="bytes"/> without boxing.
     /// </summary>
-    public static long ReadInt64(ReadOnlySpan<byte> bytes, TableSchema schema, int schemaColIndex)
-    {
-        int offset = SeekColumnOffset(bytes, schema, schemaColIndex, out bool isNull);
-        if (isNull) throw new InvalidCastException($"Column '{schema.Columns[schemaColIndex].Name}' is NULL.");
-        if (offset + 8 > bytes.Length) throw new InvalidDataException("Truncated Integer value in record payload.");
-        return BinaryPrimitives.ReadInt64LittleEndian(bytes.Slice(offset, 8));
-    }
+    public static long ReadInt64(ReadOnlySpan<byte> bytes, TableSchema schema, int schemaColIndex) =>
+        BinaryPrimitives.ReadInt64LittleEndian(ReadNonNull(bytes, schema, schemaColIndex, DataType.Integer));
 
     /// <summary>
     /// Reads a non-null 64-bit floating-point value directly from <paramref name="bytes"/> without boxing.
     /// </summary>
-    public static double ReadDouble(ReadOnlySpan<byte> bytes, TableSchema schema, int schemaColIndex)
-    {
-        int offset = SeekColumnOffset(bytes, schema, schemaColIndex, out bool isNull);
-        if (isNull) throw new InvalidCastException($"Column '{schema.Columns[schemaColIndex].Name}' is NULL.");
-        if (offset + 8 > bytes.Length) throw new InvalidDataException("Truncated Real value in record payload.");
-        return BinaryPrimitives.ReadDoubleLittleEndian(bytes.Slice(offset, 8));
-    }
+    public static double ReadDouble(ReadOnlySpan<byte> bytes, TableSchema schema, int schemaColIndex) =>
+        BinaryPrimitives.ReadDoubleLittleEndian(ReadNonNull(bytes, schema, schemaColIndex, DataType.Real));
 
     /// <summary>
     /// Reads a non-null boolean value directly from <paramref name="bytes"/> without boxing.
     /// </summary>
-    public static bool ReadBoolean(ReadOnlySpan<byte> bytes, TableSchema schema, int schemaColIndex)
-    {
-        int offset = SeekColumnOffset(bytes, schema, schemaColIndex, out bool isNull);
-        if (isNull) throw new InvalidCastException($"Column '{schema.Columns[schemaColIndex].Name}' is NULL.");
-        if (offset + 1 > bytes.Length) throw new InvalidDataException("Truncated Boolean value in record payload.");
-        return bytes[offset] != 0;
-    }
+    public static bool ReadBoolean(ReadOnlySpan<byte> bytes, TableSchema schema, int schemaColIndex) =>
+        ReadNonNull(bytes, schema, schemaColIndex, DataType.Boolean)[0] != 0;
 
     /// <summary>
     /// Decodes a non-null UTF-8 text column directly from <paramref name="bytes"/>.
     /// </summary>
-    public static string ReadString(ReadOnlySpan<byte> bytes, TableSchema schema, int schemaColIndex)
-    {
-        int offset = SeekColumnOffset(bytes, schema, schemaColIndex, out bool isNull);
-        if (isNull) throw new InvalidCastException($"Column '{schema.Columns[schemaColIndex].Name}' is NULL.");
-        if (offset + 4 > bytes.Length) throw new InvalidDataException("Truncated Text length in record payload.");
-        int len = BinaryPrimitives.ReadInt32LittleEndian(bytes.Slice(offset, 4));
-        offset += 4;
-        if (len < 0 || offset + len > bytes.Length) throw new InvalidDataException("Invalid or truncated Text payload.");
-        return len == 0 ? string.Empty : Encoding.UTF8.GetString(bytes.Slice(offset, len));
-    }
+    public static string ReadString(ReadOnlySpan<byte> bytes, TableSchema schema, int schemaColIndex) =>
+        Encoding.UTF8.GetString(ReadNonNull(bytes, schema, schemaColIndex, DataType.Text));
 
     /// <summary>
     /// Copies a non-null binary blob column from <paramref name="bytes"/> into a newly allocated byte array.
     /// </summary>
-    public static byte[] ReadBlob(ReadOnlySpan<byte> bytes, TableSchema schema, int schemaColIndex)
-    {
-        int offset = SeekColumnOffset(bytes, schema, schemaColIndex, out bool isNull);
-        if (isNull) throw new InvalidCastException($"Column '{schema.Columns[schemaColIndex].Name}' is NULL.");
-        if (offset + 4 > bytes.Length) throw new InvalidDataException("Truncated Blob length in record payload.");
-        int len = BinaryPrimitives.ReadInt32LittleEndian(bytes.Slice(offset, 4));
-        offset += 4;
-        if (len < 0 || offset + len > bytes.Length) throw new InvalidDataException("Invalid or truncated Blob payload.");
-        return len == 0 ? [] : bytes.Slice(offset, len).ToArray();
-    }
+    public static byte[] ReadBlob(ReadOnlySpan<byte> bytes, TableSchema schema, int schemaColIndex) =>
+        ReadNonNull(bytes, schema, schemaColIndex, DataType.Blob).ToArray();
 
     /// <summary>
     /// Reads the column value as an object (returning <c>null</c> if SQL NULL).
     /// </summary>
     public static object? ReadValue(ReadOnlySpan<byte> bytes, TableSchema schema, int schemaColIndex)
     {
-        int offset = SeekColumnOffset(bytes, schema, schemaColIndex, out bool isNull);
-        if (isNull)
+        if (RecordSerializer.IsNull(bytes, schemaColIndex))
         {
             return null;
         }
 
-        switch (schema.Columns[schemaColIndex].DataType)
-        {
-            case DataType.Integer:
-                if (offset + 8 > bytes.Length) throw new InvalidDataException("Truncated Integer value in record payload.");
-                return BinaryPrimitives.ReadInt64LittleEndian(bytes.Slice(offset, 8));
-            case DataType.Real:
-                if (offset + 8 > bytes.Length) throw new InvalidDataException("Truncated Real value in record payload.");
-                return BinaryPrimitives.ReadDoubleLittleEndian(bytes.Slice(offset, 8));
-            case DataType.Text:
-                if (offset + 4 > bytes.Length) throw new InvalidDataException("Truncated Text length in record payload.");
-                int textLen = BinaryPrimitives.ReadInt32LittleEndian(bytes.Slice(offset, 4));
-                offset += 4;
-                if (textLen < 0 || offset + textLen > bytes.Length) throw new InvalidDataException("Invalid or truncated Text payload.");
-                return textLen == 0 ? string.Empty : Encoding.UTF8.GetString(bytes.Slice(offset, textLen));
-            case DataType.Blob:
-                if (offset + 4 > bytes.Length) throw new InvalidDataException("Truncated Blob length in record payload.");
-                int blobLen = BinaryPrimitives.ReadInt32LittleEndian(bytes.Slice(offset, 4));
-                offset += 4;
-                if (blobLen < 0 || offset + blobLen > bytes.Length) throw new InvalidDataException("Invalid or truncated Blob payload.");
-                return blobLen == 0 ? Array.Empty<byte>() : bytes.Slice(offset, blobLen).ToArray();
-            case DataType.Boolean:
-                if (offset + 1 > bytes.Length) throw new InvalidDataException("Truncated Boolean value in record payload.");
-                return bytes[offset] != 0;
-            default:
-                throw new InvalidOperationException($"Unsupported data type {schema.Columns[schemaColIndex].DataType}.");
-        }
+        DataType dataType = schema.Columns[schemaColIndex].DataType;
+        int offset = SeekColumn(bytes, schema, schemaColIndex);
+        return RecordSerializer.Decode(RecordSerializer.ReadField(bytes, dataType, ref offset), dataType);
     }
 
     /// <summary>
@@ -146,44 +74,25 @@ public static class RecordPayloadReader
             ? RecordSerializer.DeserializeProjected(bytes, recordId, sourceSchema, projectionIndices)
             : RecordSerializer.Deserialize(bytes, recordId, sourceSchema);
 
-    private static int SeekColumnOffset(ReadOnlySpan<byte> bytes, TableSchema schema, int targetColIndex, out bool isNull)
+    private static ReadOnlySpan<byte> ReadNonNull(ReadOnlySpan<byte> bytes, TableSchema schema, int schemaColIndex, DataType dataType)
     {
-        var columns = schema.Columns;
-        int colCount = columns.Count;
-        int bitmapLength = (colCount + 7) >> 3;
-        ReadOnlySpan<byte> nullBitmap = bytes.Slice(4, bitmapLength);
-
-        if ((nullBitmap[targetColIndex >> 3] & (1 << (targetColIndex & 7))) != 0)
+        if (RecordSerializer.IsNull(bytes, schemaColIndex))
         {
-            isNull = true;
-            return -1;
+            throw new InvalidCastException($"Column '{schema.Columns[schemaColIndex].Name}' is NULL.");
         }
 
-        isNull = false;
-        int offset = 4 + bitmapLength;
+        int offset = SeekColumn(bytes, schema, schemaColIndex);
+        return RecordSerializer.ReadField(bytes, dataType, ref offset);
+    }
 
+    private static int SeekColumn(ReadOnlySpan<byte> bytes, TableSchema schema, int targetColIndex)
+    {
+        int offset = RecordSerializer.GetValuesOffset(schema);
         for (int i = 0; i < targetColIndex; i++)
         {
-            if ((nullBitmap[i >> 3] & (1 << (i & 7))) != 0)
+            if (!RecordSerializer.IsNull(bytes, i))
             {
-                continue;
-            }
-
-            switch (columns[i].DataType)
-            {
-                case DataType.Integer:
-                case DataType.Real:
-                    offset += 8;
-                    break;
-                case DataType.Text:
-                case DataType.Blob:
-                    if (offset + 4 > bytes.Length) throw new InvalidDataException("Truncated variable-length header in record payload.");
-                    int len = BinaryPrimitives.ReadInt32LittleEndian(bytes.Slice(offset, 4));
-                    offset += 4 + len;
-                    break;
-                case DataType.Boolean:
-                    offset += 1;
-                    break;
+                RecordSerializer.ReadField(bytes, schema.Columns[i].DataType, ref offset);
             }
         }
 

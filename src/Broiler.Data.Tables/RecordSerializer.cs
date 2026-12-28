@@ -109,95 +109,22 @@ internal static class RecordSerializer
         TableSchema schema,
         ReadOnlySpan<bool> columnMask)
     {
-        if (bytes.Length < 4)
-        {
-            throw new InvalidDataException("Record payload is truncated: less than 4 bytes.");
-        }
-
-        if (!bytes.Slice(0, 4).SequenceEqual(RecordMagic))
-        {
-            throw new InvalidDataException("Invalid record magic header. Expected 'REC1'.");
-        }
-
+        int offset = ReadHeader(bytes, schema);
         var columns = schema.Columns;
-        int colCount = columns.Count;
-        int bitmapLength = (colCount + 7) >> 3;
-        int offset = 4;
+        object?[] values = new object?[columns.Count];
 
-        if (offset + bitmapLength > bytes.Length)
+        for (int i = 0; i < values.Length; i++)
         {
-            throw new InvalidDataException("Record payload is truncated: missing null bitmap.");
-        }
-
-        ReadOnlySpan<byte> nullBitmap = bytes.Slice(offset, bitmapLength);
-        offset += bitmapLength;
-
-        bool useMask = !columnMask.IsEmpty;
-        object?[] values = new object?[colCount];
-
-        for (int i = 0; i < colCount; i++)
-        {
-            bool isNull = (nullBitmap[i >> 3] & (1 << (i & 7))) != 0;
-            if (isNull)
+            if (IsNull(bytes, i))
             {
-                if (!columns[i].IsNullable)
-                {
-                    throw new InvalidDataException($"Record contains NULL for non-nullable column '{columns[i].Name}'.");
-                }
-                values[i] = null;
+                ThrowIfNotNullable(columns[i]);
                 continue;
             }
 
-            bool materialize = !useMask || columnMask[i];
-
-            switch (columns[i].DataType)
+            ReadOnlySpan<byte> field = ReadField(bytes, columns[i].DataType, ref offset);
+            if (columnMask.IsEmpty || columnMask[i])
             {
-                case DataType.Integer:
-                    if (offset + 8 > bytes.Length) throw new InvalidDataException("Truncated Integer value in record payload.");
-                    if (materialize)
-                    {
-                        values[i] = BinaryPrimitives.ReadInt64LittleEndian(bytes.Slice(offset, 8));
-                    }
-                    offset += 8;
-                    break;
-                case DataType.Real:
-                    if (offset + 8 > bytes.Length) throw new InvalidDataException("Truncated Real value in record payload.");
-                    if (materialize)
-                    {
-                        values[i] = BinaryPrimitives.ReadDoubleLittleEndian(bytes.Slice(offset, 8));
-                    }
-                    offset += 8;
-                    break;
-                case DataType.Text:
-                    if (offset + 4 > bytes.Length) throw new InvalidDataException("Truncated Text length in record payload.");
-                    int textLen = BinaryPrimitives.ReadInt32LittleEndian(bytes.Slice(offset, 4));
-                    offset += 4;
-                    if (textLen < 0 || offset + textLen > bytes.Length) throw new InvalidDataException("Invalid or truncated Text payload.");
-                    if (materialize)
-                    {
-                        values[i] = textLen == 0 ? string.Empty : Encoding.UTF8.GetString(bytes.Slice(offset, textLen));
-                    }
-                    offset += textLen;
-                    break;
-                case DataType.Blob:
-                    if (offset + 4 > bytes.Length) throw new InvalidDataException("Truncated Blob length in record payload.");
-                    int blobLen = BinaryPrimitives.ReadInt32LittleEndian(bytes.Slice(offset, 4));
-                    offset += 4;
-                    if (blobLen < 0 || offset + blobLen > bytes.Length) throw new InvalidDataException("Invalid or truncated Blob payload.");
-                    if (materialize)
-                    {
-                        values[i] = blobLen == 0 ? [] : bytes.Slice(offset, blobLen).ToArray();
-                    }
-                    offset += blobLen;
-                    break;
-                case DataType.Boolean:
-                    if (offset + 1 > bytes.Length) throw new InvalidDataException("Truncated Boolean value in record payload.");
-                    if (materialize)
-                    {
-                        values[i] = bytes[offset] != 0 ? BoxedTrue : BoxedFalse;
-                    }
-                    offset += 1;
-                    break;
+                values[i] = Decode(field, columns[i].DataType);
             }
         }
 
@@ -210,28 +137,9 @@ internal static class RecordSerializer
         TableSchema schema,
         int[] projectionIndices)
     {
-        if (bytes.Length < 4)
-        {
-            throw new InvalidDataException("Record payload is truncated: less than 4 bytes.");
-        }
-
-        if (!bytes[..4].SequenceEqual(RecordMagic))
-        {
-            throw new InvalidDataException("Invalid record magic header. Expected 'REC1'.");
-        }
-
+        int offset = ReadHeader(bytes, schema);
         var columns = schema.Columns;
         int colCount = columns.Count;
-        int bitmapLength = (colCount + 7) >> 3;
-        int offset = 4;
-
-        if (offset + bitmapLength > bytes.Length)
-        {
-            throw new InvalidDataException("Record payload is truncated: missing null bitmap.");
-        }
-
-        ReadOnlySpan<byte> nullBitmap = bytes.Slice(offset, bitmapLength);
-        offset += bitmapLength;
 
         Span<int> slotMap = colCount <= 64 ? stackalloc int[colCount] : new int[colCount];
         slotMap.Fill(-1);
@@ -253,72 +161,17 @@ internal static class RecordSerializer
 
         for (int i = 0; i < colCount; i++)
         {
-            bool isNull = (nullBitmap[i >> 3] & (1 << (i & 7))) != 0;
-            if (isNull)
+            if (IsNull(bytes, i))
             {
-                if (!columns[i].IsNullable)
-                {
-                    throw new InvalidDataException($"Record contains NULL for non-nullable column '{columns[i].Name}'.");
-                }
+                ThrowIfNotNullable(columns[i]);
                 continue;
             }
 
+            ReadOnlySpan<byte> field = ReadField(bytes, columns[i].DataType, ref offset);
             int targetSlot = slotMap[i];
-            bool materialize = targetSlot >= 0;
-
-            object? val = null;
-            switch (columns[i].DataType)
+            if (targetSlot >= 0)
             {
-                case DataType.Integer:
-                    if (offset + 8 > bytes.Length) throw new InvalidDataException("Truncated Integer value in record payload.");
-                    if (materialize)
-                    {
-                        val = BinaryPrimitives.ReadInt64LittleEndian(bytes.Slice(offset, 8));
-                    }
-                    offset += 8;
-                    break;
-                case DataType.Real:
-                    if (offset + 8 > bytes.Length) throw new InvalidDataException("Truncated Real value in record payload.");
-                    if (materialize)
-                    {
-                        val = BinaryPrimitives.ReadDoubleLittleEndian(bytes.Slice(offset, 8));
-                    }
-                    offset += 8;
-                    break;
-                case DataType.Text:
-                    if (offset + 4 > bytes.Length) throw new InvalidDataException("Truncated Text length in record payload.");
-                    int textLen = BinaryPrimitives.ReadInt32LittleEndian(bytes.Slice(offset, 4));
-                    offset += 4;
-                    if (textLen < 0 || offset + textLen > bytes.Length) throw new InvalidDataException("Invalid or truncated Text payload.");
-                    if (materialize)
-                    {
-                        val = textLen == 0 ? string.Empty : Encoding.UTF8.GetString(bytes.Slice(offset, textLen));
-                    }
-                    offset += textLen;
-                    break;
-                case DataType.Blob:
-                    if (offset + 4 > bytes.Length) throw new InvalidDataException("Truncated Blob length in record payload.");
-                    int blobLen = BinaryPrimitives.ReadInt32LittleEndian(bytes.Slice(offset, 4));
-                    offset += 4;
-                    if (blobLen < 0 || offset + blobLen > bytes.Length) throw new InvalidDataException("Invalid or truncated Blob payload.");
-                    if (materialize)
-                    {
-                        val = blobLen == 0 ? [] : bytes.Slice(offset, blobLen).ToArray();
-                    }
-                    offset += blobLen;
-                    break;
-                case DataType.Boolean:
-                    if (offset + 1 > bytes.Length) throw new InvalidDataException("Truncated Boolean value in record payload.");
-                    if (materialize)
-                    {
-                        val = bytes[offset] != 0 ? BoxedTrue : BoxedFalse;
-                    }
-                    offset += 1;
-                    break;
-            }
-
-            if (materialize)
-            {
+                object val = Decode(field, columns[i].DataType);
                 projected[targetSlot] = val;
                 if (hasDuplicates)
                 {
@@ -334,5 +187,83 @@ internal static class RecordSerializer
         }
 
         return new Record(recordId, projected);
+    }
+
+    /// <summary>Validates the magic and null bitmap, and returns the offset of the first column value.</summary>
+    public static int ReadHeader(ReadOnlySpan<byte> bytes, TableSchema schema)
+    {
+        if (bytes.Length < RecordMagic.Length)
+        {
+            throw new InvalidDataException("Record payload is truncated: less than 4 bytes.");
+        }
+
+        if (!bytes[..RecordMagic.Length].SequenceEqual(RecordMagic))
+        {
+            throw new InvalidDataException("Invalid record magic header. Expected 'REC1'.");
+        }
+
+        int offset = GetValuesOffset(schema);
+        if (offset > bytes.Length)
+        {
+            throw new InvalidDataException("Record payload is truncated: missing null bitmap.");
+        }
+
+        return offset;
+    }
+
+    public static int GetValuesOffset(TableSchema schema) => RecordMagic.Length + ((schema.Columns.Count + 7) >> 3);
+
+    public static bool IsNull(ReadOnlySpan<byte> bytes, int columnIndex) =>
+        (bytes[RecordMagic.Length + (columnIndex >> 3)] & (1 << (columnIndex & 7))) != 0;
+
+    /// <summary>Returns the encoded bytes of the non-null value at <paramref name="offset"/> and advances past it.</summary>
+    public static ReadOnlySpan<byte> ReadField(ReadOnlySpan<byte> bytes, DataType dataType, scoped ref int offset)
+    {
+        int length;
+        switch (dataType)
+        {
+            case DataType.Integer:
+            case DataType.Real:
+                length = 8;
+                break;
+            case DataType.Boolean:
+                length = 1;
+                break;
+            case DataType.Text:
+            case DataType.Blob:
+                if (bytes.Length - offset < 4) throw new InvalidDataException($"Truncated {dataType} length in record payload.");
+                length = BinaryPrimitives.ReadInt32LittleEndian(bytes[offset..]);
+                offset += 4;
+                break;
+            default:
+                throw new InvalidOperationException($"Unsupported data type {dataType}.");
+        }
+
+        if (length < 0 || length > bytes.Length - offset)
+        {
+            throw new InvalidDataException($"Invalid or truncated {dataType} value in record payload.");
+        }
+
+        ReadOnlySpan<byte> field = bytes.Slice(offset, length);
+        offset += length;
+        return field;
+    }
+
+    public static object Decode(ReadOnlySpan<byte> field, DataType dataType) => dataType switch
+    {
+        DataType.Integer => BinaryPrimitives.ReadInt64LittleEndian(field),
+        DataType.Real => BinaryPrimitives.ReadDoubleLittleEndian(field),
+        DataType.Text => Encoding.UTF8.GetString(field),
+        DataType.Blob => field.ToArray(),
+        DataType.Boolean => field[0] != 0 ? BoxedTrue : BoxedFalse,
+        _ => throw new InvalidOperationException($"Unsupported data type {dataType}.")
+    };
+
+    private static void ThrowIfNotNullable(ColumnDefinition column)
+    {
+        if (!column.IsNullable)
+        {
+            throw new InvalidDataException($"Record contains NULL for non-nullable column '{column.Name}'.");
+        }
     }
 }
