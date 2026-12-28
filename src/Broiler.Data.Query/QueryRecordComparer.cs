@@ -46,15 +46,7 @@ internal sealed class QueryRecordComparer : IComparer<Record>
             }
             else
             {
-                cmp = col.DataType switch
-                {
-                    DataType.Integer => ((long)valA).CompareTo((long)valB),
-                    DataType.Real => ((double)valA).CompareTo((double)valB),
-                    DataType.Text => string.CompareOrdinal((string)valA, (string)valB),
-                    DataType.Blob => ((byte[])valA).AsSpan().SequenceCompareTo(((byte[])valB).AsSpan()),
-                    DataType.Boolean => ((bool)valA).CompareTo((bool)valB),
-                    _ => 0,
-                };
+                cmp = ValueComparer.Compare(valA, valB, col.DataType);
             }
 
             if (direction == SortDirection.Descending)
