@@ -105,4 +105,26 @@ public sealed class TableSchema
     /// <param name="columnName">The column name.</param>
     /// <returns>The column definition.</returns>
     public ColumnDefinition GetColumn(string columnName) => Columns[GetColumnIndex(columnName)];
+
+    /// <summary>
+    /// Resolves a projection. No names selects every column and leaves <paramref name="indices"/> null.
+    /// </summary>
+    internal TableSchema Project(IReadOnlyList<string>? columnNames, out int[]? indices)
+    {
+        if (columnNames == null || columnNames.Count == 0)
+        {
+            indices = null;
+            return this;
+        }
+
+        indices = new int[columnNames.Count];
+        var columns = new ColumnDefinition[columnNames.Count];
+        for (int i = 0; i < columns.Length; i++)
+        {
+            indices[i] = GetColumnIndex(columnNames[i]);
+            columns[i] = Columns[indices[i]];
+        }
+
+        return new TableSchema(TableName, columns);
+    }
 }

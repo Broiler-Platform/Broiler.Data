@@ -77,12 +77,7 @@ internal sealed class TransactionalTable(TableTransaction transaction, Table tab
     {
         if (_transaction.TryGet(Name, recordId, out Record? full))
         {
-            object?[] projected = new object?[projectionIndices.Length];
-            for (int i = 0; i < projectionIndices.Length; i++)
-            {
-                projected[i] = full.Values[projectionIndices[i]];
-            }
-            record = new Record(full.Id, projected);
+            record = full.Project(projectionIndices);
             return true;
         }
 

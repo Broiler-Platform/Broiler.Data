@@ -341,27 +341,7 @@ public sealed class SqlEngine(TableDatabase database, IndexManager? indexManager
 
             if (canUseRawPath)
             {
-                TableSchema resultSchema;
-                int[]? projectionIndices = null;
-
-                if (stmt.ProjectedColumns != null && stmt.ProjectedColumns.Count > 0)
-                {
-                    int projCount = stmt.ProjectedColumns.Count;
-                    var projectedCols = new ColumnDefinition[projCount];
-                    projectionIndices = new int[projCount];
-                    for (int i = 0; i < projCount; i++)
-                    {
-                        int colIdx = table.Schema.GetColumnIndex(stmt.ProjectedColumns[i]);
-                        projectionIndices[i] = colIdx;
-                        projectedCols[i] = table.Schema.Columns[colIdx];
-                    }
-                    resultSchema = new TableSchema(table.Name, projectedCols);
-                }
-                else
-                {
-                    resultSchema = table.Schema;
-                }
-
+                TableSchema resultSchema = table.Schema.Project(stmt.ProjectedColumns, out int[]? projectionIndices);
                 int offset = stmt.Offset ?? 0;
                 int? limit = stmt.Limit;
                 IEnumerable<long> idSource = limit switch

@@ -219,27 +219,7 @@ public sealed class Query
         }
 
         // 3. Determine projected schema and column mapping
-        TableSchema resultSchema;
-        int[]? projectionIndices = null;
-
-        if (_projectedColumns != null && _projectedColumns.Count > 0)
-        {
-            var projectedCols = new List<ColumnDefinition>(_projectedColumns.Count);
-            projectionIndices = new int[_projectedColumns.Count];
-
-            for (int i = 0; i < _projectedColumns.Count; i++)
-            {
-                int index = table.Schema.GetColumnIndex(_projectedColumns[i]);
-                projectionIndices[i] = index;
-                projectedCols.Add(table.Schema.Columns[index]);
-            }
-
-            resultSchema = new TableSchema(table.Name, projectedCols);
-        }
-        else
-        {
-            resultSchema = table.Schema;
-        }
+        TableSchema resultSchema = table.Schema.Project(_projectedColumns, out int[]? projectionIndices);
 
         // 4. Execution pipeline: determine if an index can accelerate candidate retrieval
         IColumnSelectiveTable? selectiveTable = table as IColumnSelectiveTable;
@@ -288,249 +268,125 @@ public sealed class Query
             && !selectiveTable.IsTransactionalView
             && (candidateIds == null || (long)offset + limit.Value < candidateIds.Count);
 
-        // 5. Determine required column mask for selective deserialization (skip unreferenced Text/Blob columns)
-        bool[]? columnMask = null;
-        if (selectiveTable != null && !canDirectProject && (projectionIndices != null || useLateMaterialization))
-        {
-            int totalCols = table.Schema.Columns.Count;
-            bool[] mask = new bool[totalCols];
-            if (!useLateMaterialization && projectionIndices != null)
-            {
-                for (int i = 0; i < projectionIndices.Length; i++)
-                {
-                    mask[projectionIndices[i]] = true;
-                }
-            }
-            if (!canSkipPredicate)
-            {
-                Predicate?.CollectColumns(table.Schema, mask);
-            }
-            for (int i = 0; i < _orderings.Count; i++)
-            {
-                mask[table.Schema.GetColumnIndex(_orderings[i].ColumnName)] = true;
-            }
+        // 5. Read, filter, and page the rows. Every access path shares this loop.
+        bool[]? columnMask = selectiveTable != null && !canDirectProject && projectionIndices != null
+            ? BuildColumnMask(table.Schema, useLateMaterialization ? [] : projectionIndices, includePredicate: !canSkipPredicate)
+            : null;
+        Func<Record, bool>? filter = canSkipPredicate ? null : Predicate?.Bind(table.Schema);
+        QueryRecordComparer? sortComparer = needsSort ? new QueryRecordComparer(_orderings, table.Schema) : null;
 
-            // Only use mask when at least one column can actually be skipped
-            for (int i = 0; i < totalCols; i++)
-            {
-                if (!mask[i])
-                {
-                    columnMask = mask;
-                    break;
-                }
-            }
-        }
+        // ORDER BY ... LIMIT K keeps only the best rows. The comparer breaks ties by ID, so trimming is exact.
+        long keep = limit.HasValue ? (long)offset + limit.Value : long.MaxValue;
+        long trimAt = needsSort && keep <= int.MaxValue / 2 ? Math.Max(256, keep * 2) : long.MaxValue;
 
         var results = candidateIds != null
-            ? new List<Record>(limit.HasValue && !needsSort ? Math.Min(candidateIds.Count, limit.Value) : candidateIds.Count)
+            ? new List<Record>((int)Math.Min(candidateIds.Count, needsSort ? trimAt : limit ?? int.MaxValue))
             : new List<Record>();
+        int skipped = 0;
 
-        QueryRecordComparer? sortComparer = needsSort ? new QueryRecordComparer(_orderings, table.Schema) : null;
-        long keep = limit.HasValue ? (long)offset + limit.Value : long.MaxValue;
-        long trimAt = keep <= int.MaxValue / 2 ? Math.Max(256, keep * 2) : long.MaxValue;
-
-        if (candidateIds != null)
+        foreach (long id in candidateIds ?? table.GetRecordIds())
         {
-            int skipped = 0;
-            if (canDirectProject)
+            if (canDirectProject && skipped < offset)
             {
-                foreach (long id in candidateIds)
-                {
-                    if (skipped < offset)
-                    {
-                        if (table.Contains(id))
-                        {
-                            skipped++;
-                        }
-                        continue;
-                    }
-
-                    if (selectiveTable!.TryGetProjected(id, projectionIndices!, out Record? projected))
-                    {
-                        results.Add(projected);
-                        if (limit.HasValue && results.Count >= limit.Value)
-                        {
-                            break;
-                        }
-                    }
-                }
+                // No filter remains, so skipped rows do not need to be read.
+                if (table.Contains(id)) skipped++;
+                continue;
             }
-            else
+
+            if (!TryRead(id, out Record? record))
             {
-                // Filter staged rows before detaching the values that the query result will expose.
-                Func<Record, bool>? transactionFilter = transactionTable != null && Predicate != null && candidateIds.Count > 0
-                    ? record => Predicate.Evaluate(record, table.Schema)
-                    : null;
-                foreach (long id in candidateIds)
-                {
-                    Record? record;
-                    bool found = transactionTable != null
-                        ? transactionTable.TryGetMatchingColumns(id, columnMask, transactionFilter, out record)
-                        : columnMask != null
-                            ? selectiveTable!.TryGetColumns(id, columnMask, out record)
-                            : table.TryGet(id, out record);
-
-                    if (!found || record == null)
-                    {
-                        continue;
-                    }
-
-                    if (transactionTable == null && !canSkipPredicate && Predicate != null && !Predicate.Evaluate(record, table.Schema))
-                    {
-                        continue;
-                    }
-
-                    if (!needsSort)
-                    {
-                        if (skipped < offset)
-                        {
-                            skipped++;
-                            continue;
-                        }
-
-                        results.Add(projectionIndices != null ? ProjectRecord(record, projectionIndices) : record);
-                        if (limit.HasValue && results.Count >= limit.Value)
-                        {
-                            break;
-                        }
-                    }
-                    else
-                    {
-                        AddSortCandidate(record);
-                    }
-                }
+                continue;
             }
-        }
-        else if (canDirectProject)
-        {
-            int skipped = 0;
-            foreach (long id in table.GetRecordIds())
-            {
-                if (skipped < offset)
-                {
-                    skipped++;
-                    continue;
-                }
 
-                if (selectiveTable!.TryGetProjected(id, projectionIndices!, out Record? projected))
+            if (needsSort)
+            {
+                results.Add(record);
+                if (results.Count >= trimAt)
                 {
-                    results.Add(projected);
-                    if (limit.HasValue && results.Count >= limit.Value)
-                    {
-                        break;
-                    }
+                    results.Sort(sortComparer);
+                    results.RemoveRange((int)keep, results.Count - (int)keep);
                 }
+                continue;
             }
-        }
-        else if (columnMask != null && selectiveTable != null)
-        {
-            int skipped = 0;
-            foreach (long id in table.GetRecordIds())
+
+            if (skipped < offset)
             {
-                if (!selectiveTable.TryGetColumns(id, columnMask, out Record? record))
-                {
-                    continue;
-                }
-
-                if (Predicate != null && !Predicate.Evaluate(record, table.Schema))
-                {
-                    continue;
-                }
-
-                if (!needsSort)
-                {
-                    if (skipped < offset)
-                    {
-                        skipped++;
-                        continue;
-                    }
-
-                    results.Add(projectionIndices != null ? ProjectRecord(record, projectionIndices) : record);
-                    if (limit.HasValue && results.Count >= limit.Value)
-                    {
-                        break;
-                    }
-                }
-                else
-                {
-                    AddSortCandidate(record);
-                }
+                skipped++;
+                continue;
             }
-        }
-        else
-        {
-            int skipped = 0;
-            foreach (Record record in table.EnumerateRecords())
+
+            results.Add(projectionIndices == null || canDirectProject ? record : record.Project(projectionIndices));
+            if (results.Count == limit)
             {
-                if (Predicate != null && !Predicate.Evaluate(record, table.Schema))
-                {
-                    continue;
-                }
-
-                if (!needsSort)
-                {
-                    if (skipped < offset)
-                    {
-                        skipped++;
-                        continue;
-                    }
-
-                    results.Add(projectionIndices != null ? ProjectRecord(record, projectionIndices) : record);
-                    if (limit.HasValue && results.Count >= limit.Value)
-                    {
-                        break;
-                    }
-                }
-                else
-                {
-                    AddSortCandidate(record);
-                }
+                break;
             }
         }
 
+        // 6. Sorted queries page and project only after every candidate has been ranked.
         if (needsSort)
         {
             results.Sort(sortComparer);
-
-            int start = Math.Min(offset, results.Count);
-            int count = limit.HasValue ? Math.Min(limit.Value, results.Count - start) : results.Count - start;
-
-            if (useLateMaterialization)
+            var page = new List<Record>(Math.Min(limit ?? int.MaxValue, Math.Max(0, results.Count - offset)));
+            foreach (Record row in results.Skip(offset).Take(limit ?? int.MaxValue))
             {
-                var finalResults = new List<Record>(count);
-                for (int i = 0; i < count; i++)
+                if (projectionIndices == null)
                 {
-                    if (selectiveTable!.TryGetProjected(results[start + i].Id, projectionIndices!, out Record? projected))
-                    {
-                        finalResults.Add(projected);
-                    }
+                    page.Add(row);
                 }
-                results = finalResults;
-            }
-            else if (projectionIndices != null || start > 0 || count < results.Count)
-            {
-                var finalResults = new List<Record>(count);
-                for (int i = 0; i < count; i++)
+                else if (!useLateMaterialization)
                 {
-                    Record rec = results[start + i];
-                    finalResults.Add(projectionIndices != null ? ProjectRecord(rec, projectionIndices) : rec);
+                    page.Add(row.Project(projectionIndices));
                 }
-                results = finalResults;
+                else if (selectiveTable!.TryGetProjected(row.Id, projectionIndices, out Record? projected))
+                {
+                    page.Add(projected);
+                }
             }
+            results = page;
         }
 
         return new QueryResult(resultSchema, results, usedIndexName);
 
-        // ORDER BY ... LIMIT K keeps only the best rows. The comparer breaks ties by ID, so trimming is exact.
-        void AddSortCandidate(Record candidate)
+        bool TryRead(long id, [NotNullWhen(true)] out Record? record)
         {
-            results.Add(candidate);
-            if (results.Count >= trimAt)
+            if (canDirectProject)
             {
-                results.Sort(sortComparer);
-                results.RemoveRange((int)keep, results.Count - (int)keep);
+                return selectiveTable!.TryGetProjected(id, projectionIndices!, out record);
             }
+
+            if (transactionTable != null)
+            {
+                // Filter staged rows before detaching the values that the query result will expose.
+                return transactionTable.TryGetMatchingColumns(id, columnMask, filter, out record);
+            }
+
+            bool found = selectiveTable != null
+                ? selectiveTable.TryGetColumns(id, columnMask, out record)
+                : table.TryGet(id, out record);
+            return found && (filter == null || filter(record!));
         }
+    }
+
+    // Returns null when every column is needed, so nothing can be skipped.
+    private bool[]? BuildColumnMask(TableSchema schema, int[] resultColumns, bool includePredicate)
+    {
+        bool[] mask = new bool[schema.Columns.Count];
+        foreach (int index in resultColumns)
+        {
+            mask[index] = true;
+        }
+
+        if (includePredicate)
+        {
+            Predicate?.CollectColumns(schema, mask);
+        }
+
+        foreach (OrderByClause clause in _orderings)
+        {
+            mask[schema.GetColumnIndex(clause.ColumnName)] = true;
+        }
+
+        return mask.Contains(false) ? mask : null;
     }
 
     /// <summary>
@@ -811,15 +667,5 @@ public sealed class Query
             }
         }
         return null;
-    }
-
-    private static Record ProjectRecord(Record record, int[] indices)
-    {
-        object?[] projectedValues = new object?[indices.Length];
-        for (int i = 0; i < indices.Length; i++)
-        {
-            projectedValues[i] = record.Values[indices[i]];
-        }
-        return new Record(record.Id, projectedValues);
     }
 }
