@@ -92,7 +92,7 @@ Failure scenarios were rigorously verified in [FailureAndRecoveryTests.cs](file:
 | **Tampered File** | Single content byte flipped in persistent file | Detects SHA-256 checksum mismatch; throws `InvalidDataException`. | **Passed** |
 | **Active TX Disposal** | Connection disposed while transaction is pending | Automatically rolls back changes; releases `.lock` file cleanly. | **Passed** |
 | **Lock Contention** | Second connection attempts to open database while already open | Throws `IOException` preventing multi-writer corruption. | **Passed** |
-| **Corrupt Index Catalog** | Serialized index metadata entry corrupted on disk | Gracefully skips corrupt index; table remains accessible via full scan. | **Passed** |
+| **Corrupt Index Catalog** | Serialized index metadata entry corrupted on disk | Gracefully skips corrupt index and reports it in `IndexManager.LoadProblems`; table remains accessible via full scan. | **Passed** |
 
 ---
 

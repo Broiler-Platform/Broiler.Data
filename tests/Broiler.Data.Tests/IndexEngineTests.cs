@@ -525,5 +525,34 @@ public class IndexEngineTests : IDisposable
         // Creating index manager should not throw; should omit corrupt index
         using var indexManager = new IndexManager(db, store);
         Assert.Empty(indexManager.GetIndexNames());
+        Assert.Contains("catalog", Assert.Single(indexManager.LoadProblems));
+    }
+
+    [Fact]
+    public void DamagedIndexIsReportedWithoutAffectingOthers()
+    {
+        using IKeyValueStore store = new MemoryKeyValueStore();
+        using var db = new TableDatabase(store);
+        db.CreateTable(CreateUsersSchema());
+        using (var original = new IndexManager(db, store))
+        {
+            Assert.Empty(original.LoadProblems);
+            original.CreateIndex("idx_damaged", "Users", "Age");
+            original.CreateIndex("idx_missing", "Users", "Age");
+            original.CreateIndex("idx_healthy", "Users", "Age");
+        }
+        store.Put("sys.index.idx_damaged", [0, 1, 2]);
+        store.Delete("sys.index.idx_missing");
+
+        using var reopened = new IndexManager(db, store);
+        Assert.Equal(["idx_healthy"], reopened.GetIndexNames());
+        Assert.Equal(2, reopened.LoadProblems.Count);
+        Assert.Contains("idx_damaged", reopened.LoadProblems[0]);
+        Assert.Contains("idx_missing", reopened.LoadProblems[1]);
+
+        reopened.CreateIndex("idx_damaged", "Users", "Age");
+        using var repaired = new IndexManager(db, store);
+        Assert.Empty(repaired.LoadProblems);
+        Assert.Equal(2, repaired.GetIndexNames().Count);
     }
 }
